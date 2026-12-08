@@ -14,6 +14,9 @@ export default defineConfig({
   // so SWA serves /carte from carte/index.html and redirects /carte/ → /carte.
   trailingSlash: 'never',
   devToolbar: { enabled: false },
+  // Hashes every inline script and style into a <meta> CSP (script-src/style-src) on each page;
+  // the other directives are HTTP headers in staticwebapp.config.json.
+  security: { csp: true },
   integrations: [
     preact(),
     // No `i18n` option: English pages use English slugs, so pairing by path would be wrong.
