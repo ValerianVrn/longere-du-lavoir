@@ -69,17 +69,12 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
         var updated = await store.ReplaceAsync(booking.WithStatus(statut, clock.GetUtcNow(), by), ct);
         if (StatusRules.Releases(statut))
         {
-            await ReleaseAsync(updated, ct);
+            await capacity.ReleaseAsync(updated, ct);
         }
 
         await notifier.StatusChangedAsync(updated, ct);
         return new StatusChangeResult.Changed(updated);
     }
-
-    public Task ReleaseAsync(Booking b, CancellationToken ct) =>
-        capacity.TryApplyAsync(
-            b.Verrous.Select(v => new CapacityChange(v.Cle, -v.Quantite, int.MaxValue, b.Fin.AddDays(1))).ToList(),
-            ct);
 
     /// <summary>
     /// The free-text note may hold health data: it is erased the day after the booking (spec section 9).

@@ -23,6 +23,10 @@ public sealed class CapacityService(ICounterStore counters, TimeProvider clock)
         return keys.ToDictionary(k => k, k => current.TryGetValue(k, out var c) ? c.Used : 0);
     }
 
+    /// <summary>Gives back the places a booking held (refused, cancelled or expired).</summary>
+    public Task ReleaseAsync(Booking b, CancellationToken ct) =>
+        TryApplyAsync(b.Verrous.Select(v => new CapacityChange(v.Cle, -v.Quantite, int.MaxValue, b.Fin.AddDays(1))).ToList(), ct);
+
     public async Task<CapacityResult> TryApplyAsync(IReadOnlyList<CapacityChange> changes, CancellationToken ct)
     {
         if (changes.Count == 0)

@@ -134,5 +134,15 @@
       "motif_fr": "Jour de l'an",
       "motif_en": "New Year's Day"
     }
-  ]
+  ],
+  "retrait": {
+    "jours": [
+      "vendredi",
+      "samedi"
+    ],
+    "debut": "17:00",
+    "fin": "19:00",
+    "pas_minutes": 30,
+    "commandes_par_creneau": 4
+  }
 }

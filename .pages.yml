@@ -109,6 +109,27 @@ content:
           - { name: date, label: Date, type: date, required: true, options: { format: "yyyy-MM-dd" } }
           - { name: motif_fr, label: "Motif (ex. : congés)", type: string, required: true }
           - { name: motif_en, label: Motif (anglais), type: string, required: true }
+      - name: retrait
+        label: Retrait des paniers à emporter
+        type: object
+        fields:
+          - name: jours
+            label: Jours de retrait
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: lundi, label: Lundi }
+                - { value: mardi, label: Mardi }
+                - { value: mercredi, label: Mercredi }
+                - { value: jeudi, label: Jeudi }
+                - { value: vendredi, label: Vendredi }
+                - { value: samedi, label: Samedi }
+                - { value: dimanche, label: Dimanche }
+          - { name: debut, label: Premier retrait, component: heure }
+          - { name: fin, label: Fin des retraits, component: heure }
+          - { name: pas_minutes, label: Durée d'un créneau (15, 30 ou 60 minutes), type: number, required: true, options: { min: 15, max: 60, step: 15 } }
+          - { name: commandes_par_creneau, label: Commandes par créneau, type: number, required: true, options: { min: 1, step: 1 } }
 
   - name: carte
     label: La carte
