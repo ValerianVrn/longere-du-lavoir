@@ -3,7 +3,34 @@
     "apiRuntime": "dotnet-isolated:10.0"
   },
   "trailingSlash": "auto",
+  "routes": [
+    {
+      "route": "/admin*",
+      "allowedRoles": [
+        "admin"
+      ],
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      }
+    },
+    {
+      "route": "/api/gestion/*",
+      "allowedRoles": [
+        "admin"
+      ]
+    },
+    {
+      "route": "/connexion*",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow"
+      }
+    }
+  ],
   "responseOverrides": {
+    "401": {
+      "redirect": "/connexion",
+      "statusCode": 302
+    },
     "404": {
       "rewrite": "/404.html"
     }

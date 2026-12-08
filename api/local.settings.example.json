@@ -7,6 +7,10 @@
     "MAIL_FROM": "reservations@example.invalid",
     "MAIL_FROM_NAME": "La Longère du Lavoir",
     "MERCHANT_EMAIL": "patron@example.invalid",
-    "SITE_URL": "http://localhost:4280"
+    "SITE_URL": "http://localhost:4280",
+    "DEMO_MODE": "true",
+    "COSMOS_CONNECTION_STRING": "",
+    "COSMOS_DATABASE": "longere",
+    "COSMOS_GATEWAY_MODE": "false"
   }
 }

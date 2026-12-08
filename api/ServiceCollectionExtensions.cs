@@ -1,7 +1,14 @@
 using Longere.Api.Infrastructure;
+using Longere.Api.Infrastructure.Cosmos;
+using Longere.Api.Infrastructure.InMemory;
 using Longere.Api.Infrastructure.Mail;
+using Longere.Api.Services;
+using Longere.Api.Services.Admin;
+using Longere.Api.Services.Bookings;
+using Longere.Api.Services.Content;
 using Longere.Api.Services.Devis;
 using Longere.Api.Services.Mail;
+using Longere.Api.Services.Tables;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,14 +22,33 @@ public static class ServiceCollectionExtensions
         // Built eagerly so a missing TENANT_ID stops the host at startup, not on the first request.
         services.AddSingleton<ITenantContext>(new TenantContext(configuration));
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IContentCatalog>(new ContentCatalog());
 
+        AddMail(services, configuration);
+        AddStores(services, configuration);
+
+        services.AddSingleton(new DemoOptions(string.Equals(configuration["DEMO_MODE"], "true", StringComparison.OrdinalIgnoreCase)));
+        services.AddSingleton<Notifier>();
+        services.AddSingleton<CapacityService>();
+        services.AddSingleton<RateLimiter>();
+        services.AddSingleton<TableSlots>();
+        services.AddSingleton<TableBookingService>();
+        services.AddSingleton<AdminService>();
+        services.AddSingleton<DemoService>();
+        services.AddSingleton<DevisService>();
+        return services;
+    }
+
+    private static void AddMail(IServiceCollection services, IConfiguration configuration)
+    {
+        var defaults = new MailOptions();
         var mail = new MailOptions
         {
             BrevoApiKey = configuration["BREVO_API_KEY"],
-            From = configuration["MAIL_FROM"] ?? new MailOptions().From,
-            FromName = configuration["MAIL_FROM_NAME"] ?? new MailOptions().FromName,
-            MerchantEmail = configuration["MERCHANT_EMAIL"] ?? new MailOptions().MerchantEmail,
-            SiteUrl = configuration["SITE_URL"] ?? new MailOptions().SiteUrl,
+            From = configuration["MAIL_FROM"] ?? defaults.From,
+            FromName = configuration["MAIL_FROM_NAME"] ?? defaults.FromName,
+            MerchantEmail = configuration["MERCHANT_EMAIL"] ?? defaults.MerchantEmail,
+            SiteUrl = configuration["SITE_URL"] ?? defaults.SiteUrl,
         };
         services.AddSingleton(mail);
         if (string.IsNullOrWhiteSpace(mail.BrevoApiKey))
@@ -33,8 +59,27 @@ public static class ServiceCollectionExtensions
         {
             services.AddHttpClient<IEmailSender, BrevoEmailSender>();
         }
+    }
 
-        services.AddSingleton<DevisService>();
-        return services;
+    private static void AddStores(IServiceCollection services, IConfiguration configuration)
+    {
+        var connection = configuration["COSMOS_CONNECTION_STRING"];
+        if (string.IsNullOrWhiteSpace(connection))
+        {
+            // Local runs without Cosmos: data lives in memory until the host stops.
+            services.AddSingleton<InMemoryDatabase>();
+            services.AddSingleton<IBookingStore, InMemoryBookingStore>();
+            services.AddSingleton<ICounterStore, InMemoryCounterStore>();
+            return;
+        }
+
+        services.AddSingleton(new CosmosSetup(new CosmosOptions
+        {
+            ConnectionString = connection,
+            Database = configuration["COSMOS_DATABASE"] ?? "longere",
+            GatewayMode = string.Equals(configuration["COSMOS_GATEWAY_MODE"], "true", StringComparison.OrdinalIgnoreCase),
+        }));
+        services.AddSingleton<IBookingStore, CosmosBookingStore>();
+        services.AddSingleton<ICounterStore, CosmosCounterStore>();
     }
 }

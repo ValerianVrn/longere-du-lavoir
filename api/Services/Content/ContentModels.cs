@@ -1,0 +1,25 @@
+namespace Longere.Api.Services.Content;
+
+// C# view of the content files in web/src/content (JSON, snake_case). Field names follow the Zod
+// schemas in web/src/content.config.ts; ContentCatalogTests parses every embedded file.
+
+public sealed record SiteInfo(string Nom, string Telephone, string Email, string Adresse, string CodePostal, string Ville);
+
+public sealed record Horaires(IReadOnlyList<JourHoraires> Jours, IReadOnlyList<Fermeture> Fermetures);
+
+public sealed record JourHoraires(string Jour, IReadOnlyList<ServiceHoraires> Services);
+
+public sealed record ServiceHoraires(string Service, string Debut, string Fin, string DerniereArrivee, int PasMinutes, int Capacite);
+
+public sealed record Fermeture(string Date, string MotifFr, string MotifEn);
+
+public sealed record Chambre(
+    string Id, string TitreFr, string TitreEn, int Capacite, decimal PrixNuit, int AcomptePct);
+
+public sealed record PanierOption(string NomFr, string NomEn, decimal Supplement);
+
+public sealed record Panier(
+    string Id, string TitreFr, string TitreEn, decimal Prix, IReadOnlyList<PanierOption> Options, int DelaiCommandeH);
+
+public sealed record Evenement(
+    string Id, string TitreFr, string TitreEn, string Date, string Heure, int Places, decimal Prix);
