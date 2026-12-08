@@ -15,7 +15,9 @@ Source documents, in order of authority:
 
 ## Current state
 
-No code yet: only `intent.md`, `spec.md`, `design/` and the project skills in `.claude/skills/`. The next step is lot 1 (Astro + Functions skeleton running locally with `swa start`). Only `main` exists so far; create `develop` before starting feature branches.
+No code yet: only `intent.md`, `spec.md`, `design/` and the project skills in `.claude/skills/`. The next step is lot 1 (Astro + Functions skeleton running locally with `swa start`).
+
+CI (`.github/workflows/ci.yml`, job `build`) skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
 ## Stack and planned layout
 

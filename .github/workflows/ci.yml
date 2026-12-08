@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up .NET
+        if: hashFiles('api/**/*.csproj') != ''
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build and test API
+        if: hashFiles('api/**/*.csproj') != ''
+        run: |
+          dotnet build api
+          dotnet test api.Tests
+
+      - name: Set up Node
+        if: hashFiles('web/package-lock.json') != ''
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build site
+        if: hashFiles('web/package-lock.json') != ''
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
