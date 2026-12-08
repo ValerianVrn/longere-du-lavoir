@@ -7,8 +7,8 @@ namespace Longere.Api.Tests;
 
 /// <summary>
 /// Against the Cosmos DB Linux emulator (see CLAUDE.md). Skipped when no emulator answers on
-/// COSMOS_TEST_ENDPOINT (default http://localhost:8081/), e.g. in CI, and until Newtonsoft.Json
-/// is approved (ADR 0002): the SDK cannot start without it.
+/// COSMOS_TEST_ENDPOINT (default http://localhost:8081/), e.g. in CI. The SDK needs Newtonsoft.Json
+/// at runtime, which comes with Stripe.net (ADR 0002).
 /// </summary>
 [Trait("Category", "Cosmos")]
 public sealed class CosmosIntegrationTests : IAsyncLifetime
@@ -58,7 +58,7 @@ public sealed class CosmosIntegrationTests : IAsyncLifetime
 
     private (CosmosBookingStore Bookings, CosmosCounterStore Counters) Stores(string tenant)
     {
-        Assert.SkipUnless(CosmosSetup.SdkDependenciesPresent, "Newtonsoft.Json not referenced yet: decision pending (ADR 0002)");
+        Assert.SkipUnless(CosmosSetup.SdkDependenciesPresent, "Newtonsoft.Json missing at runtime (ADR 0002)");
         Assert.SkipUnless(available, $"No Cosmos emulator at {Endpoint}");
         return (new CosmosBookingStore(setup!, Tenant(tenant)), new CosmosCounterStore(setup!, Tenant(tenant)));
     }
@@ -165,8 +165,35 @@ public sealed class CosmosIntegrationTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Ttl_is_enabled_on_containers_and_written_on_documents()
+    {
+        var tenant = "t-" + Guid.NewGuid().ToString("N")[..8];
+        var (bookings, counters) = Stores(tenant);
+        var (bookingsContainer, locksContainer) = await setup!.ContainersAsync();
+        var b = await bookings.CreateAsync(NewBooking(tenant, DateTimeOffset.UtcNow) with { Ttl = 7200 }, CancellationToken.None);
+        Assert.True(await counters.TryWriteAsync([new CounterWrite("slot", 1, null, 3600)], CancellationToken.None));
+
+        foreach (var container in new[] { bookingsContainer, locksContainer })
+        {
+            var props = (await container.ReadContainerAsync(cancellationToken: TestContext.Current.CancellationToken)).Resource;
+            Assert.Equal(-1, props.DefaultTimeToLive);
+        }
+
+        var pk = new Microsoft.Azure.Cosmos.PartitionKey(tenant);
+        var rawBooking = (await bookingsContainer.ReadItemAsync<System.Text.Json.Nodes.JsonObject>(b.Id, pk, cancellationToken: TestContext.Current.CancellationToken)).Resource;
+        Assert.Equal(7200, (int)rawBooking["ttl"]!);
+        var rawCounter = (await locksContainer.ReadItemAsync<System.Text.Json.Nodes.JsonObject>("slot", pk, cancellationToken: TestContext.Current.CancellationToken)).Resource;
+        Assert.Equal(3600, (int)rawCounter["ttl"]!);
+    }
+
+    [Fact]
     public async Task Ttl_deletes_expired_documents()
     {
+        // The vnext-preview emulator keeps expired documents (checked 8 Dec 2026, 30 s wait); the test above checks our side
+        // (container TTL on, ttl on each document). Run this one against a real account with COSMOS_TEST_TTL=true.
+        Assert.SkipUnless(
+            Environment.GetEnvironmentVariable("COSMOS_TEST_TTL") == "true",
+            "The Cosmos emulator doesn't expire documents: set COSMOS_TEST_TTL=true against a real Cosmos account.");
         var tenant = "t-" + Guid.NewGuid().ToString("N")[..8];
         var (_, counters) = Stores(tenant);
         Assert.True(await counters.TryWriteAsync([new CounterWrite("short", 1, null, 2)], CancellationToken.None));
