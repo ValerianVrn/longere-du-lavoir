@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+/* Theme tokens come from site.config.ts (see src/lib/theme.ts), exposed as Tailwind colors. */
+@theme inline {
+  --color-bg: var(--t-bg);
+  --color-surface: var(--t-surface);
+  --color-ink: var(--t-ink);
+  --color-muted: var(--t-muted);
+  --color-accent: var(--t-accent);
+  --color-on-accent: var(--t-on-accent);
+  --color-soft: var(--t-soft);
+  --color-line: var(--t-line);
+  --color-field-line: var(--t-field-line);
+  --color-photo: var(--t-photo);
+  --radius-theme: var(--t-radius);
+  --font-head: var(--t-head);
+  --font-sans: Inter, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+  }
+  h1, h2, h3, .font-head {
+    font-family: var(--t-head);
+    font-weight: var(--t-head-weight);
+  }
+}
