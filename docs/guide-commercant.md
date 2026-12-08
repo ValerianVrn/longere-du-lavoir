@@ -37,6 +37,11 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 - Une commande n'arrive chez vous qu'une fois payée : vous recevez l'e-mail « Panier payé à préparer » et elle apparaît dans l'espace commerçant, le jour du retrait.
 - Le paiement passe par Stripe : l'argent arrive sur votre compte Stripe. Dès que vous encaissez en ligne, des conditions générales de vente (CGV) sont obligatoires sur le site.
 
+## Pages légales
+
+- **Pages légales** contient les mentions légales, la politique de confidentialité et les conditions de vente. Remplacez chaque `[à compléter]` (SIRET, directeur de la publication, médiateur de la consommation) avant la mise en ligne, et faites relire les textes : ce sont des modèles.
+- Changez la date « Mise à jour » quand vous modifiez un texte.
+
 ## Accepter une réservation
 
 Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.

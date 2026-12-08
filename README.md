@@ -6,7 +6,7 @@ All names, addresses, photos and reviews on the site are fictional.
 
 ## Status
 
-Lots 1–6 are in place: skeleton (Astro, Functions, tests, SWA CLI), the bilingual showcase site with the group quote form, the Pages CMS configuration, table booking with the merchant's admin page (`/admin`), takeaway baskets and event seats paid through Stripe Checkout, and room booking with a 30 % deposit, merchant date blocks and an iCal feed per room. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
+Lots 1–7 are in place: skeleton (Astro, Functions, tests, SWA CLI), the bilingual showcase site with the group quote form, the Pages CMS configuration, table booking with the merchant's admin page (`/admin`), takeaway baskets and event seats paid through Stripe Checkout, and room booking with a 30 % deposit, merchant date blocks and an iCal feed per room, and legal pages, schema.org data, sitemap and security headers. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
 
 ## Stack
 
@@ -40,6 +40,8 @@ stripe trigger checkout.session.completed
 ```
 
 Pay on the Checkout page with the test card 4242 4242 4242 4242. Only the signed webhook confirms an order; the thank-you page only reads its status.
+
+Security headers live in `staticwebapp.config.json` (`globalHeaders`); Astro adds a `<meta>` CSP with the hash of every inline script and style to each built page. The SWA CLI does not apply headers or `trailingSlash` when it proxies the Astro dev server: to check them, build the site and run `npx swa start web/dist --api-location api --swa-config-location .`.
 
 The admin page `/admin` needs the SWA `admin` role. Locally, the SWA CLI login page (`/.auth/login/github`) lets you type any user and add the role `admin`. Admin API routes live under `/api/gestion/*` because the Functions host reserves the `admin` prefix.
 

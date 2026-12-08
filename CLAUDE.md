@@ -15,7 +15,7 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 follows as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 (legal pages, JSON-LD, sitemap, security headers) is done. Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
@@ -138,4 +138,7 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - An Astro island must not ship personal data to the browser cache: the admin island fetches with `cache: 'no-store'`, and the SWA login redirect shows up as `res.redirected`, not as a 401.
 - Room nights are counters `nuit:{room}:{date}` with capacity 1, shared by stays and merchant blocks (type `blocage`, no customer, never emailed or listed as a request). A stay or block writes all its nights in one transactional batch, so a partial overlap holds nothing.
 - iCal tokens are HMACs of `ICAL_SECRET` (per tenant and room), not stored anywhere: rotating the secret invalidates every feed URL given to Booking or Airbnb.
+- The SWA CLI ignores `trailingSlash` (it always redirects `/carte` → `/carte/`) and applies `globalHeaders` only when serving a built folder, not when proxying `astro dev`. Azure's documented behavior with `"trailingSlash": "never"` is 200 at `/carte` from `carte/index.html`.
+- `security.csp` in `astro.config.ts` hashes inline scripts and styles into a per-page `<meta>`; the header CSP keeps `'unsafe-inline'` as a floor (both policies apply). Inline `style="…"` attributes in server HTML would be blocked: use classes.
+- A legal page id added in Pages CMS gets no route: the three pages are fixed in `web/src/pages` and `web/src/i18n/routes.ts`.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).
