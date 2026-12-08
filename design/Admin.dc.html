@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Demandes du jour</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1800px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #1D1D1B; color: #FFFFFF; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em">Site de démonstration · établissement fictif</div>
+<div role="group" aria-label="Thème de démonstration" style="display: flex; gap: 6px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="3">
+<button type="button" onClick="{{th.pick}}" aria-pressed="{{th.pressed}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid #8C8C88; background: {{th.bg}}; color: {{th.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid {{t.line}}; background: {{t.surface}}">
+<a href="Main.dc.html" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.ink}}; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 12px; line-height: 16px; color: {{t.muted}}">La Longère du Lavoir</span>
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">Espace commerçant</span>
+</div>
+</div>
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 28px; line-height: 34px">Demandes du jour</h1>
+<div style="display: flex; align-items: center; justify-content: space-between; background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}">
+<button type="button" aria-label="Jour précédent" style="width: 48px; height: 48px; border: 0; background: transparent; color: {{t.ink}}; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+<span style="font-size: 16px; font-weight: 600">Aujourd'hui, mardi 8 décembre</span>
+<button type="button" aria-label="Jour suivant" style="width: 48px; height: 48px; border: 0; background: transparent; color: {{t.ink}}; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+</div>
+<p aria-live="polite" style="margin: 0; font-size: 15px; font-weight: 600; color: {{t.accent}}">{{todo}}</p>
+</div>
+<ul style="margin: 12px 20px 28px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{reqs}}" as="r" hint-placeholder-count="6">
+<li style="padding: 14px; background: {{t.surface}}; border: {{r.borderW}} solid {{r.border}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+<span style="font-size: 20px; font-weight: 700">{{r.time}}</span>
+<span style="padding: 4px 10px; border-radius: 999px; background: {{t.soft}}; font-size: 13px; font-weight: 600">{{r.kind}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 16px; font-weight: 600">{{r.who}}</span>
+<span style="font-size: 14px; line-height: 20px; color: {{t.muted}}">{{r.detail}}</span>
+</div>
+<a href="tel:+33600000000" style="align-self: flex-start; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; color: {{t.accent}}">Appeler {{r.phone}}</a>
+<sc-if value="{{r.isPending}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{r.askAccept}}" style="min-height: 48px; border: 0; border-radius: {{t.radius}}; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 16px; font-weight: 600; cursor: pointer">Accepter</button>
+<button type="button" onClick="{{r.askRefuse}}" style="min-height: 48px; border: 1.5px solid {{t.ink}}; border-radius: {{t.radius}}; background: transparent; color: {{t.ink}}; font-size: 16px; font-weight: 600; cursor: pointer">Refuser</button>
+</div>
+</sc-if>
+<sc-if value="{{r.isConfirm}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; background: {{t.soft}}; border-radius: {{t.radius}}">
+<span style="font-size: 15px; line-height: 21px">{{r.question}}</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button type="button" onClick="{{r.confirm}}" style="min-height: 48px; border: 0; border-radius: {{t.radius}}; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 16px; font-weight: 600; cursor: pointer">{{r.confirmLabel}}</button>
+<button type="button" onClick="{{r.cancel}}" style="min-height: 48px; border: 1.5px solid {{t.ink}}; border-radius: {{t.radius}}; background: transparent; color: {{t.ink}}; font-size: 16px; font-weight: 600; cursor: pointer">Annuler</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{r.isDone}}" hint-placeholder-val="{{ false }}">
+<span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: {{r.doneColor}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>{{r.doneText}}</span>
+</sc-if>
+</li>
+</sc-for>
+</ul>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["creperie","gastro","ferme"],"default":"creperie"},"$preview":{"width":390,"height":1800}}'>
+
+const THEMES = {
+  creperie: { label: "Crêperie", bg: "#FBF6EE", surface: "#FFFFFF", ink: "#22201C", muted: "#5E554B", accent: "#1F4E79", onAccent: "#FFFFFF", soft: "#E3ECF5", line: "#E4DACB", photo: "#E2D5C0", head: "'Bricolage Grotesque', Inter, sans-serif", headWeight: "700", radius: "14px", kicker: "Crêperie · chambres d'hôtes · paniers", tag: "Galettes de blé noir, crêpes et cidre fermier, au bord du lavoir." },
+  gastro: { label: "Gastronomique", bg: "#141517", surface: "#1F2023", ink: "#F3EFE7", muted: "#B9B2A6", accent: "#CDAA6E", onAccent: "#16130E", soft: "#2A2925", line: "#38372F", photo: "#2E2C28", head: "'Cormorant Garamond', Georgia, serif", headWeight: "600", radius: "4px", kicker: "Table de saison · chambres d'hôtes", tag: "Une cuisine du marché et de la côte, servie dans une longère de granit." },
+  ferme: { label: "Ferme", bg: "#F2F0E6", surface: "#FFFFFF", ink: "#1E2A1B", muted: "#515C4B", accent: "#3D6B33", onAccent: "#FFFFFF", soft: "#E1E8D6", line: "#D8D5C4", photo: "#D6CEB2", head: "'Young Serif', Georgia, serif", headWeight: "400", radius: "10px", kicker: "Ferme-auberge · chambres · paniers", tag: "Les légumes du jardin et les œufs de nos poules, à table ou à emporter." }
+};
+function themed(self) {
+  const key = (self.state && self.state.theme) || self.props.theme || "creperie";
+  const t = THEMES[key] || THEMES.creperie;
+  const themes = Object.keys(THEMES).map(function (k) {
+    return { label: THEMES[k].label, pressed: k === key ? "true" : "false", bg: k === key ? "#FFFFFF" : "transparent", fg: k === key ? "#1D1D1B" : "#FFFFFF", pick: function () { self.setState({ theme: k }); } };
+  });
+  return { key: key, t: t, themes: themes };
+}
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+const REQS = [
+  { id: 1, time: "12 h 30", kind: "Table", who: "Anne Morvan", detail: "4 couverts · midi", phone: "06 00 00 01 12", status: "pending", short: "la table de 12 h 30 pour 4" },
+  { id: 2, time: "13 h", kind: "Table", who: "Thomas Riou", detail: "2 couverts · midi", phone: "06 00 00 02 34", status: "accepted" },
+  { id: 3, time: "16 h", kind: "Arrivée chambre", who: "Inès et Marc Le Bihan", detail: "Chambre Lavandière · 2 nuits · acompte payé 57 €", phone: "06 00 00 03 56", status: "info", info: "Acompte payé en ligne" },
+  { id: 4, time: "17 h 30", kind: "Panier", who: "Sophie Guillou", detail: "Galettes à réchauffer ×6, caramel ×1", phone: "06 00 00 04 78", status: "info", info: "Payé en ligne · à préparer" },
+  { id: 5, time: "19 h 30", kind: "Table", who: "Julie Tanguy", detail: "6 couverts · soir · « Une chaise haute, merci »", phone: "06 00 00 05 90", status: "pending", short: "la table de 19 h 30 pour 6" },
+  { id: 6, time: "20 h", kind: "Table", who: "Paul Jégou", detail: "2 couverts · soir", phone: "06 00 00 06 21", status: "pending", short: "la table de 20 h pour 2" }
+];
+class Component extends DCLogic {
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme && this.state && this.state.theme) { this.setState({ theme: null }); } }
+  renderVals() {
+    const self = this, th = themed(this), t = th.t, s = this.state || {};
+    const st = s.st || {};
+    function set(id, v) { const n = Object.assign({}, st); n[id] = v; self.setState({ st: n }); }
+    let todo = 0;
+    const reqs = REQS.map(function (r) {
+      const cur = st[r.id] || r.status;
+      if (cur === "pending" || cur === "confirmA" || cur === "confirmR") todo++;
+      const first = r.who.split(" ")[0];
+      const o = { time: r.time, kind: r.kind, who: r.who, detail: r.detail, phone: r.phone,
+        isPending: cur === "pending", isConfirm: cur === "confirmA" || cur === "confirmR",
+        isDone: cur === "accepted" || cur === "refused" || cur === "info",
+        border: cur === "pending" || cur === "confirmA" || cur === "confirmR" ? t.accent : t.line,
+        borderW: cur === "pending" || cur === "confirmA" || cur === "confirmR" ? "2px" : "1px",
+        askAccept: function () { set(r.id, "confirmA"); }, askRefuse: function () { set(r.id, "confirmR"); },
+        cancel: function () { set(r.id, "pending"); },
+        confirm: function () { set(r.id, cur === "confirmA" ? "accepted" : "refused"); },
+        confirmLabel: cur === "confirmR" ? "Oui, refuser" : "Oui, accepter",
+        question: (cur === "confirmR" ? "Refuser " : "Accepter ") + (r.short || "") + " ? " + first + " recevra un e-mail.",
+        doneText: cur === "accepted" ? "Acceptée · e-mail envoyé" : cur === "refused" ? "Refusée · e-mail envoyé" : r.info,
+        doneColor: cur === "refused" ? t.muted : t.accent };
+      return o;
+    });
+    return { t: t, themes: th.themes, reqs: reqs, todo: todo ? todo + (todo > 1 ? " demandes à traiter" : " demande à traiter") : "Tout est traité pour aujourd'hui" };
+  }
+}
+</script>
+</body>
+</html>

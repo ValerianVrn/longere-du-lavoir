@@ -9,4 +9,5 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Added
 
 - `CLAUDE.md` with project guidance for Claude Code.
+- `spec.md` (requirements and design), validated mockup in `design/`, project skills in `.claude/skills/`.
 - Repository setup: `.gitattributes`, `.editorconfig`, README, changelog, PR template, CI workflow, Dependabot.

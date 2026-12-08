@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réserver une table</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1480px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #1D1D1B; color: #FFFFFF; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em">Site de démonstration · établissement fictif</div>
+<div role="group" aria-label="Thème de démonstration" style="display: flex; gap: 6px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="3">
+<button type="button" onClick="{{th.pick}}" aria-pressed="{{th.pressed}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid #8C8C88; background: {{th.bg}}; color: {{th.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid {{t.line}}; background: {{t.surface}}">
+<a href="Main.dc.html" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.ink}}; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 12px; line-height: 16px; color: {{t.muted}}">La Longère du Lavoir</span>
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">Réserver une table</span>
+</div>
+</div>
+<sc-if value="{{form}}" hint-placeholder-val="{{ true }}">
+<form style="padding: 18px 20px 28px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 28px; line-height: 34px">Une table, en quatre choix</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: {{t.muted}}">Seuls les créneaux encore libres sont proposés.</p>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">1. Le jour</legend>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="6">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" disabled="{{d.disabled}}" style="min-height: 48px; border-radius: {{t.radius}}; border: 1.5px solid {{d.border}}; background: {{d.bg}}; color: {{d.fg}}; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: {{d.deco}}; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 0"><span style="font-size: 13px; font-weight: 500">{{d.dow}}</span><span>{{d.date}}</span></button>
+</sc-for>
+</div>
+</fieldset>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">2. L'heure</legend>
+<sc-for list="{{services}}" as="sv" hint-placeholder-count="2">
+<span style="font-size: 13px; color: {{t.muted}}">{{sv.name}}</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{sv.slots}}" as="s" hint-placeholder-count="4">
+<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" disabled="{{s.disabled}}" aria-label="{{s.aria}}" style="min-height: 48px; border-radius: {{t.radius}}; border: 1.5px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: {{s.deco}}">{{s.label}}</button>
+</sc-for>
+</div>
+</sc-for>
+<span style="font-size: 13px; color: {{t.muted}}">Barré : complet.</span>
+</fieldset>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<span id="couverts-label" style="font-size: 14px; font-weight: 600">3. Couverts</span>
+<div role="group" aria-labelledby="couverts-label" style="display: flex; align-items: center; gap: 4px">
+<button type="button" onClick="{{less}}" aria-label="Un couvert de moins" style="width: 48px; height: 48px; border-radius: 999px; border: 1.5px solid {{t.fieldLine}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 22px; cursor: pointer">−</button>
+<output aria-live="polite" style="min-width: 44px; text-align: center; font-size: 20px; font-weight: 700">{{covers}}</output>
+<button type="button" onClick="{{more}}" aria-label="Un couvert de plus" style="width: 48px; height: 48px; border-radius: 999px; border: 1.5px solid {{t.fieldLine}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 22px; cursor: pointer">+</button>
+</div>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 14px; font-weight: 600; padding: 0; margin-bottom: 8px">4. Vos coordonnées</legend>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">Nom<input type="text" autocomplete="name" placeholder="Claire Martin" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">Téléphone<input type="tel" autocomplete="tel" placeholder="06 00 00 00 00" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">E-mail, pour la confirmation<input type="email" autocomplete="email" placeholder="claire@exemple.fr" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px">Demandes particulières <span style="color: {{t.muted}}">(facultatif)</span><textarea rows="3" placeholder="Allergies ou régime, chaise haute, poussette, fauteuil roulant, anniversaire…" style="padding: 12px 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; line-height: 22px; font-family: inherit; box-sizing: border-box; width: 100%; resize: vertical"></textarea></label>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{tags}}" as="g" hint-placeholder-count="4">
+<button type="button" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" style="min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid {{g.border}}; background: {{g.bg}}; color: {{g.fg}}; font-size: 14px; font-weight: 600; cursor: pointer">{{g.label}}</button>
+</sc-for>
+</div>
+</fieldset>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button type="button" onClick="{{send}}" style="min-height: 52px; border: 0; border-radius: {{t.radius}}; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 17px; font-weight: 600; cursor: pointer">Demander {{summary}}</button>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.muted}}; text-align: center">Le restaurant confirme par e-mail, en général dans l'heure.</p>
+</div>
+</form>
+</sc-if>
+<sc-if value="{{sent}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 32px 20px; display: flex; flex-direction: column; gap: 16px">
+<div style="width: 56px; height: 56px; border-radius: 999px; background: {{t.accent}}; color: {{t.onAccent}}; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 28px; line-height: 34px">Demande envoyée</h1>
+<div style="padding: 16px; background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 6px; font-size: 16px">
+<span style="font-weight: 600">{{recapDay}}</span>
+<span>{{recapRest}}</span>
+<span style="font-size: 14px; line-height: 20px; color: {{t.muted}}">{{recapNote}}</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: {{t.muted}}">Vous venez de recevoir un e-mail « demande reçue ». Un second e-mail vous confirmera la table dès que le restaurant l'aura acceptée.</p>
+<button type="button" onClick="{{edit}}" style="min-height: 48px; border: 1.5px solid {{t.ink}}; background: transparent; color: {{t.ink}}; border-radius: {{t.radius}}; font-size: 15px; font-weight: 600; cursor: pointer">Modifier ma demande</button>
+<a href="Main.dc.html" style="min-height: 44px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; color: {{t.accent}}">Retour à l'accueil</a>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["creperie","gastro","ferme"],"default":"creperie"},"$preview":{"width":390,"height":1480}}'>
+
+const THEMES = {
+  creperie: { label: "Crêperie", bg: "#FBF6EE", surface: "#FFFFFF", ink: "#22201C", muted: "#5E554B", accent: "#1F4E79", onAccent: "#FFFFFF", soft: "#E3ECF5", line: "#E4DACB", photo: "#E2D5C0", head: "'Bricolage Grotesque', Inter, sans-serif", headWeight: "700", radius: "14px", kicker: "Crêperie · chambres d'hôtes · paniers", tag: "Galettes de blé noir, crêpes et cidre fermier, au bord du lavoir." },
+  gastro: { label: "Gastronomique", bg: "#141517", surface: "#1F2023", ink: "#F3EFE7", muted: "#B9B2A6", accent: "#CDAA6E", onAccent: "#16130E", soft: "#2A2925", line: "#38372F", photo: "#2E2C28", head: "'Cormorant Garamond', Georgia, serif", headWeight: "600", radius: "4px", kicker: "Table de saison · chambres d'hôtes", tag: "Une cuisine du marché et de la côte, servie dans une longère de granit." },
+  ferme: { label: "Ferme", bg: "#F2F0E6", surface: "#FFFFFF", ink: "#1E2A1B", muted: "#515C4B", accent: "#3D6B33", onAccent: "#FFFFFF", soft: "#E1E8D6", line: "#D8D5C4", photo: "#D6CEB2", head: "'Young Serif', Georgia, serif", headWeight: "400", radius: "10px", kicker: "Ferme-auberge · chambres · paniers", tag: "Les légumes du jardin et les œufs de nos poules, à table ou à emporter." }
+};
+function themed(self) {
+  const key = (self.state && self.state.theme) || self.props.theme || "creperie";
+  const t = THEMES[key] || THEMES.creperie;
+  const themes = Object.keys(THEMES).map(function (k) {
+    return { label: THEMES[k].label, pressed: k === key ? "true" : "false", bg: k === key ? "#FFFFFF" : "transparent", fg: k === key ? "#1D1D1B" : "#FFFFFF", pick: function () { self.setState({ theme: k }); } };
+  });
+  return { key: key, t: t, themes: themes };
+}
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+const DAYS = [
+  { dow: "Mar.", date: "8 déc.", long: "Mardi 8 décembre" }, { dow: "Mer.", date: "9 déc.", long: "Mercredi 9 décembre" },
+  { dow: "Jeu.", date: "10 déc.", long: "Jeudi 10 décembre" }, { dow: "Ven.", date: "11 déc.", long: "Vendredi 11 décembre" },
+  { dow: "Sam.", date: "12 déc.", long: "Samedi 12 décembre" }, { dow: "Dim.", date: "13 déc.", long: "Dimanche 13 décembre" }
+];
+const SERVICES = [ { name: "Midi", slots: ["12:00", "12:30", "13:00", "13:30"] }, { name: "Soir", slots: ["19:00", "19:30", "20:00", "20:30"] } ];
+const FULL = { "0-12:30": 1, "0-20:00": 1, "4-19:30": 1, "4-20:00": 1, "3-12:00": 1 };
+class Component extends DCLogic {
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme && this.state && this.state.theme) { this.setState({ theme: null }); } }
+  renderVals() {
+    const self = this;
+    const th = themed(this), t = Object.assign({}, th.t);
+    t.fieldLine = th.key === "gastro" ? "#8A8478" : "#8A8175";
+    if (th.key === "ferme") t.fieldLine = "#7D8573";
+    const s = this.state || {};
+    const day = s.day == null ? 0 : s.day, slot = s.slot == null ? "19:30" : s.slot, covers = s.covers || 2;
+    const on = { bg: t.accent, fg: t.onAccent, border: t.accent, deco: "none" };
+    const off = { bg: t.surface, fg: t.ink, border: t.fieldLine, deco: "none" };
+    const full = { bg: t.bg, fg: t.muted, border: t.line, deco: "line-through" };
+    const days = DAYS.map(function (d, i) { return Object.assign({}, d, i === day ? on : off, { pressed: i === day ? "true" : "false", disabled: false, pick: function () { self.setState({ day: i, slot: null }); } }); });
+    const services = SERVICES.map(function (sv) {
+      return { name: sv.name, slots: sv.slots.map(function (h) {
+        const isFull = !!FULL[day + "-" + h], isOn = !isFull && h === slot;
+        const label = h.replace(":", " h ").replace(" h 00", " h");
+        return Object.assign({ label: label, aria: label + (isFull ? ", complet" : ""), pressed: isOn ? "true" : "false", disabled: isFull, pick: function () { self.setState({ slot: h }); } }, isFull ? full : (isOn ? on : off));
+      }) };
+    });
+    const hasSlot = slot && !FULL[day + "-" + slot];
+    const hour = hasSlot ? slot.replace(":", " h ").replace(" h 00", " h") : "";
+    const sent = !!s.sent, picked = s.tags || {};
+    const TAGS = ["Allergie ou régime", "Chaise haute", "Accès fauteuil", "Anniversaire"];
+    const tags = TAGS.map(function (l) { const isOn = !!picked[l]; return Object.assign({ label: l, pressed: isOn ? "true" : "false", pick: function () { const n = Object.assign({}, picked); n[l] = !isOn; self.setState({ tags: n }); } }, isOn ? on : off); });
+    const chosen = TAGS.filter(function (l) { return picked[l]; });
+    return {
+      t: t, themes: th.themes, days: days, services: services, covers: covers,
+      less: function () { self.setState({ covers: Math.max(1, covers - 1) }); },
+      more: function () { self.setState({ covers: Math.min(12, covers + 1) }); },
+      summary: hasSlot ? "· " + DAYS[day].date + ", " + hour + ", " + covers + " pers." : "(choisissez une heure)",
+      send: function () { if (hasSlot) self.setState({ sent: true }); },
+      edit: function () { self.setState({ sent: false }); },
+      form: !sent, sent: sent, tags: tags,
+      recapNote: chosen.length ? "Demandes particulières : " + chosen.join(", ").toLowerCase() : "Aucune demande particulière",
+      recapDay: DAYS[day].long + " à " + hour,
+      recapRest: covers + (covers > 1 ? " couverts" : " couvert") + " · au nom de Claire Martin"
+    };
+  }
+}
+</script>
+</body>
+</html>

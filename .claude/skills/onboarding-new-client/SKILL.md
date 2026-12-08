@@ -1,0 +1,37 @@
+---
+name: onboarding-new-client
+description: Décline le socle pour un vrai commerce (configuration, contenu, modules, Azure Static Web App gratuite, domaine, accès Pages CMS et admin, pages légales). À utiliser quand Valérian signe un nouveau client.
+---
+
+# Mettre en ligne le site d'un nouveau client
+
+Aucune ligne de code ne doit changer pour un nouveau client. Si c'est nécessaire, c'est qu'un réglage manque dans la config : l'ajouter au socle d'abord.
+
+## Workflow
+
+```
+- [ ] 1. Recueillir : nom, adresse, téléphone, mail, horaires, carte, photos, logo, couleurs, modules voulus
+- [ ] 2. Créer le dépôt client à partir du socle (template GitHub)
+- [ ] 3. Remplir la config : identité, couleurs, langues, modules activés, bandeau démo désactivé
+- [ ] 4. Remplacer le contenu de démo par le contenu du client
+- [ ] 5. Pages légales : mentions (SIRET, hébergeur Microsoft Azure), confidentialité, CGV si paiement
+- [ ] 6. Skill checking-local-seo, puis skill verifying-changes
+- [ ] 7. DEMANDER à Valérian avant toute création de ressource Azure ou de dépôt
+- [ ] 8. Static Web App (offre Free) liée au dépôt ; paramètres : Cosmos, Brevo, Stripe live, TENANT_ID
+- [ ] 9. Domaine personnalisé + vérification du HTTPS
+- [ ] 10. Inviter le commerçant dans Pages CMS et lui donner le rôle admin (invitation SWA)
+- [ ] 11. Test de bout en bout en production : réservation réelle, annulation, mail reçu
+- [ ] 12. Mettre à jour la fiche Google Business avec l'URL du site
+```
+
+## Contrôle des quotas gratuits
+
+- 10 Static Web Apps par abonnement Azure : compter les clients existants avant de créer.
+- Cosmos DB : un seul compte gratuit partagé, un `tenantId` par client.
+- Si un quota est atteint, s'arrêter et prévenir Valérian avec les options et leur coût.
+
+## À remettre au client
+
+- Lien Pages CMS et une fiche d'une page : « Modifier un plat », « Fermer une date », « Accepter une réservation »
+- Lien /admin
+- Rappel : il est propriétaire du nom de domaine et de son compte Stripe

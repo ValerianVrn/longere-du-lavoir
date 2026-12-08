@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil dans les trois thèmes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1250px; min-height: 5080px; box-sizing: border-box; background: #ECEAE4; font-family: Inter, system-ui, sans-serif; color: #1D1D1B; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; padding: 20px 0 0; font-size: 22px">Crêperie</h2>
+<dc-import name="Main" theme="creperie" hint-size="390px,5000px"></dc-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; padding: 20px 0 0; font-size: 22px">Table gastronomique</h2>
+<dc-import name="Main" theme="gastro" hint-size="390px,5000px"></dc-import>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; padding: 20px 0 0; font-size: 22px">Ferme</h2>
+<dc-import name="Main" theme="ferme" hint-size="390px,5000px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1250,"height":5080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Carte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1800px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #1D1D1B; color: #FFFFFF; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em">Site de démonstration · établissement fictif</div>
+<div role="group" aria-label="Thème de démonstration" style="display: flex; gap: 6px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="3">
+<button type="button" onClick="{{th.pick}}" aria-pressed="{{th.pressed}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid #8C8C88; background: {{th.bg}}; color: {{th.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid {{t.line}}; background: {{t.surface}}">
+<a href="Main.dc.html" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.ink}}; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div style="display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 12px; line-height: 16px; color: {{t.muted}}">La Longère du Lavoir</span>
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">La carte</span>
+</div>
+</div>
+<div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 32px; line-height: 38px">La carte</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: {{t.muted}}">Prix TTC, service compris. Les 14 allergènes réglementaires sont indiqués sous chaque plat.</p>
+</div>
+<nav aria-label="Catégories" style="display: flex; gap: 8px; padding: 14px 20px 0; flex-wrap: wrap">
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="3">
+<a href="#{{c.id}}" style="min-height: 44px; padding: 0 16px; display: flex; align-items: center; border: 1px solid {{t.line}}; background: {{t.surface}}; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; color: {{t.ink}}">{{c.name}}</a>
+</sc-for>
+</nav>
+<section style="margin: 18px 20px 0; padding: 18px 16px; background: {{t.accent}}; color: {{t.onAccent}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase">Menu du jour · mardi 8 décembre</span>
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 22px">{{menu.title}}</h2>
+<span style="font-size: 18px; font-weight: 700">{{menu.price}}</span>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 22px">{{menu.text}}</p>
+</section>
+<sc-for list="{{cats}}" as="c" hint-placeholder-count="3">
+<section id="{{c.id}}" style="padding: 26px 20px 0; display: flex; flex-direction: column; gap: 0">
+<h2 style="margin: 0 0 6px; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 24px">{{c.name}}</h2>
+<sc-for list="{{c.items}}" as="it" hint-placeholder-count="3">
+<div style="padding: 12px 0; border-bottom: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; justify-content: space-between; gap: 12px; align-items: baseline">
+<h3 style="margin: 0; font-size: 16px; line-height: 22px; font-weight: 600">{{it.n}}</h3>
+<span style="font-size: 16px; font-weight: 600; white-space: nowrap">{{it.p}}</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: {{t.muted}}">{{it.d}}</p>
+<span style="font-size: 13px; line-height: 18px; color: {{t.muted}}">{{it.a}}</span>
+</div>
+</sc-for>
+</section>
+</sc-for>
+<a href="Reserver.dc.html" style="margin: 28px 20px 28px; min-height: 52px; display: flex; align-items: center; justify-content: center; background: {{t.accent}}; color: {{t.onAccent}}; border-radius: {{t.radius}}; font-size: 17px; font-weight: 600; text-decoration: none">Réserver une table</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["creperie","gastro","ferme"],"default":"creperie"},"$preview":{"width":390,"height":1800}}'>
+
+const THEMES = {
+  creperie: { label: "Crêperie", bg: "#FBF6EE", surface: "#FFFFFF", ink: "#22201C", muted: "#5E554B", accent: "#1F4E79", onAccent: "#FFFFFF", soft: "#E3ECF5", line: "#E4DACB", photo: "#E2D5C0", head: "'Bricolage Grotesque', Inter, sans-serif", headWeight: "700", radius: "14px", kicker: "Crêperie · chambres d'hôtes · paniers", tag: "Galettes de blé noir, crêpes et cidre fermier, au bord du lavoir." },
+  gastro: { label: "Gastronomique", bg: "#141517", surface: "#1F2023", ink: "#F3EFE7", muted: "#B9B2A6", accent: "#CDAA6E", onAccent: "#16130E", soft: "#2A2925", line: "#38372F", photo: "#2E2C28", head: "'Cormorant Garamond', Georgia, serif", headWeight: "600", radius: "4px", kicker: "Table de saison · chambres d'hôtes", tag: "Une cuisine du marché et de la côte, servie dans une longère de granit." },
+  ferme: { label: "Ferme", bg: "#F2F0E6", surface: "#FFFFFF", ink: "#1E2A1B", muted: "#515C4B", accent: "#3D6B33", onAccent: "#FFFFFF", soft: "#E1E8D6", line: "#D8D5C4", photo: "#D6CEB2", head: "'Young Serif', Georgia, serif", headWeight: "400", radius: "10px", kicker: "Ferme-auberge · chambres · paniers", tag: "Les légumes du jardin et les œufs de nos poules, à table ou à emporter." }
+};
+function themed(self) {
+  const key = (self.state && self.state.theme) || self.props.theme || "creperie";
+  const t = THEMES[key] || THEMES.creperie;
+  const themes = Object.keys(THEMES).map(function (k) {
+    return { label: THEMES[k].label, pressed: k === key ? "true" : "false", bg: k === key ? "#FFFFFF" : "transparent", fg: k === key ? "#1D1D1B" : "#FFFFFF", pick: function () { self.setState({ theme: k }); } };
+  });
+  return { key: key, t: t, themes: themes };
+}
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+const CARTES = {
+  creperie: { menu: { title: "Formule du midi", price: "16,50 €", text: "Galette complète, bolée de cidre fermier et crêpe beurre-sucre." }, cats: [
+    { name: "Galettes", items: [
+      { n: "Complète", d: "Jambon, œuf miroir, emmental râpé", p: 9.5, a: ["Œufs", "Lait"] },
+      { n: "Andouille et moutarde à l'ancienne", d: "Andouille, oignons confits, moutarde", p: 11, a: ["Moutarde", "Sulfites"] },
+      { n: "Chèvre, miel et noix", d: "Chèvre frais, miel du pays, cerneaux de noix", p: 11.5, a: ["Lait", "Fruits à coque"] } ] },
+    { name: "Crêpes", items: [
+      { n: "Beurre-sucre", d: "La crêpe de froment, tout simplement", p: 4, a: ["Gluten", "Lait", "Œufs"] },
+      { n: "Caramel au beurre salé", d: "Caramel maison", p: 6, a: ["Gluten", "Lait", "Œufs"] },
+      { n: "Pommes poêlées", d: "Pommes caramélisées, crème fraîche", p: 7.5, a: ["Gluten", "Lait", "Œufs"] } ] },
+    { name: "Boissons", items: [
+      { n: "Cidre brut fermier", d: "La bolée", p: 3.5, a: ["Sulfites"] },
+      { n: "Lait ribot", d: "Le verre", p: 3, a: ["Lait"] },
+      { n: "Jus de pomme pressé", d: "25 cl", p: 3, a: [] } ] } ] },
+  gastro: { menu: { title: "Menu Lavoir", price: "39 €", text: "Saint-Jacques et céleri rôti, lieu jaune au beurre blanc, poire pochée au sarrasin." }, cats: [
+    { name: "Entrées", items: [
+      { n: "Saint-Jacques snackées", d: "Céleri rôti, beurre noisette", p: 16, a: ["Mollusques", "Lait", "Céleri"] },
+      { n: "Velouté de potimarron", d: "Noisettes torréfiées, crème crue", p: 11, a: ["Lait", "Fruits à coque"] },
+      { n: "Huîtres de la baie", d: "Six huîtres, vinaigrette à l'échalote", p: 14, a: ["Mollusques", "Sulfites"] } ] },
+    { name: "Plats", items: [
+      { n: "Lieu jaune de ligne", d: "Beurre blanc, poireaux fondants", p: 26, a: ["Poissons", "Lait", "Sulfites"] },
+      { n: "Pigeon rôti", d: "Chou vert, jus corsé", p: 29, a: ["Céleri"] },
+      { n: "Risotto d'épeautre", d: "Champignons des bois, parmesan", p: 22, a: ["Gluten", "Lait"] } ] },
+    { name: "Desserts", items: [
+      { n: "Poire pochée", d: "Crumble de sarrasin, crème vanille", p: 11, a: ["Lait", "Œufs"] },
+      { n: "Kouign-amann tiède", d: "Glace au lait ribot", p: 12, a: ["Gluten", "Lait"] },
+      { n: "Fromages affinés", d: "Trois fromages de la région", p: 12, a: ["Lait"] } ] } ] },
+  ferme: { menu: { title: "Plat fermier du jour", price: "17 €", text: "Potée de légumes du jardin et porc fermier, far aux pruneaux." }, cats: [
+    { name: "Entrées", items: [
+      { n: "Œufs mimosa de nos poules", d: "Mayonnaise maison", p: 7, a: ["Œufs", "Moutarde"] },
+      { n: "Soupe du jardin", d: "Selon la récolte du jour", p: 6, a: ["Céleri"] },
+      { n: "Terrine de campagne", d: "Pain de la ferme, cornichons", p: 8, a: ["Gluten", "Moutarde", "Sulfites"] } ] },
+    { name: "Plats", items: [
+      { n: "Potée au porc fermier", d: "Chou, carottes, pommes de terre", p: 17, a: ["Céleri", "Moutarde"] },
+      { n: "Poulet fermier rôti", d: "Pommes de terre sautées", p: 19, a: [] },
+      { n: "Galette de légumes", d: "Salade du potager", p: 14, a: ["Œufs"] } ] },
+    { name: "Desserts", items: [
+      { n: "Far aux pruneaux", d: "Recette de la grand-mère", p: 6, a: ["Gluten", "Lait", "Œufs"] },
+      { n: "Yaourt fermier", d: "Confiture de la maison", p: 5, a: ["Lait"] },
+      { n: "Riz au lait", d: "Lait de la ferme voisine", p: 5, a: ["Lait"] } ] } ] }
+};
+class Component extends DCLogic {
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme && this.state && this.state.theme) { this.setState({ theme: null }); } }
+  renderVals() {
+    const th = themed(this);
+    const c = CARTES[th.key];
+    const cats = c.cats.map(function (cat, i) {
+      return { id: "cat-" + i, name: cat.name, items: cat.items.map(function (it) {
+        return { n: it.n, d: it.d, p: euros(it.p), a: it.a.length ? "Allergènes : " + it.a.join(", ") : "Sans allergène réglementaire" };
+      }) };
+    });
+    return { t: th.t, themes: th.themes, menu: c.menu, cats: cats };
+  }
+}
+</script>
+</body>
+</html>
