@@ -1,0 +1,45 @@
+{
+  "titre_fr": "Confidentialité",
+  "titre_en": "Privacy",
+  "intro_fr": "Nous ne collectons que ce qu'il faut pour traiter votre réservation ou votre commande. Pas de publicité, pas de traceur, pas de cookie.",
+  "intro_en": "We only collect what we need to handle your booking or order. No advertising, no trackers, no cookies.",
+  "sections": [
+    {
+      "titre_fr": "Données collectées",
+      "titre_en": "Data we collect",
+      "texte_fr": "Quand vous réservez, commandez ou demandez un devis : nom, téléphone, e-mail, langue, demandes particulières (chaise haute, poussette, fauteuil roulant) et, si vous en écrivez une, la note libre.\nN'indiquez pas d'information de santé (allergie, régime) dans la note : appelez-nous plutôt. La note est effacée le lendemain de votre venue.",
+      "texte_en": "When you book, order or ask for a quote: name, phone, email, language, special requests (high chair, pushchair, wheelchair) and, if you write one, the free note.\nPlease don't write health information (allergy, diet) in the note: call us instead. The note is erased the day after your visit."
+    },
+    {
+      "titre_fr": "Pourquoi et sur quelle base",
+      "titre_en": "Why and on what basis",
+      "texte_fr": "Pour traiter votre demande, vous envoyer les e-mails de confirmation et vous joindre en cas de besoin : c'est nécessaire à l'exécution de la réservation ou de la commande (article 6.1.b du RGPD).",
+      "texte_en": "To handle your request, send confirmation emails and reach you if needed: this is necessary to perform the booking or order (GDPR article 6(1)(b))."
+    },
+    {
+      "titre_fr": "Durée de conservation",
+      "titre_en": "How long we keep it",
+      "texte_fr": "Vos données sont supprimées automatiquement 90 jours après la date de votre réservation ou du retrait de votre commande. Les demandes de devis ne sont pas enregistrées : elles nous arrivent par e-mail.",
+      "texte_en": "Your data is deleted automatically 90 days after the date of your booking or pickup. Quote requests are not stored: they reach us by email."
+    },
+    {
+      "titre_fr": "Qui y a accès",
+      "titre_en": "Who can see it",
+      "texte_fr": "L'établissement uniquement, et ses prestataires techniques, au sein de l'Union européenne : Microsoft (hébergement et base de données), Brevo (envoi des e-mails), Stripe (paiement : nous ne voyons jamais votre carte).",
+      "texte_en": "Only the business, and its technical providers, within the European Union: Microsoft (hosting and database), Brevo (emails), Stripe (payment: we never see your card)."
+    },
+    {
+      "titre_fr": "Cookies et stockage local",
+      "titre_en": "Cookies and local storage",
+      "texte_fr": "Le site ne dépose aucun cookie chez les visiteurs et ne mesure pas l'audience (seul l'espace commerçant utilise un cookie de connexion, indispensable). Votre panier et le thème choisi sont gardés dans votre navigateur le temps de la visite (stockage de session), sans être envoyés à personne.",
+      "texte_en": "The site sets no cookies for visitors and doesn't measure traffic (only the merchant's area uses a login cookie, which it needs to work). Your basket and chosen theme are kept in your browser for the visit (session storage) and sent to no one."
+    },
+    {
+      "titre_fr": "Vos droits",
+      "titre_en": "Your rights",
+      "texte_fr": "Vous pouvez demander l'accès, la rectification ou l'effacement de vos données, ou vous opposer à leur traitement, en écrivant à contact@longere-du-lavoir.example. Vous pouvez aussi saisir la CNIL (cnil.fr).",
+      "texte_en": "You can ask to access, correct or delete your data, or object to its use, by writing to contact@longere-du-lavoir.example. You can also complain to the CNIL, the French data protection authority (cnil.fr)."
+    }
+  ],
+  "mis_a_jour": "2026-12-08"
+}

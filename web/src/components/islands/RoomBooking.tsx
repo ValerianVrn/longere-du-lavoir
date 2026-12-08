@@ -13,6 +13,7 @@ interface Props {
   room: { id: string; prixNuit: number; acomptePct: number };
   phone: { href: string; label: string };
   demo: boolean;
+  cgvHref: string;
 }
 
 const MAX_NIGHTS = 14;
@@ -37,7 +38,7 @@ function price(nights: number, perNight: number, pct: number) {
   return { total: total / 100, deposit: deposit / 100, balance: (total - deposit) / 100 };
 }
 
-export default function RoomBooking({ lang, t, room, phone, demo }: Props) {
+export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Props) {
   const today = parisToday();
   const firstMonth = today.slice(0, 7);
   const [month, setMonth] = useState(firstMonth);
@@ -284,7 +285,12 @@ export default function RoomBooking({ lang, t, room, phone, demo }: Props) {
         </button>
         <p class="text-center text-[13px] leading-[18px] text-muted">
           {t['chambre.info']}
-          {demo ? ` ${t['panier.testMode']}` : ''}. {t['chambre.cancelPolicy']}
+          {demo ? ` ${t['panier.testMode']}` : ''}. {t['chambre.cancelPolicy']}{' '}
+          {t['cgv.accept']}{' '}
+          <a href={cgvHref} class="font-semibold text-accent underline">
+            {t['cgv.link']}
+          </a>
+          .
         </p>
       </div>
     </form>

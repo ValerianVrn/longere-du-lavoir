@@ -1,0 +1,27 @@
+{
+  "titre_fr": "Mentions légales",
+  "titre_en": "Legal notice",
+  "intro_fr": "Ce site est une démonstration : l'établissement, son adresse et ses coordonnées sont fictifs.",
+  "intro_en": "This site is a demonstration: the business, its address and contact details are fictitious.",
+  "sections": [
+    {
+      "titre_fr": "Éditeur",
+      "titre_en": "Publisher",
+      "texte_fr": "La Longère du Lavoir, 2 chemin du Lavoir, 56999 Kerbrenn-le-Lavoir (établissement fictif).\nTéléphone : 02 00 00 00 00 · e-mail : contact@longere-du-lavoir.example\nSIRET : [à compléter] · directeur de la publication : [à compléter].",
+      "texte_en": "La Longère du Lavoir, 2 chemin du Lavoir, 56999 Kerbrenn-le-Lavoir, France (fictitious business).\nPhone: +33 2 00 00 00 00 · email: contact@longere-du-lavoir.example\nSIRET: [to be completed] · publication director: [to be completed]."
+    },
+    {
+      "titre_fr": "Hébergement",
+      "titre_en": "Hosting",
+      "texte_fr": "Microsoft Ireland Operations Limited (Azure Static Web Apps), One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, D18 P521, Irlande.",
+      "texte_en": "Microsoft Ireland Operations Limited (Azure Static Web Apps), One Microsoft Place, South County Business Park, Leopardstown, Dublin 18, D18 P521, Ireland."
+    },
+    {
+      "titre_fr": "Photos et contenus",
+      "titre_en": "Photos and content",
+      "texte_fr": "Les textes sont la propriété de l'établissement. Les sources des photos sont indiquées dans les crédits du site.",
+      "texte_en": "Texts belong to the business. Photo sources are listed in the site credits."
+    }
+  ],
+  "mis_a_jour": "2026-12-08"
+}

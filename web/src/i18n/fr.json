@@ -260,5 +260,9 @@
   "chambre.error409": "Une de ces nuits vient d'être réservée. Choisissez d'autres dates.",
   "chambre.loading": "Chargement du calendrier…",
   "chambre.loadError": "Impossible de charger le calendrier. Réessayez ou appelez-nous.",
-  "chambre.departOk": "départ possible"
+  "chambre.departOk": "départ possible",
+  "legal.updated": "Mise à jour : {date}",
+  "legal.nav": "Informations légales",
+  "cgv.accept": "En payant, vous acceptez nos",
+  "cgv.link": "conditions de vente"
 }

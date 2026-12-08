@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
 import EventBooking from '../components/islands/EventBooking.tsx';
 import { bi, useTranslations, type Lang } from '../i18n';
-import { routes } from '../i18n/routes';
+import { path, routes } from '../i18n/routes';
 import { getOrdered, getSite } from '../lib/content';
 import { stringsFor } from '../lib/strings';
 import { siteConfig } from '../../site.config';
@@ -44,9 +44,10 @@ const evenements = (await getOrdered('evenements'))
           <EventBooking
             client:visible
             lang={lang}
-            t={stringsFor(lang, 'agenda.', 'form.', 'panier.testMode', 'panier.error502', 'reserver.error429')}
+            t={stringsFor(lang, 'agenda.', 'form.', 'panier.testMode', 'panier.error502', 'reserver.error429', 'cgv.')}
             event={{ id: e.id, prix: e.data.prix, places: e.data.places }}
             demo={siteConfig.demo}
+            cgvHref={path('cgv', lang)}
           />
         </li>
       ))

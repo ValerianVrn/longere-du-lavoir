@@ -23,6 +23,7 @@ interface Props {
   products: Product[];
   phone: { href: string; label: string };
   demo: boolean;
+  cgvHref: string;
 }
 
 const STORAGE_KEY = 'panier';
@@ -46,7 +47,7 @@ function writeCart(lines: Line[]) {
   }
 }
 
-export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
+export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }: Props) {
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const [lines, setLines] = useState<Line[]>([]);
   const [days, setDays] = useState<Day[] | null>(null);
@@ -348,7 +349,12 @@ export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
         <p class="text-center text-[13px] leading-[18px] text-muted">
           {chosen && day ? fill(t['panier.pickupSummary'], { day: longDay(day), range: hourRange(chosen.heure, chosen.fin, lang) }) : t['panier.payNoSlot']} ·{' '}
           {t['panier.stripeInfo']}
-          {demo ? ` ${t['panier.testMode']}` : ''}.
+          {demo ? ` ${t['panier.testMode']}` : ''}.{' '}
+          {t['cgv.accept']}{' '}
+          <a href={cgvHref} class="font-semibold text-accent underline">
+            {t['cgv.link']}
+          </a>
+          .
         </p>
       </div>
     </form>
