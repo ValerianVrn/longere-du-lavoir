@@ -6,7 +6,7 @@ All names, addresses, photos and reviews on the site are fictional.
 
 ## Status
 
-Lot 1 (project skeleton) is in place: Astro site, Azure Functions API with a health route, xUnit tests, local run with the SWA CLI. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
+Lots 1–2 are in place: skeleton (Astro, Functions, tests, SWA CLI) and the bilingual showcase site with the group quote form. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
 
 ## Stack
 
@@ -29,6 +29,8 @@ curl -s http://localhost:4280/api/health                      # {"status":"ok","
 ```
 
 Tests use Microsoft.Testing.Platform (opted in by `global.json`): filter with `dotnet test api.Tests --filter-method "*Name*"`.
+
+App settings (see `api/local.settings.example.json`): `TENANT_ID`, `BREVO_API_KEY` (empty = emails skipped), `MAIL_FROM`, `MAIL_FROM_NAME`, `MERCHANT_EMAIL`, `SITE_URL`.
 
 Secrets go in `api/local.settings.json` (gitignored); never commit them. The API refuses to start without `TENANT_ID`.
 

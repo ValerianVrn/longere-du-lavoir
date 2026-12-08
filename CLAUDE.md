@@ -15,7 +15,7 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lots 2–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lots 3–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
@@ -118,6 +118,9 @@ When no one is there to answer (a cloud session started for the night), these ru
 Use the matching skill in `.claude/skills/` rather than improvising: `creating-api-endpoint` (any `/api/*` route; tests before the function), `implementing-booking`, `integrating-stripe-checkout`, `adding-content-collection`, `checking-local-seo`, `verifying-changes`, `writing-spec`, `onboarding-new-client` (always ask Valérian before creating Azure resources or repos; check free quotas: 10 SWAs per subscription, one shared free Cosmos account).
 
 ## Gotchas
+
+- Content files are JSON, not YAML (ADR 0001): the API reads them with System.Text.Json and no YAML parser is approved.
+- English pages use English slugs (`/en/menu`, `/en/book`, `/en/rooms`…): always build links with `path()` / `chambrePaths()` from `web/src/i18n/routes.ts`.
 
 - xUnit v3 4.x only runs on Microsoft.Testing.Platform with the .NET 10 SDK: `global.json` opts `dotnet test` in. Filters are `--filter-method` / `--filter-class`, not `--filter`.
 - `swa start` needs nothing else running on 4280, 4321 or 7071; a leftover `func` process makes the API answer 502.
