@@ -5,4 +5,24 @@ updates:
     schedule:
       interval: weekly
     target-branch: develop
-  # Add nuget (/api, /api.Tests) and npm (/web) once lot 1 creates those projects.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    target-branch: develop
+    groups:
+      nuget:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /web
+    schedule:
+      interval: weekly
+    target-branch: develop
+    groups:
+      web:
+        patterns: ["*"]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    target-branch: develop
