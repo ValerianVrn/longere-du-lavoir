@@ -15,7 +15,7 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lots 6–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 follows as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
@@ -136,4 +136,6 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - The Cosmos emulator (vnext-preview) never deletes expired documents: TTL deletion is only tested against a real account (`COSMOS_TEST_TTL=true`).
 - Without `STRIPE_SECRET_KEY`, checkout is offline: orders stay `en_attente_paiement`. To confirm one locally, post an event to `/api/stripe/webhook` signed with `STRIPE_WEBHOOK_SECRET` (HMAC-SHA256 of `timestamp.payload`, header `t=…,v1=…`), or use `stripe listen`.
 - An Astro island must not ship personal data to the browser cache: the admin island fetches with `cache: 'no-store'`, and the SWA login redirect shows up as `res.redirected`, not as a 401.
+- Room nights are counters `nuit:{room}:{date}` with capacity 1, shared by stays and merchant blocks (type `blocage`, no customer, never emailed or listed as a request). A stay or block writes all its nights in one transactional batch, so a partial overlap holds nothing.
+- iCal tokens are HMACs of `ICAL_SECRET` (per tenant and room), not stored anywhere: rotating the secret invalidates every feed URL given to Booking or Airbnb.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).

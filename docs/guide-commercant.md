@@ -24,6 +24,12 @@ Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
 
 Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), pas ici : c'est immédiat.
 
+## Chambres : bloquer des dates et relier Booking ou Airbnb
+
+- Espace commerçant (`/admin`) → **Chambres** → **Bloquer des dates** : la chambre, la première nuit et le jour de reprise. Les nuits bloquées ne sont plus proposées sur le site. **Débloquer** les remet en vente.
+- **Copier le lien iCal** donne l'adresse du calendrier de la chambre. Collez-la dans Booking, Airbnb ou Google Agenda (« importer un calendrier ») : les nuits réservées sur votre site et les dates bloquées y apparaissent comme indisponibles, sans nom de client. Ne partagez ce lien qu'avec ces plateformes.
+- Le client paie 30 % d'acompte en ligne et le solde sur place. S'il annule 7 jours ou plus avant l'arrivée, remboursez l'acompte depuis votre tableau de bord Stripe (pas automatique).
+
 ## Paniers à emporter
 
 - Les produits, prix et options se modifient dans **Paniers à emporter**. Le champ « Commander au moins … heures avant le retrait » fixe la date limite de commande.
