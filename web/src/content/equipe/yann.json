@@ -1,0 +1,13 @@
+{
+  "nom": "Yann",
+  "role_fr": "Salle, cidres et chambres",
+  "role_en": "Dining room, ciders and rooms",
+  "texte_fr": "Il connaît chaque producteur de cidre du canton et vous conseillera la bonne bolée.",
+  "texte_en": "He knows every cider maker around and will pour you the right bowl.",
+  "photo": {
+    "image": "",
+    "alt_fr": "Portrait de Yann, en salle",
+    "alt_en": "Portrait of Yann in the dining room"
+  },
+  "ordre": 2
+}

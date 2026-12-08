@@ -1,0 +1,15 @@
+{
+  "titre_fr": "Pommes poêlées",
+  "titre_en": "Pan-fried apples",
+  "description_fr": "Pommes caramélisées, crème fraîche",
+  "description_en": "Caramelised apples, crème fraîche",
+  "prix": 7.5,
+  "categorie": "crepes",
+  "allergenes": [
+    "gluten",
+    "lait",
+    "oeufs"
+  ],
+  "menu_du_jour": false,
+  "ordre": 7
+}

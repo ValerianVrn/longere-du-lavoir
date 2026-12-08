@@ -1,0 +1,14 @@
+{
+  "titre_fr": "Andouille et moutarde à l'ancienne",
+  "titre_en": "Andouille sausage and wholegrain mustard",
+  "description_fr": "Andouille, oignons confits, moutarde",
+  "description_en": "Andouille, candied onions, mustard",
+  "prix": 11,
+  "categorie": "galettes",
+  "allergenes": [
+    "moutarde",
+    "sulfites"
+  ],
+  "menu_du_jour": false,
+  "ordre": 3
+}

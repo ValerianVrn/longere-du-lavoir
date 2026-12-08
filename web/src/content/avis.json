@@ -1,0 +1,25 @@
+{
+  "avis": [
+    {
+      "auteur": "Claire, randonneuse",
+      "note": 5,
+      "texte_fr": "On a réservé depuis le parking du lavoir, la table était prête dix minutes plus tard.",
+      "texte_en": "We booked from the wash-house car park and the table was ready ten minutes later.",
+      "source": "fictif"
+    },
+    {
+      "auteur": "Marc et Inès, de passage",
+      "note": 5,
+      "texte_fr": "Chambre calme, petit-déjeuner généreux, et on dîne sur place sans reprendre la voiture.",
+      "texte_en": "Quiet room, generous breakfast, and dinner on site without getting back in the car.",
+      "source": "fictif"
+    },
+    {
+      "auteur": "Sophie, voisine",
+      "note": 4,
+      "texte_fr": "Panier commandé le jeudi, prêt le vendredi à l'heure dite.",
+      "texte_en": "Basket ordered on Thursday, ready on Friday at the time promised.",
+      "source": "fictif"
+    }
+  ]
+}

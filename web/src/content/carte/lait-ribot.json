@@ -1,0 +1,13 @@
+{
+  "titre_fr": "Lait ribot",
+  "titre_en": "Lait ribot (buttermilk)",
+  "description_fr": "Le verre",
+  "description_en": "By the glass",
+  "prix": 3,
+  "categorie": "boissons",
+  "allergenes": [
+    "lait"
+  ],
+  "menu_du_jour": false,
+  "ordre": 9
+}

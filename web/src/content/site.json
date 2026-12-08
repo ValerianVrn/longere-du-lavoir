@@ -1,0 +1,22 @@
+{
+  "nom": "La Longère du Lavoir",
+  "accroche_fr": "Galettes de blé noir, crêpes et cidre fermier, au bord du lavoir.",
+  "accroche_en": "Buckwheat galettes, crêpes and farm cider, by the old village wash-house.",
+  "activite_fr": "Crêperie · chambres d'hôtes · paniers",
+  "activite_en": "Crêperie · guest rooms · takeaway baskets",
+  "adresse": "2 chemin du Lavoir",
+  "code_postal": "56999",
+  "ville": "Kerbrenn-le-Lavoir",
+  "telephone": "+33 2 00 00 00 00",
+  "email": "contact@longere-du-lavoir.example",
+  "latitude": 47.75,
+  "longitude": -2.95,
+  "cuisine": "Crêperie bretonne",
+  "gamme_prix": "€€",
+  "reseaux": [
+    {
+      "nom": "Instagram",
+      "url": "https://www.instagram.com/"
+    }
+  ]
+}
