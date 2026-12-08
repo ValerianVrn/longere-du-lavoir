@@ -1,11 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
-import PageIntro from '../components/PageIntro.astro';
+import TableBooking from '../components/islands/TableBooking.tsx';
 import { useTranslations, type Lang } from '../i18n';
-import { routes } from '../i18n/routes';
-import { getSite } from '../lib/content';
+import { path, routes } from '../i18n/routes';
+import { getHoraires, getSite } from '../lib/content';
 import { phoneDisplay, telHref } from '../lib/format';
+import { stringsFor } from '../lib/strings';
 
 interface Props {
   lang: Lang;
@@ -13,11 +13,24 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
+const horaires = await getHoraires();
+const openWeekdays = horaires.jours.flatMap((d, i) => (d.services.length ? [i] : []));
 ---
 
-<Base title={`${t('reserver.title')} · ${site.nom}`} description={t('reserver.bientot')} alternates={routes.reserver} pageName={t('reserver.title')}>
-  <PageIntro title={t('reserver.title')} intro={t('reserver.bientot')} />
-  <div class="px-5 pt-5">
-    <a href={telHref(site.telephone)} class="btn-primary"><Icon name="phone" />{phoneDisplay(site.telephone, lang)}</a>
-  </div>
+<Base
+  title={`${t('reserver.title')} · ${site.nom}, ${site.ville}`}
+  description={t('reserver.metaDescription')}
+  alternates={routes.reserver}
+  pageName={t('reserver.title')}
+>
+  <TableBooking
+    client:visible
+    lang={lang}
+    t={stringsFor(lang, 'reserver.', 'form.', 'nav.home')}
+    openWeekdays={openWeekdays}
+    closures={horaires.fermetures.map((f) => f.date)}
+    phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
+    homeHref={path('home', lang)}
+    specialRequests={['chaise-haute', 'poussette', 'fauteuil-roulant']}
+  />
 </Base>
