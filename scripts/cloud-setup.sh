@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
-# Setup script for the Claude Code cloud environment (paste it in the environment settings).
+# Setup script for the Claude Code cloud environment.
+# Paste the CONTENTS of this file into the environment settings: the setup script runs before
+# the repo is cloned, so calling scripts/cloud-setup.sh from there fails.
+# It doesn't start Docker (background processes don't carry over into the session): see CLAUDE.md.
 # Runs as root before the session starts. It must finish within five minutes and always exit 0:
 # a failed step is logged, and the session reports the missing tool.
-# Needs network: Limited + package managers, plus builds.dotnet.microsoft.com and cdn.functions.azure.com.
+# Needs network: Limited + package managers, plus builds.dotnet.microsoft.com, cdn.functions.azure.com,
+# mcr.microsoft.com and *.data.mcr.microsoft.com (Cosmos emulator image).
 set -u
 
 log() { echo "[cloud-setup] $*"; }
