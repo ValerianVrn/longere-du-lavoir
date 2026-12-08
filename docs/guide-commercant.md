@@ -20,13 +20,20 @@ Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
 
 1. Menu de gauche : **Horaires et fermetures**.
 2. En bas, **Fermetures exceptionnelles** → **Ajouter** : la date et le motif (« congés », « mariage privé »…).
-3. **Enregistrer**. Ce jour-là, le site affiche « Fermé aujourd'hui » et la réservation de table ne propose plus de créneau.
+3. **Enregistrer**. Ce jour-là, le site affiche « Fermé aujourd'hui », la réservation de table et le retrait des paniers ne proposent plus de créneau.
 
 Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), pas ici : c'est immédiat.
 
+## Paniers à emporter
+
+- Les produits, prix et options se modifient dans **Paniers à emporter**. Le champ « Commander au moins … heures avant le retrait » fixe la date limite de commande.
+- Les jours et heures de retrait, et le nombre de commandes par créneau, se règlent dans **Horaires et fermetures** → **Retrait des paniers à emporter**.
+- Une commande n'arrive chez vous qu'une fois payée : vous recevez l'e-mail « Panier payé à préparer » et elle apparaît dans l'espace commerçant, le jour du retrait.
+- Le paiement passe par Stripe : l'argent arrive sur votre compte Stripe. Dès que vous encaissez en ligne, des conditions générales de vente (CGV) sont obligatoires sur le site.
+
 ## Accepter une réservation
 
-Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement.
+Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.
 
 ## En cas de souci
 

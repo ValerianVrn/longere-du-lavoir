@@ -13,7 +13,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Lot 2 showcase site (P1, P2, P7, P9, P10): home, menu, rooms, baskets, events and contact pages in French and English (`/en/…` with English slugs), demo banner and theme switcher, self-hosted fonts, content collections (JSON, see ADR 0001), today's opening hours computed in Europe/Paris.
 - Lot 3 Pages CMS (A1, A5): `.pages.yml` for every content collection, French labels for the merchant, media in `web/public/images`; `npm run build` checks that `.pages.yml` and the content files have the same fields, and content schemas are strict. Merchant guide in `docs/guide-commercant.md`.
 - Lot 4 table booking and admin (P3, A2, A6, T1–T3): `GET /api/disponibilites/tables`, `POST /api/reservations/tables` (capacity per slot with ETag-guarded counters, 409 when full), booking island on `/reserver` (Preact), merchant page `/admin` with accept/refuse and a demo reset, `GET /api/gestion/demandes`, `POST /api/gestion/demandes/{id}/statut`, `POST /api/gestion/demo/reset`. Customer emails in French or English, merchant emails in French. Data stored in Cosmos DB (partition key `tenantId`, 90-day TTL) or in memory when `COSMOS_CONNECTION_STRING` is empty. Settings `DEMO_MODE`, `COSMOS_CONNECTION_STRING`, `COSMOS_DATABASE`, `COSMOS_GATEWAY_MODE`.
-- Rate limit of 30 form submissions per IP per day on `POST /api/devis` and `POST /api/reservations/tables`.
+- Lot 5 takeaway baskets and event seats (P5, P6): cart page `/paniers/panier` (`/en/baskets/basket`) with pickup day and slot, order deadline and Stripe Checkout; seat booking on `/agenda` (free events become requests the merchant accepts, paid ones go to Checkout); thank-you page `/merci` (`/en/thank-you`). Routes `GET /api/disponibilites/paniers`, `POST /api/commandes/paniers`, `GET /api/disponibilites/evenements`, `POST /api/reservations/evenements`, `POST /api/stripe/webhook` (signed, idempotent; `checkout.session.expired` frees the places), `GET /api/suivi/{id}` (status only). Settings `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`. Pickup slots in `horaires.json` → `retrait` (ADR 0003). The demo reset adds a paid basket.
+- Rate limit of 30 form submissions per IP per day on every public POST route.
 - `POST /api/devis`: group quote request emailed to the merchant through Brevo (`BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME`, `MERCHANT_EMAIL`, `SITE_URL`); without a key, emails are skipped and only the subject is logged.
 
 - `CLAUDE.md` with project guidance for Claude Code.
@@ -22,6 +23,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Unattended cloud run setup: working rules and pre-approved dependencies in `CLAUDE.md`, deny rules in `.claude/settings.json`, `scripts/cloud-setup.sh`.
 
 ### Changed
+
+- ADR 0002 accepted: the Cosmos SDK gets Newtonsoft.Json through Stripe.net; the Cosmos store works and its integration tests run against the emulator.
 
 - CI runs on every pull request, so stacked PRs get checked.
 - `CLAUDE.md`: how to run the Cosmos emulator in a cloud session; gotchas on Docker Hub rate limits and the setup script.
