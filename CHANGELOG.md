@@ -11,3 +11,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - `CLAUDE.md` with project guidance for Claude Code.
 - `spec.md` (requirements and design), validated mockup in `design/`, project skills in `.claude/skills/`.
 - Repository setup: `.gitattributes`, `.editorconfig`, README, changelog, PR template, CI workflow, Dependabot.
+- Unattended cloud run setup: working rules and pre-approved dependencies in `CLAUDE.md`, deny rules in `.claude/settings.json`, `scripts/cloud-setup.sh`.
+
+### Changed
+
+- CI runs on every pull request, so stacked PRs get checked.
+- `spec.md`: decisions of 8 Dec 2026 recorded (section 13), security policy (section 9) validated.

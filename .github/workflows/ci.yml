@@ -1,8 +1,8 @@
 name: CI
 
+# Every PR, including stacked PRs whose base is a feature branch.
 on:
   pull_request:
-    branches: [develop, main]
 
 permissions:
   contents: read

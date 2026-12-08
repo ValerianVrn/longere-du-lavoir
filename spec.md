@@ -8,7 +8,7 @@ Le livrable est un site statique Astro bilingue, avec une API Azure Functions en
 
 Trois points de vigilance bloquent la validation et sont détaillés en section 12 :
 
-1. Il n'existe pas de politique de sécurité écrite : la section 9 en propose une. L'identité visuelle et l'UX viennent de la maquette validée (`design/`).
+1. La politique de sécurité est la section 9, validée le 8 décembre 2026. L'identité visuelle et l'UX viennent de la maquette validée (`design/`).
 2. L'offre Free ne donne ni SLA ni déclencheurs non HTTP. Ce spec contourne la seconde limite, mais pas la première.
 3. Pour se connecter à l'admin, le commerçant a besoin d'un compte Microsoft ou GitHub.
 
@@ -27,7 +27,7 @@ Le dépôt `longere-du-lavoir` contient seulement `intent.md`, ce spec, la maque
 | SEO, accessibilité, performance | skill `checking-local-seo` | existant |
 | Vérification | skill `verifying-changes` | existant |
 | Identité visuelle | maquette Claude Design, `design/README.md` (thèmes et jetons) | validé |
-| Politique de sécurité | **aucune**, section 9 de ce spec | proposé |
+| Politique de sécurité | section 9 de ce spec | validé |
 | Standards UX | maquette Claude Design, `design/README.md` (règles UX) | validé |
 
 ## 2. Périmètre
@@ -202,7 +202,7 @@ Les règles de rôle `admin` sont déclarées dans `staticwebapp.config.json`. L
 
 Les trois thèmes (crêperie, gastro, ferme) et leurs jetons (couleurs, polices de titre, rayons) sont dans `design/README.md`. Ils vont dans `site.config.ts`, puis Tailwind les applique. Police du texte : Inter. En production, les polices sont **auto-hébergées** : la maquette utilise Google Fonts, ce qui n'est pas acceptable en production (RGPD et performance). Les photos sont des emplacements pour l'instant : Valérian fournira des photos libres de droits, avec la source notée dans `content/credits.md`. Le bandeau « Site de démonstration · établissement fictif » et le sélecteur de thème s'affichent seulement si `demo = true`.
 
-## 9. Sécurité et RGPD (proposé)
+## 9. Sécurité et RGPD (validé le 8 décembre 2026)
 
 | Sujet | Règle |
 | --- | --- |
@@ -251,20 +251,20 @@ Les trois thèmes (crêperie, gastro, ferme) et leurs jetons (couleurs, polices 
 | --- | --- | --- | --- | --- |
 | C1 | **« 0 € par client » contre attente de fiabilité.** L'offre Free n'a pas de SLA. Seule la Standard en a un, payante ([plans](https://learn.microsoft.com/azure/static-web-apps/plans)). | Une panne n'ouvre droit à rien ; risque d'image auprès d'un client. | Garder Free, sans engagement de disponibilité. | Valérian |
 | C2 | **Purge RGPD et rappels contre API gérées HTTP seulement.** Pas de déclencheur planifié sans passer à un Function App séparé (offre Standard). | Pas de tâche planifiée native. | Purge par le TTL Cosmos (gratuit, automatique). Pas de rappel par mail en v1 ; si besoin, workflow GitHub Actions planifié qui appelle une route protégée. | Accepté par défaut |
-| C3 | **« Le patron n'est pas informaticien » contre l'authentification SWA.** Sur l'offre Free, seuls GitHub et Microsoft Entra ID sont disponibles ; les fournisseurs personnalisés sont réservés à la Standard. | Le commerçant doit avoir un compte Microsoft ou GitHub. | Accompagner la création d'un compte Microsoft (à vérifier : connexion avec un compte Microsoft personnel). Alternative : mot de passe applicatif maison, plus de code et de risques. | Valérian |
+| C3 | **« Le patron n'est pas informaticien » contre l'authentification SWA.** Sur l'offre Free, seuls GitHub et Microsoft Entra ID sont disponibles ; les fournisseurs personnalisés sont réservés à la Standard. | Le commerçant doit avoir un compte Microsoft ou GitHub. | Accompagner la création d'un compte Microsoft (à vérifier : connexion avec un compte Microsoft personnel). Alternative : mot de passe applicatif maison, plus de code et de risques. | Accepté le 8 décembre 2026 : authentification intégrée SWA |
 | C4 | **Pages CMS : accès du commerçant.** La FAQ dit qu'on invite par email, sans préciser comment l'invité se connecte sans GitHub ([pagescms.org](https://pagescms.org/)). | Point de friction possible à l'onboarding. | Tester une invitation avec une adresse sans compte GitHub pendant le lot 3. | À tester |
 | C5 | **Secrets sans Key Vault.** Les API gérées n'ont ni identité managée ni Key Vault. | Les secrets sont dans les paramètres SWA, visibles pour qui a accès au portail. | Acceptable à cette échelle ; accès Azure limité à Valérian ; rotation des clés Stripe à chaque fin de contrat. | Accepté par défaut |
 | C6 | **Plafonds gratuits partagés.** 1 compte Cosmos gratuit (1 000 RU/s, 25 Go) pour tous les clients ; 10 Static Web Apps par abonnement ; 100 Go de bande passante par app ([quotas](https://learn.microsoft.com/azure/static-web-apps/quotas), [Cosmos](https://learn.microsoft.com/azure/cosmos-db/free-tier)). Si le niveau gratuit Cosmos est déjà utilisé sur l'abonnement, il n'est plus disponible. | Au-delà de 10 clients, ou d'un client à fort trafic, ce n'est plus gratuit. | Vérifier dès le lot 1 que le niveau gratuit Cosmos est disponible ; alerte de consommation ; prévoir un second abonnement. | Valérian |
 | C7 | **Mails gratuits limités.** L'offre gratuite Brevo plafonne les envois quotidiens (environ 300 par jour, de mémoire, à vérifier). | Suffisant pour la démo, mais à surveiller avec plusieurs clients. | Surveiller les envois ; vérifier le plafond exact avant le lot 4. | À vérifier |
 | C8 | **Délai de publication du contenu.** Une modification Pages CMS déclenche un build (1 à 3 min). | Une fermeture de dernière minute n'est pas instantanée. | Acceptable (critère < 3 min). Les blocages de chambre passent par l'admin (Cosmos), donc ils sont instantanés. | Accepté par défaut |
-| C9 | **Politique de sécurité absente.** L'identité visuelle et l'UX sont couvertes par la maquette, mais aucune politique de sécurité n'est écrite. | La section 9 est une proposition. | La valider, puis en faire un skill `security-policy` ou des règles de CLAUDE.md. | Valérian |
+| C9 | **Politique de sécurité absente.** L'identité visuelle et l'UX sont couvertes par la maquette, mais aucune politique de sécurité n'est écrite. | La section 9 est une proposition. | La valider, puis en faire un skill `security-policy` ou des règles de CLAUDE.md. | Section 9 validée le 8 décembre 2026 |
 | C10 | **Lighthouse ≥ 90 contre Stripe et les îlots interactifs.** | Le JS du calendrier et du panier peut dégrader la performance. | Îlots chargés au besoin (`client:visible`) ; Stripe seulement sur la page hébergée Checkout, pas de script Stripe sur notre site. | Accepté par défaut |
 | C11 | **Réservation en moins d'une minute contre données de santé.** La maquette proposait une puce « Allergie ou régime », qui aurait imposé un consentement explicite (art. 9 RGPD). | Résolu. | Puce retirée, invitation à appeler, note libre effacée à J+1. | Décidé par Valérian le 8 décembre 2026 |
 | C12 | **Polices Google Fonts dans la maquette.** Elles transmettent l'IP du visiteur à Google. | Non conforme RGPD et plus lent. | Auto-héberger Inter, Bricolage Grotesque, Cormorant Garamond et Young Serif (licences OFL). | Accepté par défaut |
 
-## 13. Questions ouvertes
+## 13. Décisions du 8 décembre 2026
 
-1. Durée de conservation : 90 jours, ça te convient ?
-2. Acompte des chambres : 30 % d'après la maquette. Quelle politique d'annulation dans les CGV ?
-3. Les demandes de table sont-elles confirmées automatiquement quand il reste de la place, ou toujours validées à la main (choix actuel : à la main, comme dans intent.md) ?
-4. Est-ce que tu as déjà utilisé le niveau gratuit Cosmos DB sur ton abonnement Azure ?
+1. Durée de conservation : 90 jours après la date de fin (TTL Cosmos).
+2. Acompte des chambres : 30 %. Remboursé si l'annulation a lieu 7 jours ou plus avant l'arrivée, conservé ensuite. Le remboursement se fait à la main dans Stripe ; les CGV le précisent.
+3. Demandes de table : toujours validées à la main par le commerçant dans `/admin`, même s'il reste de la place.
+4. Niveau gratuit Cosmos DB : à vérifier avant le lot 8 (sans effet sur les lots 1 à 7).
