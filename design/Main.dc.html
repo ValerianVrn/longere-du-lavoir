@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+input{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 5000px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #1D1D1B; color: #FFFFFF; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em">Site de démonstration · établissement fictif</div>
+<div role="group" aria-label="Thème de démonstration" style="display: flex; gap: 6px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="3">
+<button type="button" onClick="{{th.pick}}" aria-pressed="{{th.pressed}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid #8C8C88; background: {{th.bg}}; color: {{th.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 20px; background: {{t.bg}}">
+<span style="font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 19px">La Longère du Lavoir</span>
+<div style="display: flex; align-items: center">
+<a href="#" lang="en" aria-label="English version" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; text-decoration: none; color: {{t.ink}}">EN</a>
+<button type="button" aria-label="Menu : la maison, la carte, chambres, paniers, contact" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+</header>
+<section style="position: relative">
+<div role="img" aria-label="Photo : la longère au soleil couchant, vue depuis le lavoir" style="height: 440px; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Photo : la longère au soleil couchant, vue depuis le lavoir</span></div>
+<div style="margin: -96px 12px 0; position: relative; padding: 22px 20px; background: {{t.surface}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12)">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">{{t.kicker}}</span>
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 38px; line-height: 42px">La Longère du Lavoir</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: {{t.muted}}; text-wrap: pretty">{{t.tag}}</p>
+<span style="font-size: 14px; font-weight: 600">Ouvert ce soir · 19 h – 21 h 30</span>
+<a href="Reserver.dc.html" style="margin-top: 4px; min-height: 52px; display: flex; align-items: center; justify-content: center; background: {{t.accent}}; color: {{t.onAccent}}; border-radius: {{t.radius}}; font-size: 17px; font-weight: 600; text-decoration: none">Réserver une table</a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a href="tel:+33200000000" style="min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid {{t.ink}}; border-radius: {{t.radius}}; font-size: 15px; font-weight: 600; text-decoration: none; color: {{t.ink}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>Appeler</a>
+<a href="https://www.openstreetmap.org/" style="min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 8px; border: 1.5px solid {{t.ink}}; border-radius: {{t.radius}}; font-size: 15px; font-weight: 600; text-decoration: none; color: {{t.ink}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>Itinéraire</a>
+</div>
+</div>
+</section>
+<section style="padding: 48px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">La maison</span>
+<h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 30px; line-height: 36px; text-wrap: balance">{{story.title}}</h2>
+<p style="margin: 0; font-size: 16px; line-height: 25px; text-wrap: pretty">{{story.p1}}</p>
+<div style="display: grid; grid-template-columns: 3fr 2fr; gap: 10px">
+<div role="img" aria-label="Le lavoir de 1820, à vingt pas de la porte" style="height: 230px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Le lavoir de 1820, à vingt pas de la porte</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div role="img" aria-label="La cheminée de la salle" style="height: 110px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">La cheminée de la salle</span></div><div role="img" aria-label="Le jardin" style="height: 110px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Le jardin</span></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 25px; text-wrap: pretty">{{story.p2}}</p>
+</section>
+<section style="padding: 48px 20px 0; display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">L'équipe</span>
+<h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 30px; line-height: 36px; text-wrap: balance">{{team.title}}</h2>
+<sc-for list="{{team.people}}" as="pp" hint-placeholder-count="2">
+<figure style="margin: 0; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 14px; align-items: start">
+<div role="img" aria-label="{{pp.photo}}" style="height: 150px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; box-sizing: border-box; text-align: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px">{{pp.photo}}</span></div>
+<figcaption style="display: flex; flex-direction: column; gap: 4px; padding-top: 4px">
+<span style="font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 21px; line-height: 26px">{{pp.who}}</span>
+<span style="font-size: 13px; font-weight: 600; color: {{t.accent}}">{{pp.role}}</span>
+<span style="font-size: 15px; line-height: 22px; color: {{t.muted}}">{{pp.text}}</span>
+</figcaption>
+</figure>
+</sc-for>
+</section>
+<section style="margin-top: 48px; padding: 40px 20px; background: {{t.soft}}; display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">En cuisine</span>
+<h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 30px; line-height: 36px; text-wrap: balance">{{kitchen.title}}</h2>
+<p style="margin: 0; font-size: 16px; line-height: 25px; text-wrap: pretty">{{kitchen.text}}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{kitchen.dishes}}" as="d" hint-placeholder-count="4">
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 6px">
+<div role="img" aria-label="{{d.photo}}" style="height: 150px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; box-sizing: border-box; text-align: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px">{{d.photo}}</span></div>
+<figcaption style="font-size: 14px; line-height: 19px; font-weight: 600">{{d.name}}</figcaption>
+</figure>
+</sc-for>
+</div>
+<div style="margin-top: 6px; padding: 16px; background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px">
+<span style="font-size: 16px; font-weight: 700">{{menu.title}} du jour</span>
+<span style="font-size: 16px; font-weight: 700">{{menu.price}}</span>
+</div>
+<span style="font-size: 15px; line-height: 22px; color: {{t.muted}}">{{menu.text}}</span>
+<a href="Carte.dc.html" style="min-height: 44px; display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 600; color: {{t.accent}}; text-decoration: none">Voir toute la carte<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a>
+</div>
+</section>
+<section style="padding: 48px 0 0; display: flex; flex-direction: column; gap: 16px">
+<div style="padding: 0 20px; display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">Dormir sur place</span>
+<h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 30px; line-height: 36px; text-wrap: balance">Trois chambres sous les poutres</h2>
+<p style="margin: 0; font-size: 16px; line-height: 25px; text-wrap: pretty">Lavandière, Meunier et Pommeraie : trois chambres à l'étage, chacune avec sa salle d'eau. Le petit-déjeuner se prend devant la cheminée, avec le pain et les confitures de la maison.</p>
+</div>
+<div style="display: flex; gap: 10px; overflow-x: auto; padding: 0 20px">
+<a href="Chambre.dc.html" style="flex: 0 0 260px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: {{t.ink}}"><div role="img" aria-label="Chambre Lavandière, vue sur le lavoir" style="height: 200px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Chambre Lavandière, vue sur le lavoir</span></div><span style="font-size: 16px; font-weight: 600">Lavandière · dès 95 €</span></a>
+<a href="Chambre.dc.html" style="flex: 0 0 260px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: {{t.ink}}"><div role="img" aria-label="Chambre Meunier, sous les poutres" style="height: 200px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Chambre Meunier, sous les poutres</span></div><span style="font-size: 16px; font-weight: 600">Meunier · dès 85 €</span></a>
+<a href="Chambre.dc.html" style="flex: 0 0 260px; display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: {{t.ink}}"><div role="img" aria-label="Chambre Pommeraie, côté verger" style="height: 200px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Chambre Pommeraie, côté verger</span></div><span style="font-size: 16px; font-weight: 600">Pommeraie · dès 110 €</span></a>
+</div>
+<a href="Chambre.dc.html" style="margin: 0 20px; min-height: 48px; display: flex; align-items: center; justify-content: center; border: 1.5px solid {{t.ink}}; border-radius: {{t.radius}}; font-size: 15px; font-weight: 600; text-decoration: none; color: {{t.ink}}">Voir les disponibilités</a>
+</section>
+<section style="padding: 48px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<a href="Panier.dc.html" style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; display: flex; gap: 14px; align-items: center; padding: 12px; text-decoration: none; color: {{t.ink}}">
+<div style="width: 96px; flex-shrink: 0"><div role="img" aria-label="Un panier prêt" style="height: 96px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Un panier prêt</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px; flex: 1">
+<span style="font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 20px">Paniers à emporter</span>
+<span style="font-size: 14px; line-height: 20px; color: {{t.muted}}">Commandez en ligne, retrait vendredi et samedi à la longère</span>
+</div>
+<span style="color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></span>
+</a>
+</section>
+<section style="padding: 48px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<h2 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 30px; line-height: 36px; text-wrap: balance">Ils sont venus</h2>
+<span style="font-size: 12px; color: {{t.muted}}">Avis fictifs</span>
+</div>
+<sc-for list="{{reviews}}" as="r" hint-placeholder-count="3">
+<figure style="margin: 0; padding: 16px 0; border-top: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 6px">
+<span role="img" aria-label="{{r.aria}}" style="color: {{t.accent}}; font-size: 15px; letter-spacing: 2px">{{r.stars}}</span>
+<blockquote style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 19px; line-height: 26px">« {{r.text}} »</blockquote>
+<figcaption style="font-size: 13px; color: {{t.muted}}">{{r.who}}</figcaption>
+</figure>
+</sc-for>
+</section>
+<footer style="margin-top: 40px; padding: 28px 20px 20px; background: {{t.surface}}; border-top: 1px solid {{t.line}}; display: flex; flex-direction: column; gap: 12px; font-size: 14px; line-height: 21px; color: {{t.muted}}">
+<span style="font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 20px; color: {{t.ink}}">La Longère du Lavoir</span>
+<span>2 chemin du Lavoir, Kerbrenn-le-Lavoir (village fictif)<br>Mardi au dimanche · 12 h – 14 h et 19 h – 21 h 30</span>
+<div role="img" aria-label="Plan d'accès" style="height: 140px; border-radius: {{t.radius}}; background: {{t.photo}}; color: {{t.ink}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 12px; box-sizing: border-box; text-align: center; "><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity: 0.45"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span style="font-size: 12px; line-height: 16px; max-width: 220px">Plan d'accès</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 0 16px">
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Contact et groupes</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Mentions légales</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">Confidentialité</a>
+<a href="#" style="min-height: 44px; display: flex; align-items: center">CGV</a>
+<a href="Admin.dc.html" style="min-height: 44px; display: flex; align-items: center">Espace commerçant</a>
+</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["creperie","gastro","ferme"],"default":"creperie"},"$preview":{"width":390,"height":5000}}'>
+
+const THEMES = {
+  creperie: { label: "Crêperie", bg: "#FBF6EE", surface: "#FFFFFF", ink: "#22201C", muted: "#5E554B", accent: "#1F4E79", onAccent: "#FFFFFF", soft: "#E3ECF5", line: "#E4DACB", photo: "#E2D5C0", head: "'Bricolage Grotesque', Inter, sans-serif", headWeight: "700", radius: "14px", kicker: "Crêperie · chambres d'hôtes · paniers", tag: "Galettes de blé noir, crêpes et cidre fermier, au bord du lavoir." },
+  gastro: { label: "Gastronomique", bg: "#141517", surface: "#1F2023", ink: "#F3EFE7", muted: "#B9B2A6", accent: "#CDAA6E", onAccent: "#16130E", soft: "#2A2925", line: "#38372F", photo: "#2E2C28", head: "'Cormorant Garamond', Georgia, serif", headWeight: "600", radius: "4px", kicker: "Table de saison · chambres d'hôtes", tag: "Une cuisine du marché et de la côte, servie dans une longère de granit." },
+  ferme: { label: "Ferme", bg: "#F2F0E6", surface: "#FFFFFF", ink: "#1E2A1B", muted: "#515C4B", accent: "#3D6B33", onAccent: "#FFFFFF", soft: "#E1E8D6", line: "#D8D5C4", photo: "#D6CEB2", head: "'Young Serif', Georgia, serif", headWeight: "400", radius: "10px", kicker: "Ferme-auberge · chambres · paniers", tag: "Les légumes du jardin et les œufs de nos poules, à table ou à emporter." }
+};
+function themed(self) {
+  const key = (self.state && self.state.theme) || self.props.theme || "creperie";
+  const t = THEMES[key] || THEMES.creperie;
+  const themes = Object.keys(THEMES).map(function (k) {
+    return { label: THEMES[k].label, pressed: k === key ? "true" : "false", bg: k === key ? "#FFFFFF" : "transparent", fg: k === key ? "#1D1D1B" : "#FFFFFF", pick: function () { self.setState({ theme: k }); } };
+  });
+  return { key: key, t: t, themes: themes };
+}
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+const CONTENT = {
+  creperie: {
+    story: { title: "Une longère de 1820, au bord du lavoir", p1: "Pendant un siècle, les lavandières du village rinçaient le linge à vingt pas d'ici. La longère, elle, abritait le four à pain. Nous l'avons restaurée pierre par pierre, en gardant la cheminée et la grande table de ferme.", p2: "Aujourd'hui, les billigs chauffent dès midi et la salle sent le beurre noisette. On vient en voisin, à pied ou à vélo, et on repart souvent avec une bouteille de cidre du producteur d'à côté." },
+    team: { title: "Maëlle aux billigs, Yann en salle", people: [
+      { who: "Maëlle", role: "Crêpière", photo: "Portrait de Maëlle, devant les billigs", text: "Formée à la crêperie de sa grand-mère, elle tourne la galette au blé noir moulu à la meule de pierre." },
+      { who: "Yann", role: "Salle, cidres et chambres", photo: "Portrait de Yann, en salle", text: "Il connaît chaque producteur de cidre du canton et vous conseillera la bonne bolée." } ] },
+    kitchen: { title: "Du blé noir, du beurre et le temps qu'il faut", text: "Une pâte reposée vingt-quatre heures, des œufs de la ferme voisine, et rien de surgelé.", dishes: [
+      { name: "La complète", photo: "Galette complète, œuf miroir" }, { name: "Andouille et moutarde", photo: "Galette andouille" },
+      { name: "Caramel au beurre salé", photo: "Crêpe au caramel" }, { name: "Cidre brut fermier", photo: "Bolée de cidre" } ] },
+    menu: { title: "Formule", price: "16,50 €", text: "Galette complète, bolée de cidre et crêpe beurre-sucre." }
+  },
+  gastro: {
+    story: { title: "Une longère de granit, une table de saison", p1: "Construite en 1820 pour le meunier du village, la longère regarde le lavoir depuis deux siècles. Nous y avons ouvert une table de vingt-quatre couverts, sans nappe blanche mais avec de belles assiettes.", p2: "La carte change chaque semaine, au rythme des bateaux de la côte et du maraîcher installé à deux kilomètres. Le soir, la salle s'éclaire à la bougie et au feu de cheminée." },
+    team: { title: "Maëlle en cuisine, Yann en salle", people: [
+      { who: "Maëlle Le Dantec", role: "Cheffe", photo: "Portrait de Maëlle, en cuisine", text: "Dix ans dans des maisons étoilées avant de revenir au pays, pour cuisiner ce qu'on pêche et ce qu'on cultive ici." },
+      { who: "Yann Le Dantec", role: "Maître d'hôtel et sommelier", photo: "Portrait de Yann, en salle", text: "Une cave de petits vignerons de Loire et des cidres de garde, à découvrir au verre." } ] },
+    kitchen: { title: "La côte et le potager, à quatre mains", text: "Un menu en trois temps le midi, une carte courte le soir. Tout est fait ici, du pain au beurre baratté.", dishes: [
+      { name: "Saint-Jacques, céleri rôti", photo: "Saint-Jacques snackées" }, { name: "Lieu jaune, beurre blanc", photo: "Lieu jaune de ligne" },
+      { name: "Pigeon, chou vert", photo: "Pigeon rôti" }, { name: "Poire pochée, sarrasin", photo: "Dessert à la poire" } ] },
+    menu: { title: "Menu Lavoir", price: "39 €", text: "Saint-Jacques et céleri rôti, lieu jaune au beurre blanc, poire pochée au sarrasin." }
+  },
+  ferme: {
+    story: { title: "Une ferme qui nourrit sa table", p1: "La longère est le cœur d'une petite ferme de six hectares : un potager, un verger, des poules en plein air et quelques cochons. Le lavoir du village coule au bout du pré.", p2: "Ce que nous servons vient d'abord de chez nous, puis des voisins. Le vendredi et le samedi, le surplus du jardin part en paniers, à emporter au coin de la grange." },
+    team: { title: "Maëlle au jardin, Yann aux fourneaux", people: [
+      { who: "Maëlle", role: "Maraîchère", photo: "Portrait de Maëlle, au potager", text: "Elle cultive une quarantaine de légumes sans traitement, et décide chaque matin du plat du jour." },
+      { who: "Yann", role: "Cuisinier et éleveur", photo: "Portrait de Yann, avec les poules", text: "Il cuisine simple et généreux : potées, rôtis, far, et des œufs ramassés le matin même." } ] },
+    kitchen: { title: "Du jardin à l'assiette, sans détour", text: "Un plat du jour, quelques classiques, et des desserts de grand-mère.", dishes: [
+      { name: "Potée au porc fermier", photo: "Potée bretonne" }, { name: "Poulet fermier rôti", photo: "Poulet rôti" },
+      { name: "Œufs mimosa de nos poules", photo: "Œufs mimosa" }, { name: "Far aux pruneaux", photo: "Far breton" } ] },
+    menu: { title: "Plat fermier", price: "17 €", text: "Potée de légumes du jardin et porc fermier, far aux pruneaux." }
+  }
+};
+class Component extends DCLogic {
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme && this.state && this.state.theme) { this.setState({ theme: null }); } }
+  renderVals() {
+    const th = themed(this), c = CONTENT[th.key];
+    return {
+      t: th.t, themes: th.themes, story: c.story, team: c.team, kitchen: c.kitchen, menu: c.menu,
+      reviews: [
+        { stars: "★★★★★", aria: "5 sur 5", text: "On a réservé depuis le parking du lavoir, la table était prête dix minutes plus tard.", who: "Claire, randonneuse" },
+        { stars: "★★★★★", aria: "5 sur 5", text: "Chambre calme, petit-déjeuner généreux, et on dîne sur place sans reprendre la voiture.", who: "Marc et Inès, de passage" },
+        { stars: "★★★★☆", aria: "4 sur 5", text: "Panier commandé le jeudi, prêt le vendredi à l'heure dite.", who: "Sophie, voisine" }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
