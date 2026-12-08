@@ -7,8 +7,10 @@ export const routes = {
   reserver: { fr: '/reserver', en: '/en/book' },
   chambres: { fr: '/chambres', en: '/en/rooms' },
   paniers: { fr: '/paniers', en: '/en/baskets' },
+  panier: { fr: '/paniers/panier', en: '/en/baskets/basket' },
   agenda: { fr: '/agenda', en: '/en/events' },
   contact: { fr: '/contact', en: '/en/contact' },
+  merci: { fr: '/merci', en: '/en/thank-you' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof routes;

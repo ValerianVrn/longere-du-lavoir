@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { addDays, formatDay, parisToday } from '../../lib/paris';
-import { hour } from '../../lib/format';
+import { euros, hour } from '../../lib/format';
 
 type Item = {
   id: string;
@@ -13,6 +13,7 @@ type Item = {
   telephone: string;
   demandesParticulieres: string[];
   note: string | null;
+  montantCentimes: number;
 };
 type Day = { date: string; aTraiter: number; demandes: Item[] };
 type Pending = { id: string; action: 'confirmee' | 'refusee' };
@@ -27,7 +28,7 @@ const TAG: Record<string, string> = { 'chaise-haute': 'chaise haute', poussette:
 function statusText(item: Item): string | null {
   switch (item.statut) {
     case 'confirmee':
-      return item.type === 'table' || (item.type === 'evenement' && item.detail) ? 'Acceptée · e-mail envoyé' : 'Payé en ligne';
+      return item.montantCentimes > 0 ? `Payé en ligne · ${euros(item.montantCentimes / 100, 'fr')}` : 'Acceptée · e-mail envoyé';
     case 'refusee':
       return 'Refusée · e-mail envoyé';
     case 'annulee':

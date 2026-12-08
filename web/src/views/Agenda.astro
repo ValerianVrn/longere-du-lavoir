@@ -1,9 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageIntro from '../components/PageIntro.astro';
+import EventBooking from '../components/islands/EventBooking.tsx';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { routes } from '../i18n/routes';
 import { getOrdered, getSite } from '../lib/content';
+import { stringsFor } from '../lib/strings';
+import { siteConfig } from '../../site.config';
 import { euros, hour, longDate, telHref, phoneDisplay } from '../lib/format';
 
 interface Props {
@@ -38,11 +41,18 @@ const evenements = (await getOrdered('evenements'))
           <p class="text-sm font-semibold">
             {e.data.prix > 0 ? euros(e.data.prix, lang) : t('agenda.gratuit')} · {t('agenda.places', { n: e.data.places })}
           </p>
+          <EventBooking
+            client:visible
+            lang={lang}
+            t={stringsFor(lang, 'agenda.', 'form.', 'panier.testMode', 'panier.error502', 'reserver.error429')}
+            event={{ id: e.id, prix: e.data.prix, places: e.data.places }}
+            demo={siteConfig.demo}
+          />
         </li>
       ))
     }
   </ul>
   <p class="px-5 pt-5 text-[15px] text-muted">
-    {t('agenda.bientot')} <a href={telHref(site.telephone)} class="font-semibold text-accent">{phoneDisplay(site.telephone, lang)}</a>
+    {t('agenda.questions')} <a href={telHref(site.telephone)} class="font-semibold text-accent">{phoneDisplay(site.telephone, lang)}</a>
   </p>
 </Base>

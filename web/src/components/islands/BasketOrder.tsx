@@ -1,0 +1,356 @@
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { euros, hour, hourRange } from '../../lib/format';
+import { fill } from '../../lib/fill';
+import { formatDay, parisDateTime } from '../../lib/paris';
+
+type Lang = 'fr' | 'en';
+type Strings = Record<string, string>;
+
+export type Product = {
+  id: string;
+  titre: string;
+  prix: number;
+  options: { nom: string; supplement: number }[];
+  delai: number;
+};
+type Line = { produit: string; quantite: number; option: number | null };
+type Slot = { heure: string; fin: string; debut: string; restant: number };
+type Day = { date: string; creneaux: Slot[] };
+
+interface Props {
+  lang: Lang;
+  t: Strings;
+  products: Product[];
+  phone: { href: string; label: string };
+  demo: boolean;
+}
+
+const STORAGE_KEY = 'panier';
+const MAX_QTY = 9;
+const DAYS_SHOWN = 4;
+
+function readCart(): Line[] {
+  try {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Line[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeCart(lines: Line[]) {
+  try {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+  } catch {
+    // Private mode: the basket lives as long as the page.
+  }
+}
+
+export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
+  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [days, setDays] = useState<Day[] | null>(null);
+  const [loadError, setLoadError] = useState(false);
+  const [day, setDay] = useState<string | null>(null);
+  const [slot, setSlot] = useState<string | null>(null);
+  const [status, setStatus] = useState<'idle' | 'sending'>('idle');
+  const [error, setError] = useState('');
+  const [now, setNow] = useState(() => Date.now());
+
+  // Basket from this tab's session, plus the product picked on the catalogue (?ajout=id).
+  useEffect(() => {
+    let cart = readCart().filter((l) => byId.has(l.produit));
+    const added = new URLSearchParams(location.search).get('ajout');
+    const product = added ? byId.get(added) : undefined;
+    if (product) {
+      const option = product.options.length ? 0 : null;
+      const existing = cart.find((l) => l.produit === product.id && l.option === option);
+      cart = existing
+        ? cart.map((l) => (l === existing ? { ...l, quantite: Math.min(MAX_QTY, l.quantite + 1) } : l))
+        : [...cart, { produit: product.id, quantite: 1, option }];
+      history.replaceState(null, '', location.pathname);
+    }
+    setLines(cart);
+  }, [byId]);
+
+  useEffect(() => writeCart(lines), [lines]);
+
+  async function loadSlots() {
+    setLoadError(false);
+    try {
+      const res = await fetch('/api/disponibilites/paniers');
+      if (!res.ok) throw new Error(String(res.status));
+      setDays(((await res.json()) as { jours: Day[] }).jours);
+      setNow(Date.now());
+    } catch {
+      setLoadError(true);
+    }
+  }
+
+  useEffect(() => {
+    void loadSlots();
+  }, []);
+
+  const notice = lines.reduce((h, l) => Math.max(h, byId.get(l.produit)?.delai ?? 0), 0);
+  const deadline = (s: Slot) => new Date(s.debut).getTime() - notice * 3600_000;
+  const orderable = (s: Slot) => s.restant > 0 && now <= deadline(s);
+  const shownDays = (days ?? []).filter((d) => d.creneaux.some(orderable)).slice(0, DAYS_SHOWN);
+
+  // Keep a valid choice: the first orderable slot of the chosen (or first) day.
+  useEffect(() => {
+    if (!days) return;
+    const current = shownDays.find((d) => d.date === day) ?? shownDays[0];
+    if (!current) {
+      setDay(null);
+      setSlot(null);
+      return;
+    }
+    if (current.date !== day) setDay(current.date);
+    const chosenSlot = current.creneaux.find((s) => s.heure === slot);
+    if (!chosenSlot || !orderable(chosenSlot)) setSlot(current.creneaux.find(orderable)?.heure ?? null);
+  }, [days, day, slot, notice, now]);
+
+  const currentDay = shownDays.find((d) => d.date === day);
+  const chosen = currentDay?.creneaux.find((s) => s.heure === slot && orderable(s));
+  const unit = (l: Line) => {
+    const p = byId.get(l.produit)!;
+    return p.prix + (l.option === null ? 0 : (p.options[l.option]?.supplement ?? 0));
+  };
+  const total = lines.reduce((sum, l) => sum + unit(l) * l.quantite, 0);
+  const longDay = (d: string) => formatDay(d, lang, { weekday: 'long', day: 'numeric', month: 'long' });
+
+  function deadlineText(s: Slot): string {
+    const { date, time } = parisDateTime(new Date(deadline(s)));
+    return `${longDay(date)}, ${hour(time, lang)}`;
+  }
+
+  function setQty(index: number, quantite: number) {
+    setLines((list) => (quantite <= 0 ? list.filter((_, i) => i !== index) : list.map((l, i) => (i === index ? { ...l, quantite: Math.min(MAX_QTY, quantite) } : l))));
+  }
+
+  function addProduct(id: string) {
+    const product = byId.get(id);
+    if (!product) return;
+    setLines((list) => [...list, { produit: id, quantite: 1, option: product.options.length ? 0 : null }]);
+  }
+
+  async function submit(event: Event) {
+    event.preventDefault();
+    const form = event.currentTarget as HTMLFormElement;
+    if (!chosen || !day || lines.length === 0 || !form.reportValidity()) return;
+    const data = new FormData(form);
+    setStatus('sending');
+    setError('');
+    try {
+      const res = await fetch('/api/commandes/paniers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lignes: lines,
+          date: day,
+          heure: chosen.heure,
+          nom: data.get('nom'),
+          telephone: data.get('telephone'),
+          email: data.get('email'),
+          langue: lang,
+          website: data.get('website'),
+        }),
+      });
+      if (res.status === 201) {
+        const { url } = (await res.json()) as { url: string };
+        writeCart([]);
+        location.assign(url);
+        return;
+      }
+      setError(res.status === 409 ? t['panier.error409']! : res.status === 429 ? t['reserver.error429']! : res.status === 502 ? t['panier.error502']! : t['form.error']!);
+      if (res.status === 409) await loadSlots();
+    } catch {
+      setError(t['form.errorNetwork']!);
+    }
+    setStatus('idle');
+  }
+
+  const chip = (on: boolean) => (on ? 'border-accent bg-accent text-on-accent' : 'border-field-line bg-surface text-ink');
+  const offChip = 'border-line bg-bg text-muted line-through cursor-not-allowed';
+  const stepper = 'size-11 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-xl text-ink disabled:opacity-40';
+  const notInCart = products.filter((p) => !lines.some((l) => l.produit === p.id));
+
+  return (
+    <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit}>
+      <div class="flex flex-col gap-1">
+        <h1 class="m-0 text-[28px] leading-[34px]">{t['panier.title']}</h1>
+        {chosen && <p class="text-sm leading-5 text-muted">{fill(t['panier.deadline'], { date: deadlineText(chosen) })}</p>}
+      </div>
+
+      <section class="flex flex-col gap-3" aria-label={t['panier.title']}>
+        {lines.length === 0 && <p class="text-[15px] text-muted">{t['panier.empty']}</p>}
+        {lines.map((l, i) => {
+          const p = byId.get(l.produit)!;
+          return (
+            <div key={`${l.produit}-${i}`} class="flex flex-col gap-2.5 rounded-theme border border-line bg-surface p-3.5">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="font-semibold">{p.titre}</span>
+                <span class="font-semibold whitespace-nowrap">{euros(unit(l) * l.quantite, lang)}</span>
+              </div>
+              {p.options.length > 0 && (
+                <label class="label text-sm">
+                  {t['panier.option']}
+                  <select
+                    class="field"
+                    value={String(l.option ?? 0)}
+                    onChange={(e) => {
+                      const option = Number((e.currentTarget as HTMLSelectElement).value);
+                      setLines((list) => list.map((x, j) => (j === i ? { ...x, option } : x)));
+                    }}
+                  >
+                    {p.options.map((o, j) => (
+                      <option key={j} value={String(j)}>
+                        {o.nom}
+                        {o.supplement ? ` (+${euros(o.supplement, lang)})` : ''}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              <div role="group" aria-label={fill(t['panier.qty'], { nom: p.titre })} class="flex items-center gap-1 self-end">
+                <button type="button" class={stepper} aria-label={fill(t['panier.less'], { nom: p.titre })} onClick={() => setQty(i, l.quantite - 1)}>
+                  −
+                </button>
+                <output aria-live="polite" class="min-w-10 text-center text-lg font-bold">
+                  {l.quantite}
+                </output>
+                <button type="button" class={stepper} aria-label={fill(t['panier.more'], { nom: p.titre })} disabled={l.quantite >= MAX_QTY} onClick={() => setQty(i, l.quantite + 1)}>
+                  +
+                </button>
+              </div>
+            </div>
+          );
+        })}
+        {notInCart.length > 0 && (
+          <label class="label text-sm">
+            {t['panier.add']}
+            <select
+              class="field"
+              value=""
+              onChange={(e) => {
+                addProduct((e.currentTarget as HTMLSelectElement).value);
+                (e.currentTarget as HTMLSelectElement).value = '';
+              }}
+            >
+              <option value="">{t['panier.addChoose']}</option>
+              {notInCart.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.titre} · {euros(p.prix, lang)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+      </section>
+
+      <fieldset class="flex flex-col gap-2" aria-busy={!days && !loadError}>
+        <legend class="mb-2 text-sm font-semibold">{t['panier.pickup']}</legend>
+        {loadError && <p class="text-sm text-muted">{t['panier.loadError']}</p>}
+        {!days && !loadError && <p class="text-sm text-muted">{t['panier.loading']}</p>}
+        {days && shownDays.length === 0 && (
+          <p class="text-sm text-muted">
+            {t['panier.noSlot']}{' '}
+            <a href={phone.href} class="font-semibold text-accent">
+              {phone.label}
+            </a>
+          </p>
+        )}
+        {shownDays.length > 0 && (
+          <div role="group" aria-label={t['panier.pickupDay']} class="grid grid-cols-2 gap-2">
+            {shownDays.map((d) => (
+              <button
+                type="button"
+                key={d.date}
+                aria-pressed={d.date === day}
+                onClick={() => {
+                  setDay(d.date);
+                  setSlot(null);
+                }}
+                class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold first-letter:uppercase ${chip(d.date === day)}`}
+              >
+                {formatDay(d.date, lang, { weekday: 'short', day: 'numeric', month: 'short' })}
+              </button>
+            ))}
+          </div>
+        )}
+        {currentDay && (
+          <div role="group" aria-label={t['panier.pickupTime']} class="grid grid-cols-2 gap-2">
+            {currentDay.creneaux.map((s) => {
+              const label = hourRange(s.heure, s.fin, lang);
+              const full = s.restant === 0;
+              const disabled = !orderable(s);
+              return (
+                <button
+                  type="button"
+                  key={s.heure}
+                  disabled={disabled}
+                  aria-pressed={!disabled && s.heure === slot}
+                  aria-label={full ? fill(t['panier.fullAria'], { h: label }) : disabled ? fill(t['panier.lateAria'], { h: label }) : label}
+                  onClick={() => setSlot(s.heure)}
+                  class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold ${disabled ? offChip : chip(s.heure === slot)}`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+        {currentDay && <span class="text-[13px] text-muted">{t['panier.fullLegend']}</span>}
+      </fieldset>
+
+      <fieldset class="flex flex-col gap-3">
+        <legend class="mb-2 text-sm font-semibold">{t['panier.contact']}</legend>
+        <label class="label">
+          {t['form.name']}
+          <input class="field" type="text" name="nom" autocomplete="name" required maxLength={100} placeholder={t['form.placeholderName']} />
+        </label>
+        <label class="label">
+          {t['form.phone']}
+          <input class="field" type="tel" name="telephone" autocomplete="tel" required maxLength={30} placeholder={t['form.placeholderPhone']} />
+        </label>
+        <label class="label">
+          {t['form.emailConfirm']}
+          <input class="field" type="email" name="email" autocomplete="email" required maxLength={200} placeholder={t['form.placeholderEmail']} />
+        </label>
+      </fieldset>
+
+      <div class="hp" aria-hidden="true">
+        <label>
+          {t['form.honeypot']}
+          <input type="text" name="website" tabIndex={-1} autocomplete="off" />
+        </label>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <div class="flex items-baseline justify-between text-lg font-bold">
+          <span>{t['panier.total']}</span>
+          <span>{euros(total, lang)}</span>
+        </div>
+        {error && (
+          <p role="alert" class="rounded-theme border border-line bg-surface p-3 text-sm">
+            {error}
+          </p>
+        )}
+        <button type="submit" class="btn-primary" disabled={!chosen || lines.length === 0 || status === 'sending'}>
+          {status === 'sending'
+            ? t['panier.redirecting']
+            : lines.length === 0
+              ? t['panier.payEmpty']
+              : chosen
+                ? fill(t['panier.pay'], { total: euros(total, lang) })
+                : t['panier.payNoSlot']}
+        </button>
+        <p class="text-center text-[13px] leading-[18px] text-muted">
+          {chosen && day ? fill(t['panier.pickupSummary'], { day: longDay(day), range: hourRange(chosen.heure, chosen.fin, lang) }) : t['panier.payNoSlot']} ·{' '}
+          {t['panier.stripeInfo']}
+          {demo ? ` ${t['panier.testMode']}` : ''}.
+        </p>
+      </div>
+    </form>
+  );
+}
