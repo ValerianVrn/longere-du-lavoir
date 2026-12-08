@@ -28,7 +28,8 @@ const TAG: Record<string, string> = { 'chaise-haute': 'chaise haute', poussette:
 function statusText(item: Item): string | null {
   switch (item.statut) {
     case 'confirmee':
-      return item.montantCentimes > 0 ? `Payé en ligne · ${euros(item.montantCentimes / 100, 'fr')}` : 'Acceptée · e-mail envoyé';
+      if (item.montantCentimes === 0) return 'Acceptée · e-mail envoyé';
+      return `${item.type === 'chambre' ? 'Acompte payé' : 'Payé en ligne'} · ${euros(item.montantCentimes / 100, 'fr')}`;
     case 'refusee':
       return 'Refusée · e-mail envoyé';
     case 'annulee':

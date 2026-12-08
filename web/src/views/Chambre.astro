@@ -1,12 +1,14 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Icon from '../components/Icon.astro';
 import Photo from '../components/Photo.astro';
+import RoomBooking from '../components/islands/RoomBooking.tsx';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { chambrePaths } from '../i18n/routes';
 import { getSite } from '../lib/content';
 import { euros, phoneDisplay, telHref } from '../lib/format';
+import { stringsFor } from '../lib/strings';
+import { siteConfig } from '../../site.config';
 
 interface Props {
   lang: Lang;
@@ -40,10 +42,12 @@ const titre = bi(lang, c.titre_fr, c.titre_en);
     </ul>
     <p class="pt-2 text-base leading-[25px]">{bi(lang, c.description_fr, c.description_en)}</p>
   </div>
-  <slot>
-    <div class="flex flex-col gap-3 px-5 pt-6">
-      <p class="text-[15px] text-muted">{t('chambres.reserverTel')}</p>
-      <a href={telHref(site.telephone)} class="btn-primary"><Icon name="phone" />{phoneDisplay(site.telephone, lang)}</a>
-    </div>
-  </slot>
+  <RoomBooking
+    client:visible
+    lang={lang}
+    t={stringsFor(lang, 'chambre.', 'form.', 'panier.testMode', 'panier.error502', 'panier.redirecting', 'reserver.error429')}
+    room={{ id: chambre.id, prixNuit: c.prix_nuit, acomptePct: c.acompte_pct }}
+    phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
+    demo={siteConfig.demo}
+  />
 </Base>
