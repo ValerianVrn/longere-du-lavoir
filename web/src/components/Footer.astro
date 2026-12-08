@@ -1,5 +1,5 @@
 ---
-import Photo from './Photo.astro';
+import Icon from './Icon.astro';
 import { useTranslations, type Lang } from '../i18n';
 import { path } from '../i18n/routes';
 import { getHoraires, getSite } from '../lib/content';
@@ -22,8 +22,9 @@ const horaires = await getHoraires();
     {site.adresse}, {site.code_postal} {site.ville}{siteConfig.demo && ` (${t('footer.fictif')})`}<br />
     {weekSummary(horaires, lang)}
   </p>
-  <a href={osmUrl(site.latitude, site.longitude)} class="block no-underline" aria-label={t('footer.planLink')}>
-    <Photo photo={{ image: '', alt_fr: "Plan d'accès", alt_en: 'Map' }} lang={lang} class="h-[140px]" />
+  <a href={osmUrl(site.latitude, site.longitude)} class="flex h-[140px] flex-col items-center justify-center gap-1.5 rounded-theme bg-photo text-center text-ink">
+    <Icon name="pin" size={28} class="opacity-60" />
+    <span class="text-sm font-semibold">{t('footer.planLink')}</span>
   </a>
   <nav aria-label={t('nav.menu')} class="flex flex-wrap gap-x-4">
     <a href={path('contact', lang)} class="flex min-h-11 items-center">{t('nav.contact')}</a>
