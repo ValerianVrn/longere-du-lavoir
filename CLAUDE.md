@@ -8,16 +8,25 @@ A **fictional demo site** ("La Longère du Lavoir": restaurant + 3 guest rooms +
 
 Source documents, in order of authority:
 - `intent.md`: why, users, features, constraints, out of scope.
-- `spec.md`: requirements (P1–P10, A1–A6, T1–T4), data model, API table, delivery lots, open decisions (C1–C12). Still has open questions in section 13; per the `writing-spec` skill, the spec must be validated by Valérian before code is written.
+- `spec.md`: requirements (P1–P10, A1–A6, T1–T4), data model, API table, delivery lots, risks and decisions (C1–C12, section 13). Validated by Valérian on 8 Dec 2026 for lots 1–7; section 13 records the decisions (90-day TTL, table bookings always accepted by hand, room deposit refunded if cancelled 7+ days before arrival).
 - `design/`: validated mockup. `design/README.md` **supersedes spec sections 7–8** (screens, UX rules, theme tokens). `*.dc.html` files are a visual reference to translate into Astro + Tailwind, never to copy.
   - Exception: the "Allergie ou régime" chip in `design/Reserver.dc.html` is **removed** (spec C11, GDPR art. 9). Show "Allergie ou régime : appelez-nous" with a `tel:` link instead.
   - Mockup uses Google Fonts; production must self-host fonts (C12).
 
 ## Current state
 
-No code yet: only `intent.md`, `spec.md`, `design/` and the project skills in `.claude/skills/`. The next step is lot 1 (Astro + Functions skeleton running locally with `swa start`).
+No code yet: only `intent.md`, `spec.md`, `design/` and the project skills in `.claude/skills/`. The next step is lot 1 (Astro + Functions skeleton running locally with `swa start`). Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
-CI (`.github/workflows/ci.yml`, job `build`) skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
+CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
+
+### Lot 1 decisions
+
+- One solution at the root (`longere-du-lavoir.slnx`), `Directory.Build.props` (net10.0, `Nullable`, `ImplicitUsings`, `TreatWarningsAsErrors`), central package management in `Directory.Packages.props`.
+- `api/Api.csproj` (isolated worker, ASP.NET Core integration) and `api.Tests/Api.Tests.csproj`. `ITenantContext` reads `TENANT_ID` and fails at startup if it's missing. First route: `GET /api/health` → `{"status":"ok","tenant":"demo"}`.
+- `api/local.settings.example.json` is committed (`TENANT_ID=demo`); the real `local.settings.json` is gitignored.
+- `web/site.config.ts` holds tenant identity, `demo: true` and the three themes' tokens from `design/README.md`, exposed as CSS variables in Tailwind v4 `@theme`. Astro i18n: `fr` at the root, `en` under `/en/`.
+- Root `package.json` with the SWA CLI as a dev dependency: `npm run dev` runs `swa start` (`swa-cli.config.json`: app `web`, output `dist`, api `api`, dev server `http://localhost:4321`).
+- Node `engines: >=22.12` (cloud sessions have Node 22, CI 24, Valérian's machine 26).
 
 ## Stack and planned layout
 
@@ -63,6 +72,40 @@ Before declaring anything done, follow the `verifying-changes` skill: build, tes
 - **Demo-only UI** (banner "Site de démonstration · établissement fictif", theme switcher crêperie/gastro/ferme) shows only when `demo = true`.
 - **Quality bars:** Lighthouse mobile ≥ 90 (Performance, Accessibility, SEO); touch targets ≥ 44 px; unavailable = struck through **and** disabled with `aria-label`; `aria-pressed` on chips; no trackers/cookies.
 - Personal data (name, phone, email, language, special requests) is never logged. Table-booking `note` (≤ 500 chars) is nulled the day after the booking.
+
+## Working rules
+
+These come from Valérian's personal instructions, which cloud sessions don't load.
+
+- **Git flow:** `main` = production, `develop` = integration (default). Both are protected (PR + green `build` check, enforced for admins). Start each task from an up-to-date develop: `git fetch origin && git switch -c feature/<topic> origin/develop` (`fix/<topic>` for bugs, kebab-case). Never reuse a merged branch, never commit to `main` or `develop`, never force push or rewrite shared history.
+- **Commits:** conventional and lower case (`feat:`, `fix:`, `refactor:`, `test:`, `doc:`, `build:`, `ci:`, `perf:`, `chore:`). One topic per commit; each commit builds and passes tests.
+- **PRs** go into `develop`. Every description ends with the checklist: tests pass · docs updated (or "no doc impact") · no secrets. Never merge a PR: Valérian merges, with merge commits only.
+- **Docs in the same PR:** README / `docs/` / this file when behavior, setup, commands, config or env vars change; a `CHANGELOG.md` entry under "Unreleased"; non-obvious lessons under "Gotchas" below; significant design decisions as short ADRs in `docs/adr/NNNN-title.md` (context, decision, consequences).
+- **Tests:** never delete, skip or loosen a test to make it pass. If tests already failed before your change, stop and report it.
+- **.NET checks before committing:** `dotnet build`, `dotnet test`, `dotnet format --verify-no-changes`. Site: `npm run build` in `web/`. 4 spaces for C#, 2 for XML/csproj/json/yaml (`.editorconfig`).
+- **Secrets:** never committed. Gitignored `local.settings.json` / `.env`, with an example file without values.
+- **Never without Valérian:** merging PRs, deleting branches/tags/releases, `git reset --hard`, `git clean`, `rm -rf`, creating repos, creating or deleting cloud resources, deploying, changing repo or cloud settings, publishing packages.
+- **Dependencies:** only those listed below are pre-approved. Ask before adding any other.
+- Stop every server or browser process you started before finishing.
+
+### Pre-approved dependencies (lots 1–7)
+
+- .NET: `Microsoft.Azure.Functions.Worker`, `Microsoft.Azure.Functions.Worker.Sdk`, `Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore`, `Microsoft.Azure.Cosmos`, `Stripe.net`, `xunit.v3`, `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk`, `NSubstitute`, `Microsoft.Extensions.TimeProvider.Testing`. Brevo is called with `HttpClient` (no SDK). The iCal feed is written by hand (RFC 5545).
+- Web: `astro`, `@astrojs/check`, `typescript`, `tailwindcss`, `@tailwindcss/vite`, `@astrojs/sitemap`, `@astrojs/preact` + `preact` (islands), `@fontsource/inter`, `@fontsource/bricolage-grotesque`, `@fontsource/cormorant-garamond`, `@fontsource/young-serif`.
+- Root: `@azure/static-web-apps-cli` (dev dependency). Lighthouse runs through `npx`, not as a dependency.
+
+## Unattended (cloud) runs
+
+When no one is there to answer (a cloud session started for the night), these rules replace "ask Valérian":
+
+- **One stacked PR per lot.** Lot 1 branches from `origin/develop` as `feature/lot-1-socle`; lot N branches from lot N−1's branch, and its PR targets that branch. Valérian merges them in order. Name branches `feature/lot-<n>-<topic>`.
+- **Opening PRs:** `gh pr create` fails through the cloud proxy (GraphQL). Use REST: `gh api repos/ValerianVrn/longere-du-lavoir/pulls -f title="feat: …" -f head=feature/lot-2-vitrine -f base=feature/lot-1-socle -F body=@/tmp/pr-body.md`. Wait for the CI `build` check (`gh api repos/ValerianVrn/longere-du-lavoir/commits/<sha>/check-runs`) and fix failures before moving on.
+- **The PR body is the morning report:** what was built (requirement ids), the `verifying-changes` report (commands, OK/failed), what couldn't be verified and why, and a "Blocked / to decide" section.
+- **When blocked** (a missing decision, a dependency not on the list, tests failing before your change, a spec contradiction): don't guess on product or legal questions. Write it under "Blocked / to decide", finish what doesn't depend on it, and stop the run if later lots depend on it. Purely technical choices: pick the simplest option that fits the spec and note it in the PR.
+- **No real keys** for Stripe, Brevo or Cosmos. Put each service behind an interface with a fake. Cosmos: use the Linux emulator in Docker (`mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator`) if it starts, otherwise an in-memory fake, and say which in the PR. Stripe webhook: test with signatures computed in the test from a test secret. List end-to-end checks that need real keys as unverified.
+- **Verification:** run the `verifying-changes` loop for each lot, with 390 px screenshots from Chrome (`$CHROME_PATH`) when UI changed, attached to the PR or described. Lighthouse mobile (skill `checking-local-seo`) for lots 2 and 7.
+- **Lot 3 (Pages CMS):** `.pages.yml` aligned with the schemas only; connecting Pages CMS and the invitation test (C4) need Valérian.
+- The setup script for the cloud environment is `scripts/cloud-setup.sh` (.NET 10 SDK, Azure Functions Core Tools). If `dotnet` or `func` is missing, report it in the PR rather than working around it.
 
 ## Project skills
 
