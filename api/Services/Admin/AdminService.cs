@@ -44,7 +44,7 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
         var to = ParisTime.ToUtc(date.AddDays(1), TimeOnly.MinValue);
         var bookings = await store.ListStartingAsync(from, to, ct);
         var items = bookings
-            .Where(b => Visible.Contains(b.Statut))
+            .Where(b => Visible.Contains(b.Statut) && b.Type != BookingType.Blocage)
             .OrderBy(b => b.Debut)
             .ThenBy(b => b.CreeLe)
             .Select(ToItem)
@@ -72,7 +72,11 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
             await capacity.ReleaseAsync(updated, ct);
         }
 
-        await notifier.StatusChangedAsync(updated, ct);
+        if (updated.Type != BookingType.Blocage)
+        {
+            await notifier.StatusChangedAsync(updated, ct);
+        }
+
         return new StatusChangeResult.Changed(updated);
     }
 

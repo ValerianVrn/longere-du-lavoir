@@ -3,6 +3,7 @@ using Longere.Api.Infrastructure.InMemory;
 using Longere.Api.Services;
 using Longere.Api.Services.Admin;
 using Longere.Api.Services.Bookings;
+using Longere.Api.Services.Chambres;
 using Longere.Api.Services.Content;
 using Longere.Api.Services.Evenements;
 using Longere.Api.Services.Mail;
@@ -42,6 +43,9 @@ public sealed class TestApp
         Pickup = new PickupSlots(Content, Clock);
         Baskets = new BasketOrderService(Pickup, Capacity, Bookings, Payments, Content, Tenant, Clock);
         Events = new EventBookingService(Capacity, Bookings, Payments, Notifier, Content, Tenant, Clock);
+        Rooms = new RoomNights(Content, Clock);
+        RoomBookings = new RoomBookingService(Rooms, Capacity, Bookings, Payments, Tenant, Clock);
+        Calendar = new RoomCalendarService(Rooms, Capacity, Bookings, new CalendarOptions { Secret = "ical-test-secret" }, MailOptions, Tenant, Clock);
         Demo = new DemoService(new DemoOptions(demo), Bookings, Counters, Slots, Tables, Pickup, Capacity, Content, Tenant, Clock);
     }
 
@@ -66,6 +70,9 @@ public sealed class TestApp
     public PickupSlots Pickup { get; }
     public BasketOrderService Baskets { get; }
     public EventBookingService Events { get; }
+    public RoomNights Rooms { get; }
+    public RoomBookingService RoomBookings { get; }
+    public RoomCalendarService Calendar { get; }
 
     /// <summary>Sets the clock to a Paris wall-clock time.</summary>
     public void SetParis(int year, int month, int day, int hour, int minute) =>
@@ -107,6 +114,26 @@ public sealed class TestApp
         Email = "claire@example.test",
         Langue = langue,
     };
+
+    public static RoomBookingRequest RoomRequest(string chambre = "lavandiere", string arrivee = "2026-12-16", string depart = "2026-12-18", string langue = "fr") => new()
+    {
+        Chambre = chambre,
+        Arrivee = arrivee,
+        Depart = depart,
+        Nom = "Claire Martin",
+        Telephone = "06 00 00 00 00",
+        Email = "claire@example.test",
+        Langue = langue,
+    };
+
+    public async Task<Booking> CreateStayAsync(RoomBookingRequest? request = null)
+    {
+        var r = request ?? RoomRequest();
+        var validation = RoomBookings.Validate(r);
+        Assert.True(validation.IsValid, string.Join("; ", validation.Errors.Select(e => $"{e.Key}: {string.Join(",", e.Value)}")));
+        var result = await RoomBookings.CreateAsync(r, CancellationToken.None);
+        return (await Bookings.GetAsync(Assert.IsType<RoomBookingResult.Created>(result).Booking.Id, CancellationToken.None))!;
+    }
 
     public async Task<Booking> CreateBasketAsync(BasketOrderRequest? request = null)
     {
