@@ -16,4 +16,5 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - CI runs on every pull request, so stacked PRs get checked.
+- `CLAUDE.md`: how to run the Cosmos emulator in a cloud session; gotchas on Docker Hub rate limits and the setup script.
 - `spec.md`: decisions of 8 Dec 2026 recorded (section 13), security policy (section 9) validated.

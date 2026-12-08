@@ -102,8 +102,14 @@ When no one is there to answer (a cloud session started for the night), these ru
 - **Opening PRs:** `gh pr create` fails through the cloud proxy (GraphQL). Use REST: `gh api repos/ValerianVrn/longere-du-lavoir/pulls -f title="feat: …" -f head=feature/lot-2-vitrine -f base=feature/lot-1-socle -F body=@/tmp/pr-body.md`. Wait for the CI `build` check (`gh api repos/ValerianVrn/longere-du-lavoir/commits/<sha>/check-runs`) and fix failures before moving on.
 - **The PR body is the morning report:** what was built (requirement ids), the `verifying-changes` report (commands, OK/failed), what couldn't be verified and why, and a "Blocked / to decide" section.
 - **When blocked** (a missing decision, a dependency not on the list, tests failing before your change, a spec contradiction): don't guess on product or legal questions. Write it under "Blocked / to decide", finish what doesn't depend on it, and stop the run if later lots depend on it. Purely technical choices: pick the simplest option that fits the spec and note it in the PR.
-- **No real keys** for Stripe, Brevo or Cosmos. Put each service behind an interface with a fake. Cosmos: use the Linux emulator in Docker (`mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator`) if it starts, otherwise an in-memory fake, and say which in the PR. Stripe webhook: test with signatures computed in the test from a test secret. List end-to-end checks that need real keys as unverified.
+- **No real keys** for Stripe, Brevo or Cosmos. Put each service behind an interface with a fake. Cosmos: integration tests use the Linux emulator (see below); unit tests use an in-memory fake. Stripe webhook: test with signatures computed in the test from a test secret. List end-to-end checks that need real keys as unverified.
 - **Verification:** run the `verifying-changes` loop for each lot, with 390 px screenshots from Chrome (`$CHROME_PATH`) when UI changed, attached to the PR or described. Lighthouse mobile (skill `checking-local-seo`) for lots 2 and 7.
+- **Cosmos emulator in a cloud session** (checked 8 Dec 2026: answers HTTP 200 about 5 s after starting):
+  1. Nothing starts Docker: run `dockerd > /tmp/dockerd.log 2>&1 &` first, as root, and wait a few seconds.
+  2. `docker run -d --name cosmos -p 8081:8081 mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:vnext-preview` (1.6 GB; pulled again on each new machine). Poll `http://localhost:8081/` until it answers.
+  3. It serves plain HTTP and only gateway mode: configure the SDK with `ConnectionMode.Gateway` and the emulator's well-known key, in test configuration only.
+  4. In lot 1 or the first lot that touches Cosmos, check that ETag conditional writes (412 → 409) and TTL work against it. Whatever it doesn't support is tested against the fake and listed as unverified in the PR.
+  5. Remove the container and stop `dockerd` before finishing.
 - **Lot 3 (Pages CMS):** `.pages.yml` aligned with the schemas only; connecting Pages CMS and the invitation test (C4) need Valérian.
 - The setup script for the cloud environment is `scripts/cloud-setup.sh` (.NET 10 SDK, Azure Functions Core Tools). If `dotnet` or `func` is missing, report it in the PR rather than working around it.
 
@@ -114,4 +120,6 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 ## Gotchas
 
 - .NET 8/9 support on SWA managed APIs ended 10 Nov 2026: use `dotnet-isolated:10.0`.
+- Cloud sessions: Docker Hub refuses image pulls with 429 (rate limit). Pull from Microsoft's registry (`mcr.microsoft.com`) only, and don't base tests on Docker Hub images.
+- Cloud environment setup script runs before the repo is cloned: paste the contents of `scripts/cloud-setup.sh` into the environment settings; calling the file fails with "No such file or directory".
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).
