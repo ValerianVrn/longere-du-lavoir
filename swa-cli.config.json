@@ -1,0 +1,15 @@
+{
+  "$schema": "https://aka.ms/azure/static-web-apps-cli/schema",
+  "configurations": {
+    "longere-du-lavoir": {
+      "appLocation": "web",
+      "outputLocation": "dist",
+      "apiLocation": "api",
+      "apiLanguage": "dotnetisolated",
+      "apiVersion": "10.0",
+      "appDevserverUrl": "http://localhost:4321",
+      "run": "npm run dev",
+      "swaConfigLocation": "."
+    }
+  }
+}
