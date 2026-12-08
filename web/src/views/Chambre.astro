@@ -6,6 +6,7 @@ import RoomBooking from '../components/islands/RoomBooking.tsx';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { chambrePaths, path } from '../i18n/routes';
 import { getSite } from '../lib/content';
+import { lodging } from '../lib/jsonld';
 import { euros, phoneDisplay, telHref } from '../lib/format';
 import { stringsFor } from '../lib/strings';
 import { siteConfig } from '../../site.config';
@@ -19,9 +20,11 @@ const t = useTranslations(lang);
 const site = await getSite();
 const c = chambre.data;
 const titre = bi(lang, c.titre_fr, c.titre_en);
+const jsonLd = lodging(site, c, lang, chambrePaths(chambre.id)[lang]);
 ---
 
 <Base
+  jsonLd={jsonLd}
   title={`${titre} · ${t('chambres.title')} · ${site.nom}`}
   description={bi(lang, c.description_fr, c.description_en)}
   alternates={chambrePaths(chambre.id)}
