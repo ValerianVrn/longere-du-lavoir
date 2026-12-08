@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Photo from '../components/Photo.astro';
+import { bi, useTranslations, type Lang } from '../i18n';
+import { chambrePaths } from '../i18n/routes';
+import { getSite } from '../lib/content';
+import { euros, phoneDisplay, telHref } from '../lib/format';
+
+interface Props {
+  lang: Lang;
+  chambre: CollectionEntry<'chambres'>;
+}
+const { lang, chambre } = Astro.props;
+const t = useTranslations(lang);
+const site = await getSite();
+const c = chambre.data;
+const titre = bi(lang, c.titre_fr, c.titre_en);
+---
+
+<Base
+  title={`${titre} · ${t('chambres.title')} · ${site.nom}`}
+  description={bi(lang, c.description_fr, c.description_en)}
+  alternates={chambrePaths(chambre.id)}
+  pageName={t('chambres.title')}
+>
+  <Photo photo={c.photos[0]!} lang={lang} class="h-[260px] rounded-none" eager />
+  <div class="flex flex-col gap-2 px-5 pt-[18px]">
+    <h1 class="m-0 text-[28px] leading-[34px]">{titre}</h1>
+    <span class="text-base font-semibold">
+      {t('chambres.parNuit', { prix: euros(c.prix_nuit, lang) })} <span class="font-normal text-muted">· {t('chambres.petitDej')}</span>
+    </span>
+    <ul class="flex flex-wrap gap-2 pt-1">
+      {
+        [t('chambres.personnes', { n: c.capacite }), bi(lang, c.lit_fr, c.lit_en), ...bi(lang, c.equipements_fr, c.equipements_en)].map((e) => (
+          <li class="rounded-full bg-soft px-3 py-1.5 text-[13px] font-medium">{e}</li>
+        ))
+      }
+    </ul>
+    <p class="pt-2 text-base leading-[25px]">{bi(lang, c.description_fr, c.description_en)}</p>
+  </div>
+  <slot>
+    <div class="flex flex-col gap-3 px-5 pt-6">
+      <p class="text-[15px] text-muted">{t('chambres.reserverTel')}</p>
+      <a href={telHref(site.telephone)} class="btn-primary"><Icon name="phone" />{phoneDisplay(site.telephone, lang)}</a>
+    </div>
+  </slot>
+</Base>

@@ -1,0 +1,92 @@
+---
+import Icon from './Icon.astro';
+import { siteConfig } from '../../site.config';
+import { useTranslations, type Lang } from '../i18n';
+import { path, type Alternates, type RouteKey } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  alternates: Alternates;
+  siteName: string;
+  /** Inner pages show a back link and the page name; the home page shows the site name only. */
+  pageName?: string | undefined;
+}
+const { lang, alternates, siteName, pageName } = Astro.props;
+const t = useTranslations(lang);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+
+const m = siteConfig.modules;
+const links: { key: RouteKey; label: string }[] = [
+  { key: 'home', label: t('nav.home') },
+  { key: 'carte', label: t('nav.carte') },
+  ...(m.tables ? [{ key: 'reserver' as const, label: t('nav.reserver') }] : []),
+  ...(m.chambres ? [{ key: 'chambres' as const, label: t('nav.chambres') }] : []),
+  ...(m.paniers ? [{ key: 'paniers' as const, label: t('nav.paniers') }] : []),
+  ...(m.evenements ? [{ key: 'agenda' as const, label: t('nav.agenda') }] : []),
+  { key: 'contact', label: t('nav.contact') },
+];
+---
+
+<header
+  class:list={[
+    'relative z-20 flex items-center justify-between gap-2',
+    pageName ? 'border-b border-line bg-surface py-2 pr-2 pl-3' : 'bg-bg py-1.5 pr-2 pl-5',
+  ]}
+>
+  {
+    pageName ? (
+      <div class="flex min-w-0 items-center gap-2">
+        <a href={path('home', lang)} aria-label={t('nav.back')} class="flex size-11 shrink-0 items-center justify-center text-ink">
+          <Icon name="back" size={24} />
+        </a>
+        <div class="flex min-w-0 flex-col">
+          <span class="text-xs leading-4 text-muted">{siteName}</span>
+          <span class="truncate text-base leading-[22px] font-semibold">{pageName}</span>
+        </div>
+      </div>
+    ) : (
+      <a href={path('home', lang)} class="font-head text-[19px] no-underline">
+        {siteName}
+      </a>
+    )
+  }
+  <div class="flex items-center">
+    <a
+      href={alternates[other]}
+      lang={other}
+      hreflang={other}
+      aria-label={t('nav.otherLangLabel')}
+      class="flex size-11 items-center justify-center text-sm font-semibold text-ink no-underline"
+    >
+      {t('nav.otherLang')}
+    </a>
+    <details class="group">
+      <summary
+        aria-label={t('nav.menuLabel')}
+        class="flex size-11 cursor-pointer list-none items-center justify-center text-ink [&::-webkit-details-marker]:hidden"
+      >
+        <Icon name="menu" size={24} />
+      </summary>
+      <nav
+        aria-label={t('nav.menu')}
+        class="absolute top-full right-2 left-2 mt-1 rounded-theme border border-line bg-surface p-2 shadow-lg sm:left-auto sm:w-72"
+      >
+        <ul class="flex flex-col">
+          {
+            links.map((l) => (
+              <li>
+                <a
+                  href={path(l.key, lang)}
+                  aria-current={Astro.url.pathname === path(l.key, lang) ? 'page' : undefined}
+                  class="flex min-h-11 items-center rounded-theme px-3 text-base font-medium no-underline hover:bg-soft aria-[current=page]:text-accent"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>

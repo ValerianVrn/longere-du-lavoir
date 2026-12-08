@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageIntro from '../components/PageIntro.astro';
+import Photo from '../components/Photo.astro';
+import { bi, useTranslations, type Lang } from '../i18n';
+import { routes } from '../i18n/routes';
+import { getOrdered, getSite } from '../lib/content';
+import { euros, phoneDisplay, telHref } from '../lib/format';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const site = await getSite();
+const paniers = await getOrdered('paniers');
+---
+
+<Base
+  title={t('paniers.metaTitle', { nom: site.nom, ville: site.ville })}
+  description={t('paniers.intro')}
+  alternates={routes.paniers}
+  pageName={t('paniers.title')}
+>
+  <PageIntro title={t('paniers.title')} intro={t('paniers.intro')} />
+  <ul class="flex flex-col gap-3.5 px-5 pt-5">
+    {
+      paniers.map(({ data: p }) => (
+        <li class="flex gap-3.5 rounded-theme border border-line bg-surface p-3">
+          <div class="w-24 shrink-0">
+            <Photo photo={p.photo} lang={lang} class="h-24" />
+          </div>
+          <div class="flex flex-1 flex-col gap-1">
+            <div class="flex items-baseline justify-between gap-2">
+              <h2 class="m-0 font-sans text-base font-semibold">{bi(lang, p.titre_fr, p.titre_en)}</h2>
+              <span class="font-semibold whitespace-nowrap">{euros(p.prix, lang)}</span>
+            </div>
+            <p class="text-sm leading-5 text-muted">{bi(lang, p.description_fr, p.description_en)}</p>
+            {p.options.length > 0 && (
+              <p class="text-[13px] leading-[18px] text-muted">
+                {t('paniers.options')} :{' '}
+                {p.options
+                  .map((o) => bi(lang, o.nom_fr, o.nom_en) + (o.supplement ? ` (+${euros(o.supplement, lang)})` : ''))
+                  .join(', ')}
+              </p>
+            )}
+            <p class="text-[13px] text-muted">{t('paniers.delai', { h: p.delai_commande_h })}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+  <slot>
+    <div class="flex flex-col gap-3 px-5 pt-6">
+      <p class="text-[15px] text-muted">{t('paniers.bientot')}</p>
+      <a href={telHref(site.telephone)} class="btn-primary"><Icon name="phone" />{phoneDisplay(site.telephone, lang)}</a>
+    </div>
+  </slot>
+</Base>

@@ -5,6 +5,7 @@ import { siteConfig } from './site.config';
 export default defineConfig({
   site: siteConfig.url,
   output: 'static',
+  devToolbar: { enabled: false },
   i18n: {
     defaultLocale: 'fr',
     locales: ['fr', 'en'],

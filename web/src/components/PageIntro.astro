@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  intro?: string;
+}
+const { title, intro } = Astro.props;
+---
+
+<div class="flex flex-col gap-1 px-5 pt-[18px]">
+  <h1 class="m-0 text-[28px] leading-[34px]">{title}</h1>
+  {intro && <p class="text-sm leading-5 text-muted">{intro}</p>}
+  <slot />
+</div>

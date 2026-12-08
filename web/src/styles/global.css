@@ -1,5 +1,14 @@
 @import 'tailwindcss';
 
+/* Self-hosted fonts (spec C12): Latin subsets only. Browsers download a file only when a theme uses it. */
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@import '@fontsource/bricolage-grotesque/latin-700.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/young-serif/latin-400.css';
+
 /* Theme tokens come from site.config.ts (see src/lib/theme.ts), exposed as Tailwind colors. */
 @theme inline {
   --color-bg: var(--t-bg);
@@ -24,5 +33,31 @@
   h1, h2, h3, .font-head {
     font-family: var(--t-head);
     font-weight: var(--t-head-weight);
+  }
+}
+
+@layer components {
+  .field {
+    @apply min-h-12 w-full rounded-theme border-[1.5px] border-field-line bg-surface px-3.5 text-base text-ink;
+  }
+  textarea.field {
+    @apply py-3 leading-[22px];
+  }
+  .label {
+    @apply flex flex-col gap-1.5 text-sm;
+  }
+  .btn-primary {
+    @apply flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-theme border-0 bg-accent px-4 text-[17px] font-semibold text-on-accent no-underline disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-outline {
+    @apply flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-theme border-[1.5px] border-ink bg-transparent px-4 text-[15px] font-semibold text-ink no-underline;
+  }
+  /* Honeypot: out of sight for people, still in the form for bots. */
+  .hp {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
   }
 }
