@@ -6,7 +6,7 @@ All names, addresses, photos and reviews on the site are fictional.
 
 ## Status
 
-Specification stage: no code yet. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
+Lot 1 (project skeleton) is in place: Astro site, Azure Functions API with a health route, xUnit tests, local run with the SWA CLI. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
 
 ## Stack
 
@@ -17,15 +17,20 @@ Specification stage: no code yet. See `intent.md` (goals and constraints), `spec
 
 ## Build, run, test
 
-Available once lot 1 (project skeleton) is done:
+Prerequisites: .NET 10 SDK, Node 22.23.4 or later, Azure Functions Core Tools v4.
 
 ```bash
-dotnet build api && dotnet test api.Tests   # API
-cd web && npm ci && npm run build            # site
-swa start                                     # site + API on http://localhost:4280
+cp api/local.settings.example.json api/local.settings.json   # once; holds TENANT_ID and, later, secrets
+npm ci && (cd web && npm ci)                                  # once
+dotnet build api && dotnet test api.Tests                     # API
+cd web && npm run build                                       # site (astro check + build)
+npm run dev                                                   # swa start: site + API on http://localhost:4280
+curl -s http://localhost:4280/api/health                      # {"status":"ok","tenant":"demo"}
 ```
 
-Secrets go in `api/local.settings.json` (gitignored); never commit them.
+Tests use Microsoft.Testing.Platform (opted in by `global.json`): filter with `dotnet test api.Tests --filter-method "*Name*"`.
+
+Secrets go in `api/local.settings.json` (gitignored); never commit them. The API refuses to start without `TENANT_ID`.
 
 ## Contributing
 

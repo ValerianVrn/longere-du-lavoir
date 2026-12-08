@@ -8,6 +8,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Lot 1 skeleton: solution `longere-du-lavoir.slnx`, Functions API (`api/`, .NET 10 isolated) with `GET /api/health` and a `TENANT_ID` check at startup, xUnit v3 tests (`api.Tests/`), Astro + Tailwind v4 site (`web/`) with theme tokens in `site.config.ts` and `fr`/`en` routing, SWA CLI config (`npm run dev`), `staticwebapp.config.json`.
+- Dependabot entries for NuGet and npm; CI checks `dotnet format`.
+
 - `CLAUDE.md` with project guidance for Claude Code.
 - `spec.md` (requirements and design), validated mockup in `design/`, project skills in `.claude/skills/`.
 - Repository setup: `.gitattributes`, `.editorconfig`, README, changelog, PR template, CI workflow, Dependabot.
