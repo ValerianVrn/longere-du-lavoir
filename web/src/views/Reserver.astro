@@ -31,6 +31,7 @@ const openWeekdays = horaires.jours.flatMap((d, i) => (d.services.length ? [i] :
     closures={horaires.fermetures.map((f) => f.date)}
     phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
     homeHref={path('home', lang)}
+    groupHref={`${path('contact', lang)}#devis`}
     specialRequests={['chaise-haute', 'poussette', 'fauteuil-roulant']}
   />
 </Base>

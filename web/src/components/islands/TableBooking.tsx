@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { addDays, formatDay, parisToday, weekdayIndex } from '../../lib/paris';
 import { hour } from '../../lib/format';
+import { ContactFields, FieldError, Required, Star, contactErrors, focusFirst, serverErrors, without, type Errors } from './form';
 
 type Lang = 'fr' | 'en';
 type Strings = Record<string, string>;
@@ -15,6 +16,8 @@ interface Props {
   closures: string[];
   phone: { href: string; label: string };
   homeHref: string;
+  /** Group quote form, for more than MAX_COVERS people (F5). */
+  groupHref: string;
   specialRequests: string[];
 }
 
@@ -25,7 +28,7 @@ function fill(text: string, params: Record<string, string | number>): string {
   return Object.entries(params).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), text);
 }
 
-export default function TableBooking({ lang, t, openWeekdays, closures, phone, homeHref, specialRequests }: Props) {
+export default function TableBooking({ lang, t, openWeekdays, closures, phone, homeHref, groupHref, specialRequests }: Props) {
   const days = useMemo(() => {
     const list: string[] = [];
     const today = parisToday();
@@ -44,6 +47,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
   const [tags, setTags] = useState<string[]>([]);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
   const [sentName, setSentName] = useState('');
   // Late in the day, today has no slot left: open on the next day instead, until the visitor picks one.
   const [autoDay, setAutoDay] = useState(true);
@@ -75,8 +79,13 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
   async function submit(event: Event) {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
-    if (!chosen || !form.reportValidity()) return;
     const data = new FormData(form);
+    const found: Errors = { ...(chosen ? {} : { slot: t['reserver.errSlot']! }), ...contactErrors(data, t) };
+    setErrors(found);
+    if (!chosen || Object.keys(found).length) {
+      focusFirst(form, found, ['slot', 'nom', 'telephone', 'email']);
+      return;
+    }
     setStatus('sending');
     setError('');
     try {
@@ -100,6 +109,13 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
         setSentName(String(data.get('nom')));
         setStatus('sent');
         window.scrollTo({ top: 0 });
+        return;
+      }
+      const fields = res.status === 400 ? await serverErrors(res, t) : {};
+      if (Object.keys(fields).length) {
+        setErrors(fields);
+        setStatus('idle');
+        focusFirst(form, fields, ['nom', 'telephone', 'email']);
         return;
       }
       setError(res.status === 409 ? t['reserver.error409']! : res.status === 429 ? t['reserver.error429']! : t['form.error']!);
@@ -153,14 +169,18 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
   const fullChip = 'border-line bg-bg text-muted line-through cursor-not-allowed';
 
   return (
-    <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit} noValidate={false}>
+    <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit} noValidate>
       <div class="flex flex-col gap-1">
         <h1 class="m-0 text-[28px] leading-[34px]">{t['reserver.h1']}</h1>
         <p class="text-sm leading-5 text-muted">{t['reserver.lead']}</p>
+        <Required t={t} />
       </div>
 
       <fieldset class="flex flex-col gap-2">
-        <legend class="mb-2 text-sm font-semibold">{t['reserver.day']}</legend>
+        <legend class="mb-2 text-sm font-semibold">
+          {t['reserver.day']}
+          <Star />
+        </legend>
         <div class="grid grid-cols-3 gap-2">
           {days.map((d) => (
             <button
@@ -181,8 +201,11 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
         </div>
       </fieldset>
 
-      <fieldset class="flex flex-col gap-2" aria-busy={!availability && !loadError}>
-        <legend class="mb-2 text-sm font-semibold">{t['reserver.time']}</legend>
+      <fieldset class="flex flex-col gap-2" aria-busy={!availability && !loadError} data-field="slot" aria-describedby={errors.slot ? 'err-slot' : undefined}>
+        <legend class="mb-2 text-sm font-semibold">
+          {t['reserver.time']}
+          <Star />
+        </legend>
         {loadError && <p class="text-sm text-muted">{t['reserver.loadError']}</p>}
         {!availability && !loadError && <p class="text-sm text-muted">{t['reserver.loading']}</p>}
         {availability?.ferme && <p class="text-sm text-muted">{t['reserver.closed']}</p>}
@@ -209,7 +232,10 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
                           ? fill(t['reserver.tooSmallAria']!, { h: label, n: covers })
                           : label
                     }
-                    onClick={() => setSlot(c.heure)}
+                    onClick={() => {
+                      setSlot(c.heure);
+                      setErrors((e) => without(e, 'slot'));
+                    }}
                     class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold ${disabled ? fullChip : chip(c.heure === slot)}`}
                   >
                     {label}
@@ -220,51 +246,53 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
           </div>
         ))}
         {slots.length > 0 && <span class="text-[13px] text-muted">{t['reserver.fullLegend']}</span>}
+        <FieldError name="slot" text={errors.slot} />
       </fieldset>
 
-      <div class="flex items-center justify-between">
-        <span id="couverts-label" class="text-sm font-semibold">
-          {t['reserver.covers']}
-        </span>
-        <div role="group" aria-labelledby="couverts-label" class="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label={t['reserver.less']}
-            disabled={covers <= 1}
-            onClick={() => setCovers((n) => Math.max(1, n - 1))}
-            class="size-12 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-[22px] text-ink disabled:opacity-40"
-          >
-            −
-          </button>
-          <output aria-live="polite" class="min-w-11 text-center text-xl font-bold">
-            {covers}
-          </output>
-          <button
-            type="button"
-            aria-label={t['reserver.more']}
-            disabled={covers >= MAX_COVERS}
-            onClick={() => setCovers((n) => Math.min(MAX_COVERS, n + 1))}
-            class="size-12 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-[22px] text-ink disabled:opacity-40"
-          >
-            +
-          </button>
+      <div class="flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <span id="couverts-label" class="text-sm font-semibold">
+            {t['reserver.covers']}
+            <Star />
+          </span>
+          <div role="group" aria-labelledby="couverts-label" class="flex items-center gap-1">
+            <button
+              type="button"
+              aria-label={t['reserver.less']}
+              disabled={covers <= 1}
+              onClick={() => setCovers((n) => Math.max(1, n - 1))}
+              class="size-12 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-[22px] text-ink disabled:opacity-40"
+            >
+              −
+            </button>
+            <output aria-live="polite" class="min-w-11 text-center text-xl font-bold">
+              {covers}
+            </output>
+            <button
+              type="button"
+              aria-label={t['reserver.more']}
+              disabled={covers >= MAX_COVERS}
+              onClick={() => setCovers((n) => Math.min(MAX_COVERS, n + 1))}
+              class="size-12 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-[22px] text-ink disabled:opacity-40"
+            >
+              +
+            </button>
+          </div>
         </div>
+        <p
+          aria-live="polite"
+          class={`rounded-theme border-[1.5px] px-3.5 py-3 text-[15px] leading-[21px] ${covers >= MAX_COVERS ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-ink'}`}
+        >
+          {fill(covers >= MAX_COVERS ? t['reserver.groupsMax']! : t['reserver.groups']!, { n: MAX_COVERS })}{' '}
+          <a href={groupHref} class={`font-bold underline ${covers >= MAX_COVERS ? 'text-on-accent' : 'text-accent'}`}>
+            {t['reserver.groupsLink']}
+          </a>
+        </p>
       </div>
 
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-2 text-sm font-semibold">{t['reserver.contact']}</legend>
-        <label class="label">
-          {t['form.name']}
-          <input class="field" type="text" name="nom" autocomplete="name" required maxLength={100} placeholder={t['form.placeholderName']} />
-        </label>
-        <label class="label">
-          {t['form.phone']}
-          <input class="field" type="tel" name="telephone" autocomplete="tel" required maxLength={30} placeholder={t['form.placeholderPhone']} />
-        </label>
-        <label class="label">
-          {t['form.emailConfirm']}
-          <input class="field" type="email" name="email" autocomplete="email" required maxLength={200} placeholder={t['form.placeholderEmail']} />
-        </label>
+        <ContactFields t={t} errors={errors} onEdit={(name) => setErrors((e) => without(e, name))} />
       </fieldset>
 
       <fieldset class="flex flex-col gap-3">
@@ -287,18 +315,24 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
             );
           })}
         </div>
+        <div id="allergy-help" class="flex flex-col gap-1 rounded-theme border-2 border-accent bg-soft p-3.5">
+          <span class="flex items-center gap-2 text-[15px] font-bold">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="shrink-0">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M12 11v6M12 7.5v.5" />
+            </svg>
+            {t['reserver.allergy']}
+          </span>
+          <a href={phone.href} class="inline-flex min-h-11 items-center self-start text-[17px] font-bold text-accent">
+            {phone.label}
+          </a>
+        </div>
         <label class="label">
           <span>
             {t['reserver.note']} <span class="text-muted">{t['form.optional']}</span>
           </span>
           <textarea class="field" name="note" rows={3} maxLength={500} placeholder={t['reserver.notePlaceholder']} aria-describedby="allergy-help" />
         </label>
-        <p id="allergy-help" class="text-sm text-muted">
-          {t['reserver.allergy']} :{' '}
-          <a href={phone.href} class="inline-flex min-h-11 items-center font-semibold text-accent">
-            {phone.label}
-          </a>
-        </p>
       </fieldset>
 
       <div class="hp" aria-hidden="true">
@@ -314,7 +348,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
             {error}
           </p>
         )}
-        <button type="submit" class="btn-primary" disabled={!chosen || status === 'sending'}>
+        <button type="submit" class="btn-primary" disabled={status === 'sending'}>
           {status === 'sending' ? t['form.sending'] : chosen ? fill(t['reserver.submit']!, { summary }) : t['reserver.submitNoSlot']}
         </button>
         <p class="text-center text-[13px] leading-[18px] text-muted">{t['reserver.confirmInfo']}</p>

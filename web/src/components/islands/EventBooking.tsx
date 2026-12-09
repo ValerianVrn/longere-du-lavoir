@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { euros } from '../../lib/format';
 import { fill } from '../../lib/fill';
+import { ContactFields, Required, Star, contactErrors, focusFirst, serverErrors, without, type Errors } from './form';
 
 type Lang = 'fr' | 'en';
 type Strings = Record<string, string>;
@@ -31,6 +32,7 @@ export default function EventBooking({ lang, t, event, demo, cgvHref }: Props) {
   const [places, setPlaces] = useState(2);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
   const paid = event.prix > 0;
   const formId = `reserver-${event.id}`;
 
@@ -54,8 +56,13 @@ export default function EventBooking({ lang, t, event, demo, cgvHref }: Props) {
   async function submit(e: Event) {
     e.preventDefault();
     const form = e.currentTarget as HTMLFormElement;
-    if (!form.reportValidity()) return;
     const data = new FormData(form);
+    const found = contactErrors(data, t);
+    setErrors(found);
+    if (Object.keys(found).length) {
+      focusFirst(form, found, ['nom', 'telephone', 'email']);
+      return;
+    }
     setStatus('sending');
     setError('');
     try {
@@ -80,6 +87,13 @@ export default function EventBooking({ lang, t, event, demo, cgvHref }: Props) {
         }
         setStatus('sent');
         void refresh(true);
+        return;
+      }
+      const fields = res.status === 400 ? await serverErrors(res, t) : {};
+      if (Object.keys(fields).length) {
+        setErrors(fields);
+        setStatus('idle');
+        focusFirst(form, fields, ['nom', 'telephone', 'email']);
         return;
       }
       setError(res.status === 409 ? t['agenda.error409']! : res.status === 429 ? t['reserver.error429']! : res.status === 502 ? t['panier.error502']! : t['form.error']!);
@@ -112,10 +126,12 @@ export default function EventBooking({ lang, t, event, demo, cgvHref }: Props) {
         </button>
       )}
       {open && (
-        <form id={formId} class="flex flex-col gap-3" onSubmit={submit}>
+        <form id={formId} class="flex flex-col gap-3" onSubmit={submit} noValidate>
+          <Required t={t} />
           <div class="flex items-center justify-between">
             <span id={`${formId}-places`} class="text-sm font-semibold">
               {t['agenda.seats']}
+              <Star />
             </span>
             <div role="group" aria-labelledby={`${formId}-places`} class="flex items-center gap-1">
               <button
@@ -141,18 +157,7 @@ export default function EventBooking({ lang, t, event, demo, cgvHref }: Props) {
               </button>
             </div>
           </div>
-          <label class="label">
-            {t['form.name']}
-            <input class="field" type="text" name="nom" autocomplete="name" required maxLength={100} placeholder={t['form.placeholderName']} />
-          </label>
-          <label class="label">
-            {t['form.phone']}
-            <input class="field" type="tel" name="telephone" autocomplete="tel" required maxLength={30} placeholder={t['form.placeholderPhone']} />
-          </label>
-          <label class="label">
-            {t['form.emailConfirm']}
-            <input class="field" type="email" name="email" autocomplete="email" required maxLength={200} placeholder={t['form.placeholderEmail']} />
-          </label>
+          <ContactFields t={t} errors={errors} onEdit={(name) => setErrors((e) => without(e, name))} prefix={`${formId}-`} />
           <div class="hp" aria-hidden="true">
             <label>
               {t['form.honeypot']}

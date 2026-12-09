@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Booking forms (backlog group A): required fields marked `*` with a "Champs obligatoires *" line, inline errors under each field (`aria-invalid`, `aria-describedby`) with focus on the first one, submit button always enabled (F6/F9); allergy, diet or pregnancy callout with the phone number on `/reserver` (F7); groups callout linking to the quote form, highlighted at 12 people (F5); number of guests on room pages, sent as `personnes` to `POST /api/reservations/chambres` (1 to the room's `capacite`, else 400), stored as `quantite` and shown in `/admin` and the emails (D8). Theme token `error`.
 - `docs/backlog.md`: work list from the decisions and feedback of 9 Dec 2026 (spec section 14), in two runs.
 - Mockup v2 in `design/v2/`: desktop pages, new admin (overview and tabs by type, mobile and desktop), mobile screens with the run-1 changes.
 - Lot 1 skeleton: solution `longere-du-lavoir.slnx`, Functions API (`api/`, .NET 10 isolated) with `GET /api/health` and a `TENANT_ID` check at startup, xUnit v3 tests (`api.Tests/`), Astro + Tailwind v4 site (`web/`) with theme tokens in `site.config.ts` and `fr`/`en` routing, SWA CLI config (`npm run dev`), `staticwebapp.config.json`.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { euros } from '../../lib/format';
 import { fill } from '../../lib/fill';
 import { addDays, formatDay, parisToday, weekdayIndex } from '../../lib/paris';
+import { ContactFields, FieldError, Required, Star, contactErrors, focusFirst, serverErrors, without, type Errors } from './form';
 
 type Lang = 'fr' | 'en';
 type Strings = Record<string, string>;
@@ -10,7 +11,7 @@ type Month = { mois: string; nuits: { date: string; libre: boolean }[] };
 interface Props {
   lang: Lang;
   t: Strings;
-  room: { id: string; prixNuit: number; acomptePct: number };
+  room: { id: string; prixNuit: number; acomptePct: number; capacite: number };
   phone: { href: string; label: string };
   demo: boolean;
   cgvHref: string;
@@ -50,6 +51,8 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
   const [status, setStatus] = useState<'idle' | 'sending'>('idle');
   const [error, setError] = useState('');
   const [tooLong, setTooLong] = useState(false);
+  const [guests, setGuests] = useState(Math.min(2, room.capacite));
+  const [errors, setErrors] = useState<Errors>({});
 
   async function load(ym: string, force = false) {
     if (loaded[ym] && !force) return;
@@ -78,6 +81,7 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
     if (arr && !dep && d > arr) {
       if (canDepart(d)) {
         setDep(d);
+        setErrors((e) => without(e, 'dates'));
         return;
       }
       if (stayFree(arr, d) && nightsBetween(arr, d).length > MAX_NIGHTS) setTooLong(true);
@@ -95,8 +99,13 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
   async function submit(event: Event) {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
-    if (!arr || !dep || !form.reportValidity()) return;
     const data = new FormData(form);
+    const found: Errors = { ...(arr && dep ? {} : { dates: t['chambre.errDates']! }), ...contactErrors(data, t) };
+    setErrors(found);
+    if (!arr || !dep || Object.keys(found).length) {
+      focusFirst(form, found, ['dates', 'nom', 'telephone', 'email']);
+      return;
+    }
     setStatus('sending');
     setError('');
     try {
@@ -107,6 +116,7 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
           chambre: room.id,
           arrivee: arr,
           depart: dep,
+          personnes: guests,
           nom: data.get('nom'),
           telephone: data.get('telephone'),
           email: data.get('email'),
@@ -116,6 +126,13 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
       });
       if (res.status === 201) {
         location.assign(((await res.json()) as { url: string }).url);
+        return;
+      }
+      const fields = res.status === 400 ? await serverErrors(res, t) : {};
+      if (Object.keys(fields).length) {
+        setErrors(fields);
+        setStatus('idle');
+        focusFirst(form, fields, ['nom', 'telephone', 'email']);
         return;
       }
       setError(res.status === 409 ? t['chambre.error409']! : res.status === 429 ? t['reserver.error429']! : res.status === 502 ? t['panier.error502']! : t['form.error']!);
@@ -140,10 +157,16 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
   const monthLabel = formatDay(first, lang, { month: 'long', year: 'numeric' });
 
   return (
-    <form class="flex flex-col gap-5 px-5 pt-6 pb-7" onSubmit={submit}>
-      <section class="flex flex-col gap-3 rounded-theme border border-line bg-surface p-4" aria-labelledby="cal-title">
+    <form class="flex flex-col gap-5 px-5 pt-6 pb-7" onSubmit={submit} noValidate>
+      <Required t={t} />
+      <section
+        class="flex flex-col gap-3 rounded-theme border border-line bg-surface p-4"
+        aria-labelledby="cal-title"
+        aria-describedby={errors.dates ? 'err-dates' : undefined}
+      >
         <h2 id="cal-title" class="m-0 font-sans text-base font-semibold">
           {t['chambre.calendar']}
+          <Star />
         </h2>
         <div class="flex items-center justify-between">
           <button
@@ -173,7 +196,7 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
           </button>
         </div>
         {loadError && <p class="text-sm text-muted">{t['chambre.loadError']}</p>}
-        <div class="grid grid-cols-7 gap-1 text-center" aria-busy={!loaded[month]}>
+        <div class="grid grid-cols-7 gap-1 text-center" aria-busy={!loaded[month]} data-field="dates">
           {weekdays.map((w, i) => (
             <span key={`h${i}`} class="pb-1 text-xs font-semibold text-muted" aria-hidden="true">
               {w}
@@ -232,10 +255,47 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
             <span class="font-semibold first-letter:uppercase">{fill(t['chambre.stay'], { from: shortDay(arr), to: shortDay(dep) })}</span>
           )}
         </p>
+        <FieldError name="dates" text={errors.dates} />
       </section>
+
+      <div class="flex items-center justify-between">
+        <div class="flex flex-col">
+          <span id="guests-label" class="text-sm font-semibold">
+            {t['chambre.guests']}
+            <Star />
+          </span>
+          <span class="text-[13px] text-muted">{room.capacite > 1 ? fill(t['chambre.guestsMax'], { n: room.capacite }) : t['chambre.guestsMax1']}</span>
+        </div>
+        <div role="group" aria-labelledby="guests-label" class="flex items-center gap-1">
+          <button
+            type="button"
+            aria-label={t['chambre.guestsLess']}
+            disabled={guests <= 1}
+            onClick={() => setGuests((n) => Math.max(1, n - 1))}
+            class="size-12 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-[22px] text-ink disabled:opacity-40"
+          >
+            −
+          </button>
+          <output aria-live="polite" class="min-w-10 text-center text-xl font-bold">
+            {guests}
+          </output>
+          <button
+            type="button"
+            aria-label={t['chambre.guestsMore']}
+            disabled={guests >= room.capacite}
+            onClick={() => setGuests((n) => Math.min(room.capacite, n + 1))}
+            class="size-12 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-[22px] text-ink disabled:opacity-40"
+          >
+            +
+          </button>
+        </div>
+      </div>
 
       {nights > 0 && (
         <section class="flex flex-col gap-2 rounded-theme border border-line bg-surface p-4 text-[15px]">
+          <span class="font-semibold first-letter:uppercase">
+            {fill(t['chambre.stay'], { from: shortDay(arr!), to: shortDay(dep!) })} · {guests > 1 ? fill(t['chambre.summaryGuests'], { n: guests }) : t['chambre.summaryGuest1']}
+          </span>
           <div class="flex justify-between">
             <span>{fill(nights > 1 ? t['chambre.nights'] : t['chambre.night1'], { n: nights, prix: euros(room.prixNuit, lang) })}</span>
             <span class="font-semibold">{euros(p.total, lang)}</span>
@@ -253,18 +313,7 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
 
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-2 text-sm font-semibold">{t['chambre.contact']}</legend>
-        <label class="label">
-          {t['form.name']}
-          <input class="field" type="text" name="nom" autocomplete="name" required maxLength={100} placeholder={t['form.placeholderName']} />
-        </label>
-        <label class="label">
-          {t['form.phone']}
-          <input class="field" type="tel" name="telephone" autocomplete="tel" required maxLength={30} placeholder={t['form.placeholderPhone']} />
-        </label>
-        <label class="label">
-          {t['form.emailConfirm']}
-          <input class="field" type="email" name="email" autocomplete="email" required maxLength={200} placeholder={t['form.placeholderEmail']} />
-        </label>
+        <ContactFields t={t} errors={errors} onEdit={(name) => setErrors((e) => without(e, name))} />
       </fieldset>
 
       <div class="hp" aria-hidden="true">
@@ -280,7 +329,7 @@ export default function RoomBooking({ lang, t, room, phone, demo, cgvHref }: Pro
             {error}
           </p>
         )}
-        <button type="submit" class="btn-primary" disabled={nights === 0 || status === 'sending'}>
+        <button type="submit" class="btn-primary" disabled={status === 'sending'}>
           {status === 'sending' ? t['panier.redirecting'] : nights ? fill(t['chambre.pay'], { montant: euros(p.deposit, lang) }) : t['chambre.payNoDates']}
         </button>
         <p class="text-center text-[13px] leading-[18px] text-muted">

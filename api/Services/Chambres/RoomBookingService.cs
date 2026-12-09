@@ -12,6 +12,8 @@ public sealed class RoomBookingRequest
     public string? Chambre { get; init; }
     public string? Arrivee { get; init; }
     public string? Depart { get; init; }
+    /// <summary>Number of guests, 1 to the room's capacity (D8). Stored as the booking's quantity.</summary>
+    public int Personnes { get; init; }
     public string? Nom { get; init; }
     public string? Telephone { get; init; }
     public string? Email { get; init; }
@@ -82,9 +84,13 @@ public sealed class RoomBookingService(
     public Validation Validate(RoomBookingRequest r)
     {
         var v = new Validation();
-        if (rooms.Room(r.Chambre) is null)
+        if (rooms.Room(r.Chambre) is not { } room)
         {
             v.Add("chambre", "Chambre inconnue.");
+        }
+        else
+        {
+            v.Range("personnes", r.Personnes, 1, room.Capacite);
         }
 
         var arrival = v.Date("arrivee", r.Arrivee);
@@ -156,7 +162,7 @@ public sealed class RoomBookingService(
             RessourceId = room.Id,
             Debut = RoomNights.Start(arrival),
             Fin = fin,
-            Quantite = price.Nuits,
+            Quantite = r.Personnes,
             // The stay itself (nights × price) is kept for the merchant; the amount charged online is the deposit.
             Options = [new BookingLine(room.Id, $"Chambre {room.TitreFr}", price.Nuits, null, BasketOrderService.Cents(room.PrixNuit))],
             MontantCentimes = price.AcompteCentimes,

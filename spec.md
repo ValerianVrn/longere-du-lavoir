@@ -168,7 +168,7 @@ Toutes les routes sont sous `/api`. Erreurs au format `ProblemDetails`. Le tenan
 | GET | `/disponibilites/tables?date=` | anonyme | date | créneaux avec places restantes | 400 |
 | POST | `/reservations/tables` | anonyme | date, créneau, couverts, client | 201 + id | 400, 409 complet |
 | GET | `/disponibilites/chambres/{id}?mois=` | anonyme | mois | nuits libres | 400, 404 |
-| POST | `/reservations/chambres` | anonyme | chambre, arrivée, départ, client | 201 + URL Stripe | 400, 409 chevauchement |
+| POST | `/reservations/chambres` | anonyme | chambre, arrivée, départ, personnes (1 à `capacite`), client | 201 + URL Stripe | 400, 409 chevauchement |
 | POST | `/commandes/paniers` | anonyme | lignes, options, créneau, client | 201 + URL Stripe | 400, 409 délai dépassé |
 | POST | `/reservations/evenements` | anonyme | événement, places, client | 201 (+ URL Stripe si payant) | 400, 409 complet |
 | POST | `/devis` | anonyme | date, nombre, message, client | 202 | 400 |
