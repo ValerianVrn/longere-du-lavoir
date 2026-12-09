@@ -3,7 +3,7 @@
 # same field names, same required fields, same closed lists.
 
 media:
-  input: web/public/images
+  input: web/src/assets/images
   output: /images
   categories: [image]
 
@@ -61,6 +61,7 @@ content:
         fields:
           - { name: nom, label: Nom, type: string, required: true }
           - { name: url, label: Adresse de la page, type: string, required: true }
+      - { name: avis_google_url, label: "Lien vers vos avis Google (facultatif, https://…)", type: string }
 
   - name: horaires
     label: Horaires et fermetures
@@ -282,7 +283,31 @@ content:
       - { name: heure, label: Heure de début, component: heure }
       - { name: places, label: Nombre de places, type: number, required: true, options: { min: 1, step: 1 } }
       - { name: prix, label: Prix par personne (€, 0 = gratuit), component: prix }
+      - name: image
+        label: Affiche ou photo (facultatif)
+        type: object
+        fields:
+          - { name: image, label: Image, type: image }
+          - { name: alt_fr, label: "Description de l'image (obligatoire s'il y a une image)", type: string }
+          - { name: alt_en, label: Description de l'image (anglais), type: string }
       - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
+
+  - name: annonces
+    label: Annonces (bandeau de l'accueil)
+    type: collection
+    path: web/src/content/annonces
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [titre_fr, debut, fin], primary: titre_fr, sort: [debut] }
+    fields:
+      - { name: titre_fr, label: Titre (en gras), type: string, required: true }
+      - { name: titre_en, label: Titre (anglais), type: string, required: true }
+      - { name: texte_fr, label: Texte, type: string }
+      - { name: texte_en, label: Texte (anglais), type: string }
+      - { name: lien_fr, label: "Lien (facultatif) : une page du site comme /carte, ou une adresse https://", type: string }
+      - { name: lien_en, label: Lien pour la version anglaise (ex. /en/menu), type: string }
+      - { name: debut, label: Afficher à partir du, type: date, required: true, options: { format: "yyyy-MM-dd" } }
+      - { name: fin, label: Afficher jusqu'au (inclus), type: date, required: true, options: { format: "yyyy-MM-dd" } }
 
   - name: avis
     label: Avis mis en avant
@@ -299,7 +324,14 @@ content:
           - { name: note, label: Note (1 à 5), type: number, required: true, options: { min: 1, max: 5, step: 1 } }
           - { name: texte_fr, label: Texte, type: text, required: true }
           - { name: texte_en, label: Texte (anglais), type: text, required: true }
-          - { name: source, label: "Source (ex. : Google)", type: string, required: true }
+          - name: source
+            label: Source de l'avis
+            type: select
+            required: true
+            options:
+              values:
+                - { value: google, label: Avis Google (copié depuis votre page Google) }
+                - { value: fictif, label: Avis fictif (site de démonstration) }
 
   - name: legal
     label: Pages légales

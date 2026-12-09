@@ -18,3 +18,17 @@ export async function getOrdered<C extends Ordered>(name: C): Promise<Collection
   const entries = await getCollection(name);
   return entries.sort((a, b) => a.data.ordre - b.data.ordre);
 }
+
+/** Announcements not yet over at build time, by start date. The page filters them again in the browser. */
+export async function getAnnonces(today: string) {
+  const entries = await getCollection('annonces');
+  return entries.filter((a) => a.data.fin >= today).sort((a, b) => a.data.debut.localeCompare(b.data.debut));
+}
+
+/** Events from `today` on, by date and time. */
+export async function getUpcomingEvents(today: string) {
+  const entries = await getCollection('evenements');
+  return entries
+    .filter((e) => e.data.date >= today)
+    .sort((a, b) => (a.data.date + a.data.heure).localeCompare(b.data.date + b.data.heure));
+}

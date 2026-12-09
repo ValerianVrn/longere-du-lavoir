@@ -1,10 +1,13 @@
 ---
 import { useTranslations, type Lang } from '../i18n';
 import { getHoraires } from '../lib/content';
-import { hour, hourRange } from '../lib/format';
 import { weekSummary } from '../lib/hours';
 
-/** "Ouvert ce soir · 19 h – 21 h 30", computed in the browser for today (Europe/Paris). Falls back to the weekly summary. */
+/**
+ * Open-now badge (F14): "Ouvert · ferme à 14:00", "Fermé · ouvre à 19:00", "Fermé aujourd'hui".
+ * The page is static, so it is computed in the browser from the opening hours and exceptional
+ * closures, in Europe/Paris. Without JavaScript it shows the weekly summary built at build time.
+ */
 interface Props {
   lang: Lang;
   class?: string;
@@ -12,67 +15,43 @@ interface Props {
 const { lang, class: className } = Astro.props;
 const t = useTranslations(lang);
 const horaires = await getHoraires();
+const weekdayNames = Array.from({ length: 7 }, (_, i) =>
+  // 2024-01-01 is a Monday.
+  new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + i))),
+);
 
 const data = {
   // Index 0 = Monday.
-  days: horaires.jours.map((d) =>
-    d.services.map((s) => ({ s: s.service, from: s.debut, to: s.fin, range: hourRange(s.debut, s.fin, lang), end: hour(s.fin, lang) })),
-  ),
+  days: horaires.jours.map((d) => d.services.map((s) => ({ from: s.debut, to: s.fin }))),
   closed: horaires.fermetures.map((f) => f.date),
+  names: weekdayNames,
   text: {
-    soir: t('hours.openTonight'),
-    midi: t('hours.openLunch'),
-    now: t('hours.openNow'),
+    open: t('hours.badgeOpen'),
+    opensAt: t('hours.badgeOpensAt'),
+    tomorrow: t('hours.badgeOpensTomorrow'),
+    day: t('hours.badgeOpensDay'),
     closed: t('hours.closedToday'),
-    done: t('hours.doneToday'),
   },
 };
 ---
 
-<p data-today-hours={JSON.stringify(data)} class={className}>{weekSummary(horaires, lang)}</p>
+<p
+  data-today-hours={JSON.stringify(data)}
+  class:list={['inline-flex items-center gap-2 self-start rounded-full border-[1.5px] border-field-line px-3 py-2 text-[15px] leading-5 font-semibold', className]}
+>
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="shrink-0">
+    <circle cx="12" cy="12" r="9"></circle>
+    <path d="M12 7v5l3 2"></path>
+  </svg>
+  <span data-text>{weekSummary(horaires, lang)}</span>
+</p>
 
 <script>
-  type Service = { s: 'midi' | 'soir'; from: string; to: string; range: string; end: string };
-  type Data = { days: Service[][]; closed: string[]; text: Record<'soir' | 'midi' | 'now' | 'closed' | 'done', string> };
-
-  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
-  function parisNow() {
-    const parts = Object.fromEntries(
-      new Intl.DateTimeFormat('en-GB', {
-        timeZone: 'Europe/Paris',
-        weekday: 'long',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        hourCycle: 'h23',
-      })
-        .formatToParts(new Date())
-        .map((p) => [p.type, p.value]),
-    );
-    return {
-      date: `${parts.year}-${parts.month}-${parts.day}`,
-      day: weekdays.indexOf(parts.weekday ?? ''),
-      time: `${parts.hour}:${parts.minute}`,
-    };
-  }
+  import { badgeText, type HoursData } from '../lib/open-now';
 
   for (const el of document.querySelectorAll<HTMLElement>('[data-today-hours]')) {
-    const data = JSON.parse(el.dataset.todayHours ?? '{}') as Data;
-    const now = parisNow();
-    const services = data.days[now.day] ?? [];
-    let text: string;
-    if (data.closed.includes(now.date) || services.length === 0) {
-      text = data.text.closed;
-    } else {
-      const current = services.find((s) => s.from <= now.time && now.time < s.to);
-      const next = services.find((s) => now.time < s.from);
-      if (current) text = data.text.now.replace('{h}', current.end);
-      else if (next) text = data.text[next.s].replace('{h}', next.range);
-      else text = data.text.done;
-    }
-    el.textContent = text;
+    const data = JSON.parse(el.dataset.todayHours ?? '{}') as HoursData;
+    const target = el.querySelector<HTMLElement>('[data-text]');
+    if (target) target.textContent = badgeText(data, new Date());
   }
 </script>

@@ -1,0 +1,247 @@
+{
+  "site": {
+    "activite_fr": "Table de saison · chambres d'hôtes",
+    "activite_en": "Seasonal restaurant · guest rooms",
+    "accroche_fr": "Une cuisine du marché et de la côte, servie dans une longère de granit.",
+    "accroche_en": "Market and coastal cooking, served in a granite longhouse."
+  },
+  "maison": {
+    "titre_fr": "Une longère de granit, une table de saison",
+    "titre_en": "A granite longhouse, a seasonal table",
+    "paragraphes_fr": [
+      "Construite en 1820 pour le meunier du village, la longère regarde le lavoir depuis deux siècles. Nous y avons ouvert une table de vingt-quatre couverts, sans nappe blanche mais avec de belles assiettes.",
+      "La carte change chaque semaine, au rythme des bateaux de la côte et du maraîcher installé à deux kilomètres. Le soir, la salle s'éclaire à la bougie et au feu de cheminée."
+    ],
+    "paragraphes_en": [
+      "Built in 1820 for the village miller, the longhouse has looked onto the wash-house for two centuries. We opened a twenty-four-cover restaurant here: no white tablecloths, but fine plates.",
+      "The menu changes every week, following the boats on the coast and the market gardener two kilometres away. In the evening the room is lit by candles and the fire."
+    ],
+    "cuisine_titre_fr": "La côte et le potager, à quatre mains",
+    "cuisine_titre_en": "The coast and the kitchen garden, four hands at work",
+    "cuisine_texte_fr": "Un menu en trois temps le midi, une carte courte le soir. Tout est fait ici, du pain au beurre baratté.",
+    "cuisine_texte_en": "A three-course menu at lunch, a short menu in the evening. Everything is made here, from the bread to the churned butter."
+  },
+  "equipe": [
+    {
+      "nom": "Maëlle Le Dantec",
+      "role_fr": "Cheffe",
+      "role_en": "Head chef",
+      "texte_fr": "Dix ans dans des maisons étoilées avant de revenir au pays, pour cuisiner ce qu'on pêche et ce qu'on cultive ici.",
+      "texte_en": "Ten years in Michelin-starred kitchens before coming home, to cook what is caught and grown here.",
+      "photo": {
+        "image": "",
+        "alt_fr": "Portrait de Maëlle, en cuisine",
+        "alt_en": "Portrait of Maëlle in the kitchen"
+      },
+      "ordre": 1
+    },
+    {
+      "nom": "Yann Le Dantec",
+      "role_fr": "Maître d'hôtel et sommelier",
+      "role_en": "Maître d'hôtel and sommelier",
+      "texte_fr": "Une cave de petits vignerons de Loire et des cidres de garde, à découvrir au verre.",
+      "texte_en": "A cellar of small Loire winemakers and vintage ciders, to try by the glass.",
+      "photo": {
+        "image": "",
+        "alt_fr": "Portrait de Yann, en salle",
+        "alt_en": "Portrait of Yann in the dining room"
+      },
+      "ordre": 2
+    }
+  ],
+  "carte": {
+    "menu-lavoir": {
+      "titre_fr": "Menu Lavoir",
+      "titre_en": "Lavoir menu",
+      "description_fr": "Saint-Jacques et céleri rôti, lieu jaune au beurre blanc, poire pochée au sarrasin.",
+      "description_en": "Scallops and roast celeriac, pollack with beurre blanc, poached pear with buckwheat.",
+      "prix": 39,
+      "categorie": "menus",
+      "allergenes": [
+        "mollusques",
+        "poissons",
+        "lait",
+        "celeri",
+        "oeufs",
+        "sulfites"
+      ],
+      "menu_du_jour": true,
+      "ordre": 1
+    },
+    "saint-jacques": {
+      "titre_fr": "Saint-Jacques snackées",
+      "titre_en": "Seared scallops",
+      "description_fr": "Céleri rôti, beurre noisette",
+      "description_en": "Roast celeriac, brown butter",
+      "prix": 16,
+      "categorie": "entrees",
+      "allergenes": [
+        "mollusques",
+        "lait",
+        "celeri"
+      ],
+      "menu_du_jour": false,
+      "ordre": 2
+    },
+    "veloute": {
+      "titre_fr": "Velouté de potimarron",
+      "titre_en": "Red kuri squash velouté",
+      "description_fr": "Noisettes torréfiées, crème crue",
+      "description_en": "Toasted hazelnuts, raw cream",
+      "prix": 11,
+      "categorie": "entrees",
+      "allergenes": [
+        "lait",
+        "fruits-a-coque"
+      ],
+      "menu_du_jour": false,
+      "ordre": 3
+    },
+    "huitres": {
+      "titre_fr": "Huîtres de la baie",
+      "titre_en": "Oysters from the bay",
+      "description_fr": "Six huîtres, vinaigrette à l'échalote",
+      "description_en": "Six oysters, shallot vinaigrette",
+      "prix": 14,
+      "categorie": "entrees",
+      "allergenes": [
+        "mollusques",
+        "sulfites"
+      ],
+      "menu_du_jour": false,
+      "ordre": 4
+    },
+    "lieu-jaune": {
+      "titre_fr": "Lieu jaune de ligne",
+      "titre_en": "Line-caught pollack",
+      "description_fr": "Beurre blanc, poireaux fondants",
+      "description_en": "Beurre blanc, melting leeks",
+      "prix": 26,
+      "categorie": "plats",
+      "allergenes": [
+        "poissons",
+        "lait",
+        "sulfites"
+      ],
+      "menu_du_jour": false,
+      "ordre": 5
+    },
+    "pigeon": {
+      "titre_fr": "Pigeon rôti",
+      "titre_en": "Roast pigeon",
+      "description_fr": "Chou vert, jus corsé",
+      "description_en": "Green cabbage, rich jus",
+      "prix": 29,
+      "categorie": "plats",
+      "allergenes": [
+        "celeri"
+      ],
+      "menu_du_jour": false,
+      "ordre": 6
+    },
+    "risotto": {
+      "titre_fr": "Risotto d'épeautre",
+      "titre_en": "Spelt risotto",
+      "description_fr": "Champignons des bois, parmesan",
+      "description_en": "Wild mushrooms, parmesan",
+      "prix": 22,
+      "categorie": "plats",
+      "allergenes": [
+        "gluten",
+        "lait"
+      ],
+      "menu_du_jour": false,
+      "ordre": 7
+    },
+    "poire": {
+      "titre_fr": "Poire pochée",
+      "titre_en": "Poached pear",
+      "description_fr": "Crumble de sarrasin, crème vanille",
+      "description_en": "Buckwheat crumble, vanilla cream",
+      "prix": 11,
+      "categorie": "desserts",
+      "allergenes": [
+        "lait",
+        "oeufs"
+      ],
+      "menu_du_jour": false,
+      "ordre": 8
+    },
+    "kouign-amann": {
+      "titre_fr": "Kouign-amann tiède",
+      "titre_en": "Warm kouign-amann",
+      "description_fr": "Glace au lait ribot",
+      "description_en": "Buttermilk ice cream",
+      "prix": 12,
+      "categorie": "desserts",
+      "allergenes": [
+        "gluten",
+        "lait"
+      ],
+      "menu_du_jour": false,
+      "ordre": 9
+    },
+    "fromages": {
+      "titre_fr": "Fromages affinés",
+      "titre_en": "Aged cheeses",
+      "description_fr": "Trois fromages de la région",
+      "description_en": "Three local cheeses",
+      "prix": 12,
+      "categorie": "fromages",
+      "allergenes": [
+        "lait"
+      ],
+      "menu_du_jour": false,
+      "ordre": 10
+    }
+  },
+  "paniers": {
+    "gastro-coffret": {
+      "titre_fr": "Coffret dîner pour deux",
+      "titre_en": "Dinner box for two",
+      "description_fr": "Entrée, plat et dessert du moment, à réchauffer doucement.",
+      "description_en": "Starter, main and dessert of the moment, to warm up gently.",
+      "prix": 58,
+      "options_titre_fr": "Vins",
+      "options_titre_en": "Wine",
+      "options": [
+        {
+          "nom_fr": "Sans vin",
+          "nom_en": "No wine",
+          "supplement": 0,
+          "epuise": false
+        },
+        {
+          "nom_fr": "Accord vins",
+          "nom_en": "Wine pairing",
+          "supplement": 12,
+          "epuise": false
+        }
+      ],
+      "delai_commande_h": 47,
+      "photo": {
+        "image": "",
+        "alt_fr": "Coffret dîner prêt à emporter",
+        "alt_en": "Dinner box ready to take away"
+      },
+      "ordre": 1
+    },
+    "gastro-kouign-amann": {
+      "titre_fr": "Kouign-amann à partager",
+      "titre_en": "Kouign-amann to share",
+      "description_fr": "Pour 4 à 6 personnes, à passer 5 minutes au four.",
+      "description_en": "For 4 to 6 people, 5 minutes in the oven.",
+      "prix": 9,
+      "options_titre_fr": "",
+      "options_titre_en": "",
+      "options": [],
+      "delai_commande_h": 23,
+      "photo": {
+        "image": "",
+        "alt_fr": "Kouign-amann doré",
+        "alt_en": "Golden kouign-amann"
+      },
+      "ordre": 2
+    }
+  }
+}

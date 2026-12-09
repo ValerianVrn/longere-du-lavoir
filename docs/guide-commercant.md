@@ -38,6 +38,19 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 - Une commande n'arrive chez vous qu'une fois payée : vous recevez l'e-mail « Panier payé à préparer » et elle apparaît dans l'espace commerçant, le jour du retrait.
 - Le paiement passe par Stripe : l'argent arrive sur votre compte Stripe. Dès que vous encaissez en ligne, des conditions générales de vente (CGV) sont obligatoires sur le site.
 
+## Annonces et soirées
+
+- **Annonces (bandeau de l'accueil)** : un titre (en gras), un texte court, un lien facultatif (une page du site comme `/carte`, ou une adresse `https://…`) et deux dates. Le bandeau s'affiche du premier jour au dernier inclus, puis disparaît tout seul. S'il y a plusieurs annonces en même temps, seule celle qui commence le plus tôt s'affiche.
+- **Agenda des soirées** → **Affiche ou photo** : facultatif. Si vous ajoutez une image, décrivez-la en français et en anglais (pour les personnes malvoyantes). La prochaine soirée apparaît aussi sur l'accueil.
+
+## Avis clients
+
+Le site n'affiche que les avis que vous choisissez, recopiés à la main (aucune connexion à Google) :
+
+1. Ouvrez votre page Google, choisissez deux ou trois avis récents.
+2. **Avis mis en avant** → ajoutez l'avis : auteur (prénom, ou prénom et initiale), note, texte, traduction anglaise, source **Avis Google**. Recopiez le texte sans le modifier.
+3. Dans **Informations de l'établissement**, collez le lien de votre page d'avis Google : le site affiche « Tous nos avis sur Google » sous les avis.
+
 ## Pages légales
 
 - **Pages légales** contient les mentions légales, la politique de confidentialité et les conditions de vente. Remplacez chaque `[à compléter]` (SIRET, directeur de la publication, médiateur de la consommation) avant la mise en ligne, et faites relire les textes : ce sont des modèles.
