@@ -28,7 +28,8 @@ const messages = { sending: t('form.sending'), error: t('form.error'), network: 
 >
   <PageIntro title={t('contact.title')} intro={t('contact.intro')} />
 
-  <section class="mx-5 mt-5 flex flex-col gap-3 rounded-theme border border-line bg-surface p-4 text-[15px] leading-[22px]">
+  <div class="contents lg:wrap lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-14 lg:px-10 lg:pt-10">
+  <section class="mx-5 mt-5 flex flex-col gap-3 rounded-theme border border-line bg-surface p-4 text-[15px] leading-[22px] lg:sticky lg:top-6 lg:col-start-2 lg:row-start-1 lg:m-0 lg:gap-4 lg:p-6">
     <p>
       <strong>{t('contact.address')}</strong><br />{site.adresse}, {site.code_postal} {site.ville}
     </p>
@@ -62,9 +63,9 @@ const messages = { sending: t('form.sending'), error: t('form.error'), network: 
     </div>
   </section>
 
-  <section class="px-5 pt-8">
-    <h2 class="m-0 text-2xl">{t('contact.formTitle')}</h2>
-    <form id="devis" class="mt-4 flex flex-col gap-3.5" data-messages={JSON.stringify(messages)}>
+  <section class="px-5 pt-8 lg:col-start-1 lg:row-start-1 lg:p-0">
+    <h2 class="m-0 text-2xl lg:text-[32px]">{t('contact.formTitle')}</h2>
+    <form id="devis" class="mt-4 flex flex-col gap-3.5 lg:mt-6 lg:gap-4" data-messages={JSON.stringify(messages)}>
       <div class="grid grid-cols-2 gap-3">
         <label class="label">{t('form.date')}<input class="field" type="date" name="date" required min={today} /></label>
         <label class="label">{t('form.guests')}<input class="field" type="number" name="nombre" required min="1" max="200" inputmode="numeric" /></label>
@@ -78,13 +79,14 @@ const messages = { sending: t('form.sending'), error: t('form.error'), network: 
       </div>
       <input type="hidden" name="langue" value={lang} />
       <p data-status role="status" aria-live="polite" class="text-sm text-muted empty:hidden"></p>
-      <button type="submit" class="btn-primary">{t('devis.submit')}</button>
+      <button type="submit" class="btn-primary lg:w-auto lg:self-start lg:px-12">{t('devis.submit')}</button>
     </form>
     <div id="devis-sent" hidden class="mt-4 flex flex-col gap-3 rounded-theme border border-line bg-surface p-4" tabindex="-1">
       <h3 class="m-0 text-xl">{t('devis.sentTitle')}</h3>
       <p class="text-[15px] leading-[22px] text-muted">{t('devis.sentText')}</p>
     </div>
   </section>
+  </div>
 </Base>
 
 <script>

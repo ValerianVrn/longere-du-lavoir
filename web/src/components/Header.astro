@@ -24,17 +24,40 @@ const links: { key: RouteKey; label: string }[] = [
   ...(m.evenements ? [{ key: 'agenda' as const, label: t('nav.agenda') }] : []),
   { key: 'contact', label: t('nav.contact') },
 ];
+// Desktop navigation (design/v2): no booking link, each page keeps its own primary action.
+const desktopLinks = links
+  .filter((l) => l.key !== 'reserver')
+  .map((l) => {
+    const short: Partial<Record<RouteKey, string>> = { home: t('nav.maison'), chambres: t('nav.chambresCourt'), paniers: t('nav.paniersCourt') };
+    return { ...l, label: short[l.key] ?? l.label };
+  });
+const isCurrent = (key: RouteKey) => Astro.url.pathname.replace(/\/$/, '') === path(key, lang).replace(/\/$/, '');
 ---
 
-<header
+<header class:list={['relative z-20', pageName ? 'border-b border-line bg-surface' : 'bg-bg', 'lg:border-b lg:border-line lg:bg-bg']}>
+<div
   class:list={[
-    'relative z-20 flex items-center justify-between gap-2',
-    pageName ? 'border-b border-line bg-surface py-2 pr-1 pl-2' : 'bg-bg py-1.5 pr-1 pl-4',
+    'wrap flex items-center justify-between gap-2 lg:gap-6 lg:px-10 lg:py-2.5',
+    pageName ? 'py-2 pr-1 pl-2' : 'py-1.5 pr-1 pl-4',
   ]}
 >
+  <a href={path('home', lang)} class="hidden font-head text-[22px] whitespace-nowrap text-ink no-underline lg:block">{siteName}</a>
+  <nav aria-label={t('nav.menu')} class="hidden flex-1 flex-wrap justify-center gap-0.5 lg:flex">
+    {
+      desktopLinks.map((l) => (
+        <a
+          href={path(l.key, lang)}
+          aria-current={isCurrent(l.key) ? 'page' : undefined}
+          class="flex min-h-11 items-center px-3 text-[15px] font-medium text-ink no-underline hover:text-accent aria-[current=page]:text-accent aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8"
+        >
+          {l.label}
+        </a>
+      ))
+    }
+  </nav>
   {
     pageName ? (
-      <div class="flex min-w-0 items-center gap-2">
+      <div class="flex min-w-0 items-center gap-2 lg:hidden">
         <a href={path('home', lang)} aria-label={t('nav.back')} class="flex size-11 shrink-0 items-center justify-center text-ink">
           <Icon name="back" size={24} />
         </a>
@@ -44,7 +67,7 @@ const links: { key: RouteKey; label: string }[] = [
         </div>
       </div>
     ) : (
-      <a href={path('home', lang)} class="font-head text-[17px] leading-[21px] no-underline">
+      <a href={path('home', lang)} class="font-head text-[17px] leading-[21px] no-underline lg:hidden">
         {siteName}
       </a>
     )
@@ -68,7 +91,7 @@ const links: { key: RouteKey; label: string }[] = [
                 href={alternates[l]}
                 aria-current="page"
                 aria-label={t(`nav.lang.${l}`)}
-                class="flex h-11 w-[30px] items-center justify-center text-[13px] font-bold text-ink underline decoration-2 underline-offset-4"
+                class="flex h-11 w-[30px] items-center justify-center text-[13px] font-bold lg:w-9 lg:text-sm text-ink underline decoration-2 underline-offset-4"
               >
                 {l.toUpperCase()}
               </a>
@@ -78,7 +101,7 @@ const links: { key: RouteKey; label: string }[] = [
                 lang={l}
                 hreflang={l}
                 aria-label={t(`nav.lang.${l}`)}
-                class="flex h-11 w-[30px] items-center justify-center text-[13px] font-medium text-muted no-underline"
+                class="flex h-11 w-[30px] items-center justify-center text-[13px] font-medium lg:w-9 lg:text-sm text-muted no-underline"
               >
                 {l.toUpperCase()}
               </a>
@@ -108,7 +131,7 @@ const links: { key: RouteKey; label: string }[] = [
         </a>
       )
     }
-    <details class="group">
+    <details class="group lg:hidden">
       <summary
         aria-label={t('nav.menuLabel')}
         class="flex size-11 cursor-pointer list-none items-center justify-center text-ink [&::-webkit-details-marker]:hidden"
@@ -137,6 +160,7 @@ const links: { key: RouteKey; label: string }[] = [
       </nav>
     </details>
   </div>
+</div>
 </header>
 
 <script>

@@ -83,7 +83,7 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
         var culture = english ? En : Fr;
         var start = ParisTime.ToParis(b.Debut);
         var day = start.ToString("dddd d MMMM", culture);
-        var time = english ? start.ToString("HH:mm", culture) : start.ToString("H' h 'mm", culture).Replace(" h 00", " h", StringComparison.Ordinal);
+        var time = start.ToString("HH:mm", CultureInfo.InvariantCulture);
         switch (b.Type)
         {
             case BookingType.Table:
@@ -230,14 +230,7 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
         var times = content.Horaires.Chambres;
         return english
             ? $"Check-in from {times.Arrivee}, check-out by {times.Depart}."
-            : $"Arrivée à partir de {FrenchHour(times.Arrivee)}, départ avant {FrenchHour(times.Depart)}.";
-    }
-
-    /// <summary>"16:00" → "16 h", "15:30" → "15 h 30".</summary>
-    private static string FrenchHour(string hhmm)
-    {
-        var (h, m) = (int.Parse(hhmm[..2], CultureInfo.InvariantCulture), hhmm[3..]);
-        return m == "00" ? $"{h} h" : $"{h} h {m}";
+            : $"Arrivée à partir de {times.Arrivee}, départ avant {times.Depart}.";
     }
 
     /// <summary>Full price of a stay (nights × price per night), stored as its line; the amount paid online is the deposit.</summary>

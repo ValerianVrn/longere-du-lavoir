@@ -21,7 +21,7 @@ public class AdminServiceTests
 
         Assert.Equal(["12:30", "20:00"], day.Demandes.Select(d => d.Heure));
         Assert.Equal(2, day.ATraiter);
-        Assert.Contains("Table pour 4 le jeudi 10 décembre à 12 h 30", day.Demandes[0].Detail);
+        Assert.Contains("Table pour 4 le jeudi 10 décembre à 12:30", day.Demandes[0].Detail);
     }
 
     [Fact]

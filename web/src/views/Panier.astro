@@ -35,6 +35,13 @@ const products: Product[] = (await getVariants()).flatMap((v) =>
   alternates={routes.panier}
   pageName={t('paniers.title')}
 >
+  {/* Before first paint: an empty basket reserves less height while the island loads (no layout shift). */}
+  <script is:inline slot="head">
+    try {
+      var raw = sessionStorage.getItem('panier');
+      if (!new URLSearchParams(location.search).get('ajout') && (!raw || raw === '[]')) document.documentElement.dataset.cart = 'empty';
+    } catch (e) {}
+  </script>
   <BasketOrder
     client:load
     lang={lang}

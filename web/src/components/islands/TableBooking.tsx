@@ -132,7 +132,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
 
   if (status === 'sent' && chosen) {
     return (
-      <div class="flex flex-col gap-4 px-5 py-8" role="status">
+      <div class="flex flex-col gap-4 px-5 py-8 lg:mx-auto lg:max-w-[640px] lg:gap-[18px] lg:px-0 lg:pt-16" role="status">
         <div class="flex size-14 items-center justify-center rounded-full bg-accent text-on-accent" aria-hidden="true">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 6L9 17l-5-5" />
@@ -164,24 +164,35 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
     );
   }
 
+  const legend = 'mb-2 text-sm font-semibold lg:mb-2.5 lg:text-[17px] lg:font-bold';
+  const errorBox = error && (
+    <p role="alert" class="rounded-theme border border-line bg-surface p-3 text-sm">
+      {error}
+    </p>
+  );
   const chip = (on: boolean) =>
     on ? 'border-accent bg-accent text-on-accent' : 'border-field-line bg-surface text-ink';
   const fullChip = 'border-line bg-bg text-muted line-through cursor-not-allowed';
 
   return (
-    <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit} noValidate>
-      <div class="flex flex-col gap-1">
-        <h1 class="m-0 text-[28px] leading-[34px]">{t['reserver.h1']}</h1>
-        <p class="text-sm leading-5 text-muted">{t['reserver.lead']}</p>
+    <form
+      class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7 lg:mx-auto lg:grid lg:w-full lg:max-w-[1200px] lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-start lg:gap-14 lg:px-10 lg:pt-10 lg:pb-0"
+      onSubmit={submit}
+      noValidate
+    >
+     <div class="contents lg:flex lg:flex-col lg:gap-8">
+      <div class="flex flex-col gap-1 lg:gap-1.5">
+        <h1 class="m-0 text-[28px] leading-[34px] lg:text-[44px] lg:leading-[50px]">{t['reserver.h1']}</h1>
+        <p class="text-sm leading-5 text-muted lg:text-base lg:leading-6">{t['reserver.lead']}</p>
         <Required t={t} />
       </div>
 
       <fieldset class="flex flex-col gap-2">
-        <legend class="mb-2 text-sm font-semibold">
+        <legend class={legend}>
           {t['reserver.day']}
           <Star />
         </legend>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-3 gap-2 lg:grid-cols-6">
           {days.map((d) => (
             <button
               type="button"
@@ -192,7 +203,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
                 setDay(d);
                 setSlot(null);
               }}
-              class={`flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-theme border-[1.5px] py-1.5 text-[15px] font-semibold ${chip(d === day)}`}
+              class={`flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-theme border-[1.5px] py-1.5 text-[15px] font-semibold lg:min-h-14 ${chip(d === day)}`}
             >
               <span class="text-[13px] font-medium first-letter:uppercase">{formatDay(d, lang, { weekday: 'short' })}</span>
               <span>{dayShort(d)}</span>
@@ -202,7 +213,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
       </fieldset>
 
       <fieldset class="flex flex-col gap-2" aria-busy={!availability && !loadError} data-field="slot" aria-describedby={errors.slot ? 'err-slot' : undefined}>
-        <legend class="mb-2 text-sm font-semibold">
+        <legend class={legend}>
           {t['reserver.time']}
           <Star />
         </legend>
@@ -210,6 +221,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
         {!availability && !loadError && <p class="text-sm text-muted">{t['reserver.loading']}</p>}
         {availability?.ferme && <p class="text-sm text-muted">{t['reserver.closed']}</p>}
         {availability && !availability.ferme && slots.length === 0 && <p class="text-sm text-muted">{t['reserver.noSlot']}</p>}
+        <div class="contents lg:grid lg:grid-cols-2 lg:gap-6">
         {availability?.services.map((s) => (
           <div key={s.service} class="flex flex-col gap-2">
             <span class="text-[13px] text-muted">{t[`reserver.${s.service}`]}</span>
@@ -245,13 +257,14 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
             </div>
           </div>
         ))}
+        </div>
         {slots.length > 0 && <span class="text-[13px] text-muted">{t['reserver.fullLegend']}</span>}
         <FieldError name="slot" text={errors.slot} />
       </fieldset>
 
-      <div class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between">
-          <span id="couverts-label" class="text-sm font-semibold">
+      <div class="flex flex-col gap-2.5 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-center lg:gap-6">
+        <div class="flex items-center justify-between lg:flex-col lg:items-start lg:gap-2.5">
+          <span id="couverts-label" class="text-sm font-semibold lg:text-[17px] lg:font-bold">
             {t['reserver.covers']}
             <Star />
           </span>
@@ -290,16 +303,16 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
         </p>
       </div>
 
-      <fieldset class="flex flex-col gap-3">
-        <legend class="mb-2 text-sm font-semibold">{t['reserver.contact']}</legend>
+      <fieldset class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:[&>div:first-of-type]:col-span-2">
+        <legend class={legend}>{t['reserver.contact']}</legend>
         <ContactFields t={t} errors={errors} onEdit={(name) => setErrors((e) => without(e, name))} />
       </fieldset>
 
-      <fieldset class="flex flex-col gap-3">
-        <legend class="mb-2 text-sm font-semibold">
+      <fieldset class="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start lg:gap-4">
+        <legend class={legend}>
           {t['reserver.requests']} <span class="font-normal text-muted">{t['form.optional']}</span>
         </legend>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2 lg:col-start-1">
           {specialRequests.map((g) => {
             const on = tags.includes(g);
             return (
@@ -315,7 +328,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
             );
           })}
         </div>
-        <div id="allergy-help" class="flex flex-col gap-1 rounded-theme border-2 border-accent bg-soft p-3.5">
+        <div id="allergy-help" class="flex flex-col gap-1 rounded-theme border-2 border-accent bg-soft p-3.5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:gap-2 lg:p-4">
           <span class="flex items-center gap-2 text-[15px] font-bold">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" class="shrink-0">
               <circle cx="12" cy="12" r="9" />
@@ -327,7 +340,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
             {phone.label}
           </a>
         </div>
-        <label class="label">
+        <label class="label lg:col-start-1">
           <span>
             {t['reserver.note']} <span class="text-muted">{t['form.optional']}</span>
           </span>
@@ -342,17 +355,34 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
         </label>
       </div>
 
-      <div class="flex flex-col gap-2">
-        {error && (
-          <p role="alert" class="rounded-theme border border-line bg-surface p-3 text-sm">
-            {error}
-          </p>
-        )}
+      <div class="flex flex-col gap-2 lg:hidden">
+        {errorBox}
         <button type="submit" class="btn-primary" disabled={status === 'sending'}>
           {status === 'sending' ? t['form.sending'] : chosen ? fill(t['reserver.submit']!, { summary }) : t['reserver.submitNoSlot']}
         </button>
         <p class="text-center text-[13px] leading-[18px] text-muted">{t['reserver.confirmInfo']}</p>
       </div>
+     </div>
+
+      {/* Desktop: sticky recap with the send button (design/v2 BureauReserver). */}
+      <aside class="hidden lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-3.5 lg:rounded-theme lg:border lg:border-line lg:bg-surface lg:p-6">
+        <h2 class="m-0 text-[26px] leading-8">{t['reserver.recapTitle']}</h2>
+        <dl class="m-0 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-base">
+          <dt class="text-muted">{t['reserver.recapDay']}</dt>
+          <dd class="m-0 font-semibold first-letter:uppercase">{day ? formatDay(day, lang, { weekday: 'long', day: 'numeric', month: 'long' }) : '—'}</dd>
+          <dt class="text-muted">{t['reserver.recapTime']}</dt>
+          <dd class="m-0 font-semibold">{chosen ? hour(chosen, lang) : '—'}</dd>
+          <dt class="text-muted">{t['reserver.recapCovers']}</dt>
+          <dd class="m-0 font-semibold">{covers}</dd>
+          <dt class="text-muted">{t['reserver.recapRequests']}</dt>
+          <dd class="m-0">{tags.length ? tags.map((g) => t[`reserver.tag.${g}`]).join(', ') : '—'}</dd>
+        </dl>
+        {errorBox}
+        <button type="submit" class="btn-primary min-h-14 text-lg" disabled={status === 'sending'}>
+          {status === 'sending' ? t['form.sending'] : t['reserver.recapSubmit']}
+        </button>
+        <p class="text-sm leading-5 text-muted">{t['reserver.confirmInfo']}</p>
+      </aside>
     </form>
   );
 }

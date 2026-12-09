@@ -29,12 +29,12 @@ const shown = annonces.find((a) => a.data.debut <= today);
             data-debut={a.debut}
             data-fin={a.fin}
             hidden={shown?.id !== id}
-            class="flex min-h-11 items-center gap-2.5 bg-soft px-4 py-2.5 text-sm leading-5 text-ink no-underline"
+            class="flex min-h-11 items-center gap-2.5 bg-soft px-4 py-2.5 text-sm leading-5 text-ink no-underline lg:justify-center lg:gap-3 lg:px-[max(2.5rem,calc((100%-1200px)/2+2.5rem))] lg:text-[15px]"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
               <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z" />
             </svg>
-            <span class="flex-1">
+            <span class="flex-1 lg:flex-none">
               <strong>{bi(lang, a.titre_fr, a.titre_en)}</strong>
               {texte && ` · ${texte}`}
             </span>

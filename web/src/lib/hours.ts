@@ -14,7 +14,7 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-/** "Mardi au samedi · 12 h – 14 h et 19 h – 21 h 30 ; dimanche · 12 h – 14 h": consecutive days with the same hours are grouped. */
+/** "Mardi au samedi · 12:00 – 14:00 et 19:00 – 21:30 ; dimanche · 12:00 – 14:00": consecutive days with the same hours are grouped. */
 export function weekSummary(horaires: Horaires, lang: Lang): string {
   const t = useTranslations(lang);
   const groups: { from: Day; to: Day; text: string }[] = [];

@@ -32,24 +32,8 @@ const jsonLd = lodging(site, c, times, lang, chambrePaths(chambre.id)[lang]);
   alternates={chambrePaths(chambre.id)}
   pageName={t('chambres.title')}
 >
-  <Photo photo={c.photos[0]!} lang={lang} class="h-[260px] rounded-none" eager />
-  <div class="flex flex-col gap-2 px-5 pt-[18px]">
-    <h1 class="m-0 text-[28px] leading-[34px]">{titre}</h1>
-    <span class="text-base font-semibold">
-      {t('chambres.parNuit', { prix: euros(c.prix_nuit, lang) })} <span class="font-normal text-muted">· {t('chambres.petitDej')}</span>
-    </span>
-    <ul class="flex flex-wrap gap-2 pt-1">
-      {
-        [t('chambres.personnes', { n: c.capacite }), bi(lang, c.lit_fr, c.lit_en), ...bi(lang, c.equipements_fr, c.equipements_en)].map((e) => (
-          <li class="rounded-full bg-soft px-3 py-1.5 text-[13px] font-medium">{e}</li>
-        ))
-      }
-    </ul>
-    <p class="pt-2 text-base leading-[25px]">{bi(lang, c.description_fr, c.description_en)}</p>
-    <p class="flex items-center gap-2 text-[15px] leading-[22px]">
-      <Icon name="clock" size={18} class="shrink-0 text-accent" />
-      {t('chambres.times', { arrivee: hour(times.arrivee, lang), depart: hour(times.depart, lang) })}
-    </p>
+  <div class="lg:wrap lg:px-10 lg:pt-8">
+    <Photo photo={c.photos[0]!} lang={lang} class="h-[260px] rounded-none lg:h-[440px] lg:rounded-theme" eager />
   </div>
   <RoomBooking
     client:visible
@@ -59,5 +43,24 @@ const jsonLd = lodging(site, c, times, lang, chambrePaths(chambre.id)[lang]);
     phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
     demo={siteConfig.demo}
     cgvHref={path('cgv', lang)}
-  />
+  >
+  <div class="flex flex-col gap-2 px-5 pt-[18px] lg:gap-2.5 lg:p-0">
+    <h1 class="m-0 text-[28px] leading-[34px] lg:text-[44px] lg:leading-[50px]">{titre}</h1>
+    <span class="text-base font-semibold lg:text-[19px]">
+      {t('chambres.parNuit', { prix: euros(c.prix_nuit, lang) })} <span class="font-normal text-muted">· {t('chambres.petitDej')}</span>
+    </span>
+    <ul class="flex flex-wrap gap-2 pt-1">
+      {
+        [t('chambres.personnes', { n: c.capacite }), bi(lang, c.lit_fr, c.lit_en), ...bi(lang, c.equipements_fr, c.equipements_en)].map((e) => (
+          <li class="rounded-full bg-soft px-3 py-1.5 text-[13px] font-medium lg:text-sm">{e}</li>
+        ))
+      }
+    </ul>
+    <p class="pt-2 text-base leading-[25px] lg:text-[17px] lg:leading-7">{bi(lang, c.description_fr, c.description_en)}</p>
+    <p class="flex items-center gap-2 text-[15px] leading-[22px]">
+      <Icon name="clock" size={18} class="shrink-0 text-accent" />
+      {t('chambres.times', { arrivee: hour(times.arrivee, lang), depart: hour(times.depart, lang) })}
+    </p>
+  </div>
+  </RoomBooking>
 </Base>

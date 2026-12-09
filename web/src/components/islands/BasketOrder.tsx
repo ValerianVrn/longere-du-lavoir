@@ -233,17 +233,42 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
   const offChip = 'border-line bg-bg text-muted line-through cursor-not-allowed';
   const stepper = 'size-11 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-xl text-ink disabled:opacity-40';
   const notInCart = products.filter((p) => !lines.some((l) => l.produit === p.id));
+  const errorBox = error && (
+    <p role="alert" class="rounded-theme border border-line bg-surface p-3 text-sm">
+      {error}
+    </p>
+  );
+  const payLabel =
+    status === 'sending'
+      ? t['panier.redirecting']
+      : lines.length === 0
+        ? t['panier.payEmpty']
+        : chosen
+          ? fill(t['panier.pay'], { total: euros(total, lang) })
+          : t['panier.payNoSlot'];
+  const payInfo = (
+    <>
+      {t['panier.stripeInfo']}
+      {demo ? ` ${t['panier.testMode']}` : ''}.{' '}
+      {t['cgv.accept']}{' '}
+      <a href={cgvHref} class="font-semibold text-accent underline">
+        {t['cgv.link']}
+      </a>
+      .
+    </>
+  );
 
   return (
-    <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit} noValidate>
-      <div class="flex flex-col gap-1">
-        <h1 class="m-0 text-[28px] leading-[34px]">{t['panier.title']}</h1>
-        {!loadError && <p class="min-h-10 text-sm leading-5 text-muted">{chosen && fill(t['panier.deadline'], { date: deadlineText(chosen) })}</p>}
+    <div class="lg:mx-auto lg:grid lg:max-w-[1200px] lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] lg:items-start lg:gap-14 lg:px-10 lg:pt-10">
+    <form id="basket-form" class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7 lg:gap-8 lg:p-0" onSubmit={submit} noValidate>
+      <div class="flex flex-col gap-1 lg:gap-1.5">
+        <h1 class="m-0 text-[28px] leading-[34px] lg:text-[44px] lg:leading-[50px]">{t['panier.title']}</h1>
+        {!loadError && <p class="min-h-10 text-sm leading-5 text-muted lg:min-h-6 lg:text-base lg:leading-6">{chosen && fill(t['panier.deadline'], { date: deadlineText(chosen) })}</p>}
         <Required t={t} />
       </div>
 
       <section
-        class={`flex flex-col gap-3 ${ready ? '' : 'min-h-70'}`}
+        class={`flex flex-col gap-3 lg:gap-3.5 ${ready ? '' : 'min-h-[386px] [[data-cart=empty]_&]:min-h-[195px]'}`}
         aria-label={t['panier.title']}
         aria-describedby={errors.lines ? 'err-lines' : undefined}
         data-field="lines"
@@ -259,18 +284,18 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
         {lines.map((l, i) => {
           const p = byId.get(l.produit)!;
           return (
-            <div key={`${l.produit}-${i}`} class="flex flex-col gap-2.5 rounded-theme border border-line bg-surface p-3.5">
-              <div class="flex items-baseline justify-between gap-2">
+            <div key={`${l.produit}-${i}`} class="flex flex-col gap-2.5 rounded-theme border border-line bg-surface p-3.5 lg:gap-3 lg:p-[18px]">
+              <div class="flex items-baseline justify-between gap-2 lg:gap-4 lg:text-lg">
                 <span class="font-semibold">{p.titre}</span>
-                <span class="font-semibold whitespace-nowrap">{euros(unit(l) * l.quantite, lang)}</span>
+                <span class="font-semibold whitespace-nowrap lg:font-bold">{euros(unit(l) * l.quantite, lang)}</span>
               </div>
               {p.options.length > 0 && (
                 <fieldset class="flex flex-col">
-                  <legend class="mb-1.5 text-[13px] font-semibold">
+                  <legend class="mb-1.5 text-[13px] font-semibold lg:mb-2 lg:text-sm">
                     {p.choix}
                     <Star />
                   </legend>
-                  <div class="flex flex-wrap gap-1.5">
+                  <div class="flex flex-wrap gap-1.5 lg:gap-2">
                     {p.options.map((o, j) => {
                       const label = `${o.nom}${o.supplement ? ` (+${euros(o.supplement, lang)})` : ''}`;
                       const on = !o.epuise && l.option === j;
@@ -282,7 +307,7 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
                           aria-pressed={on}
                           aria-label={o.epuise ? fill(t['panier.soldOutAria'], { option: label }) : undefined}
                           onClick={() => setLines((list) => list.map((x, k) => (k === i ? { ...x, option: j } : x)))}
-                          class={`min-h-12 cursor-pointer rounded-full border-[1.5px] px-3.5 text-sm font-semibold ${o.epuise ? offChip : chip(on)}`}
+                          class={`min-h-12 cursor-pointer rounded-full border-[1.5px] px-3.5 text-sm font-semibold lg:px-4 ${o.epuise ? offChip : chip(on)}`}
                         >
                           {label}
                           {o.epuise ? ` · ${t['panier.soldOut']}` : ''}
@@ -307,7 +332,7 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
           );
         })}
         {notInCart.length > 0 && (
-          <label class="label text-sm">
+          <label class="label text-sm lg:max-w-[420px]">
             {t['panier.add']}
             <select
               class="field"
@@ -329,7 +354,9 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
         <FieldError name="lines" text={errors.lines} />
       </section>
 
-      <div class={`flex flex-col gap-4 ${!days && !loadError ? 'min-h-68' : ''}`} aria-busy={!days && !loadError}>
+      <div
+        class={`flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-5 lg:[&>p]:col-span-2 ${!loadError && (!days || (shownDays.length > 0 && !currentDay)) ? 'min-h-[357px] lg:min-h-0' : ''}`}
+        aria-busy={!days && !loadError}>
         {loadError && <p class="text-sm text-muted">{t['panier.loadError']}</p>}
         {!days && !loadError && <p class="text-sm text-muted">{t['panier.loading']}</p>}
         {days && shownDays.length === 0 && (
@@ -341,12 +368,12 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
           </p>
         )}
         {shownDays.length > 0 && (
-          <fieldset class="flex flex-col gap-2 rounded-theme border border-line bg-surface px-3.5 pt-1 pb-3.5">
-            <legend class="px-1.5 text-base font-bold">
+          <fieldset class="flex flex-col gap-2 rounded-theme border border-line bg-surface px-3.5 pt-1 pb-3.5 lg:px-[18px] lg:pb-[18px]">
+            <legend class="px-1.5 text-base font-bold lg:text-[17px]">
               {t['panier.pickupDay']}
               <Star />
             </legend>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-2 gap-2 lg:grid-cols-1">
               {shownDays.map((d) => (
                 <button
                   type="button"
@@ -356,7 +383,7 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
                     setDay(d.date);
                     setSlot(null);
                   }}
-                  class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold first-letter:uppercase ${chip(d.date === day)}`}
+                  class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold first-letter:uppercase lg:min-h-[52px] lg:text-base ${chip(d.date === day)}`}
                 >
                   {formatDay(d.date, lang, { weekday: 'short', day: 'numeric', month: 'short' })}
                 </button>
@@ -366,11 +393,11 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
         )}
         {currentDay && (
           <fieldset
-            class="flex flex-col gap-2 rounded-theme border border-line bg-surface px-3.5 pt-1 pb-3.5"
+            class="flex flex-col gap-2 rounded-theme border border-line bg-surface px-3.5 pt-1 pb-3.5 lg:col-start-2 lg:row-start-1 lg:px-[18px] lg:pb-[18px]"
             aria-describedby={errors.slot ? 'err-slot' : undefined}
             data-field="slot"
           >
-            <legend class="px-1.5 text-base font-bold">
+            <legend class="px-1.5 text-base font-bold lg:text-[17px]">
               {t['panier.pickupTime']}
               <Star />
             </legend>
@@ -400,11 +427,13 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
             <span class="text-[13px] text-muted">{t['panier.fullLegend']}</span>
           </fieldset>
         )}
-        <FieldError name="slot" text={errors.slot} />
+        <div class="contents lg:col-span-2 lg:block lg:empty:hidden">
+          <FieldError name="slot" text={errors.slot} />
+        </div>
       </div>
 
-      <fieldset class="flex flex-col gap-3">
-        <legend class="mb-2 text-sm font-semibold">{t['panier.contact']}</legend>
+      <fieldset class="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:[&>div:first-of-type]:col-span-2">
+        <legend class="mb-2 text-sm font-semibold lg:mb-2.5 lg:text-[17px] lg:font-bold">{t['panier.contact']}</legend>
         <ContactFields t={t} errors={errors} onEdit={(name) => setErrors((e) => without(e, name))} />
       </fieldset>
 
@@ -415,36 +444,53 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
         </label>
       </div>
 
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-2 lg:hidden">
         <div class="flex items-baseline justify-between text-lg font-bold">
           <span>{t['panier.total']}</span>
           <span>{euros(total, lang)}</span>
         </div>
-        {error && (
-          <p role="alert" class="rounded-theme border border-line bg-surface p-3 text-sm">
-            {error}
-          </p>
-        )}
+        {errorBox}
         <button type="submit" class="btn-primary" disabled={status === 'sending'}>
-          {status === 'sending'
-            ? t['panier.redirecting']
-            : lines.length === 0
-              ? t['panier.payEmpty']
-              : chosen
-                ? fill(t['panier.pay'], { total: euros(total, lang) })
-                : t['panier.payNoSlot']}
+          {payLabel}
         </button>
         <p class="text-center text-[13px] leading-[18px] text-muted">
           {chosen && day ? fill(t['panier.pickupSummary'], { day: longDay(day), range: hourRange(chosen.heure, chosen.fin, lang) }) : t['panier.payNoSlot']} ·{' '}
-          {t['panier.stripeInfo']}
-          {demo ? ` ${t['panier.testMode']}` : ''}.{' '}
-          {t['cgv.accept']}{' '}
-          <a href={cgvHref} class="font-semibold text-accent underline">
-            {t['cgv.link']}
-          </a>
-          .
+          {payInfo}
         </p>
       </div>
     </form>
+
+    {/* Desktop: sticky summary with the pay button (design/v2 BureauPanier). */}
+    <aside class="hidden lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-3.5 lg:rounded-theme lg:border lg:border-line lg:bg-surface lg:p-6">
+      <h2 class="m-0 text-[26px] leading-8">{t['panier.recapTitle']}</h2>
+      {lines.length === 0 && <p class="text-muted">{t['panier.empty']}</p>}
+      {lines.map((l, i) => {
+        const p = byId.get(l.produit)!;
+        return (
+          <div key={`r-${l.produit}-${i}`} class="flex justify-between gap-3">
+            <span class="text-muted">
+              {l.quantite} × {p.titre}
+            </span>
+            <span class="whitespace-nowrap">{euros(unit(l) * l.quantite, lang)}</span>
+          </div>
+        );
+      })}
+      <div class="flex flex-col gap-0.5 border-y border-line py-3">
+        <span class="text-sm text-muted">{t['panier.recapPickup']}</span>
+        <span class="font-semibold first-letter:uppercase">
+          {chosen && day ? `${longDay(day)}, ${hourRange(chosen.heure, chosen.fin, lang)}` : t['panier.payNoSlot']}
+        </span>
+      </div>
+      <div class="flex items-baseline justify-between">
+        <span class="font-semibold">{t['panier.total']}</span>
+        <span class="text-[26px] font-bold">{euros(total, lang)}</span>
+      </div>
+      {errorBox}
+      <button type="submit" form="basket-form" class="btn-primary min-h-14 text-lg" disabled={status === 'sending'}>
+        {payLabel}
+      </button>
+      <p class="text-sm leading-5 text-muted first-letter:uppercase">{payInfo}</p>
+    </aside>
+    </div>
   );
 }

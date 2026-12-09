@@ -43,7 +43,7 @@ public sealed class PaniersFunctions(BasketOrderService service, RateLimiter lim
         {
             BasketOrderResult.Created c => new CreatedResult($"/api/suivi/{c.Booking.Id}", new { id = c.Booking.Id, url = c.Url }),
             BasketOrderResult.Ignored i => new CreatedResult($"/api/suivi/{i.FakeId}", new { id = i.FakeId, url = i.Url }),
-            BasketOrderResult.TooLate t => Http.Problem(409, $"Trop tard pour ce créneau : commande possible jusqu'au {ParisTime.ToParis(t.Deadline).ToString("dddd d MMMM 'à' H' h 'mm", Fr).Replace(" h 00", " h", StringComparison.Ordinal)}. Choisissez un créneau plus tard."),
+            BasketOrderResult.TooLate t => Http.Problem(409, $"Trop tard pour ce créneau : commande possible jusqu'au {ParisTime.ToParis(t.Deadline).ToString("dddd d MMMM 'à' HH:mm", Fr)}. Choisissez un créneau plus tard."),
             BasketOrderResult.Full => Http.Problem(409, "Ce créneau de retrait vient d'être complet. Choisissez-en un autre."),
             _ => Http.Problem(502, "Le paiement en ligne est indisponible pour le moment. Réessayez dans quelques minutes ou appelez-nous."),
         };

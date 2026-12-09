@@ -31,19 +31,19 @@ const jsonLd = products(site, paniers, lang, path('paniers', lang));
   <PageIntro title={t('paniers.title')} intro={t('paniers.intro')} />
   {
     variants.map((v) => (
-      <ul {...variantAttr(variants, v)} class="flex flex-col gap-3.5 px-5 pt-5">
+      <ul {...variantAttr(variants, v)} class="flex flex-col gap-3.5 px-5 pt-5 lg:wrap lg:grid lg:grid-cols-2 lg:gap-6 lg:px-10 lg:pt-10">
         {
           v.paniers.map(({ id, data: p }) => (
-            <li class="flex gap-3.5 rounded-theme border border-line bg-surface p-3">
-              <div class="w-24 shrink-0">
-                <Photo photo={p.photo} lang={lang} class="h-24" />
+            <li class="flex gap-3.5 rounded-theme border border-line bg-surface p-3 lg:gap-5 lg:p-[18px]">
+              <div class="w-24 shrink-0 lg:w-36">
+                <Photo photo={p.photo} lang={lang} class="h-24 lg:h-36" />
               </div>
               <div class="flex flex-1 flex-col gap-1">
                 <div class="flex items-baseline justify-between gap-2">
-                  <h2 class="m-0 font-sans text-base font-semibold">{bi(lang, p.titre_fr, p.titre_en)}</h2>
+                  <h2 class="m-0 font-sans text-base font-semibold lg:text-lg">{bi(lang, p.titre_fr, p.titre_en)}</h2>
                   <span class="font-semibold whitespace-nowrap">{euros(p.prix, lang)}</span>
                 </div>
-                <p class="text-sm leading-5 text-muted">{bi(lang, p.description_fr, p.description_en)}</p>
+                <p class="text-sm leading-5 text-muted lg:text-[15px] lg:leading-[22px]">{bi(lang, p.description_fr, p.description_en)}</p>
                 {p.options.length > 0 && (
                   <p class="text-[13px] leading-[18px] text-muted">
                     {bi(lang, p.options_titre_fr, p.options_titre_en)} :{' '}
@@ -73,7 +73,7 @@ const jsonLd = products(site, paniers, lang, path('paniers', lang));
       </ul>
     ))
   }
-  <div class="flex flex-col gap-3 px-5 pt-6">
-    <a href={path('panier', lang)} class="btn-primary">{t('paniers.commander')}</a>
+  <div class="flex flex-col gap-3 px-5 pt-6 lg:wrap lg:items-start lg:px-10 lg:pt-8">
+    <a href={path('panier', lang)} class="btn-primary lg:w-auto lg:px-12">{t('paniers.commander')}</a>
   </div>
 </Base>

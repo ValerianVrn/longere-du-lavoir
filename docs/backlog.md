@@ -58,10 +58,10 @@ Starts after run 1 is merged (it builds on the same components). One stacked PR 
 
 ### Group G — Desktop layout (`feature/backlog-g-desktop`)
 
-- [ ] **F1 Desktop public pages** from `design/v2/`: header with full navigation, globe + FR | EN and basket (`Main`), home (`Main`, `AccueilGastro`, `AccueilFerme`), menu (`BureauCarte`), table booking (`BureauReserver`), room page (`BureauChambre`), basket (`BureauPanier`). Sticky recap and summary cards on desktop only. Breakpoints with Tailwind (mobile first): the 390 px rendering must not change except for the run-1 items. Content capped at 1200 px.
-- [ ] **F1b Pages not drawn** (room list, basket catalog, agenda, contact and quotes, empty basket, thank-you, legal pages, 404, English pages): the same desktop treatment, in the v2 style (header, max width, two columns where a list or form benefits).
-- [ ] **Time format**: every displayed time is written `14:00` (fr and en), not `12 h 30`, in pages, islands and emails.
-- [ ] Lighthouse mobile ≥ 90 still holds (skill `checking-local-seo`), and the desktop pages have no horizontal scroll from 1024 to 1920 px.
+- [x] **F1 Desktop public pages** from `design/v2/`: header with full navigation, globe + FR | EN and basket (`Main`), home (`Main`, `AccueilGastro`, `AccueilFerme`), menu (`BureauCarte`), table booking (`BureauReserver`), room page (`BureauChambre`), basket (`BureauPanier`). Sticky recap and summary cards on desktop only. Breakpoints with Tailwind (mobile first): the 390 px rendering must not change except for the run-1 items. Content capped at 1200 px.
+- [x] **F1b Pages not drawn** (room list, basket catalog, agenda, contact and quotes, empty basket, thank-you, legal pages, 404, English pages): the same desktop treatment, in the v2 style (header, max width, two columns where a list or form benefits).
+- [x] **Time format**: every displayed time is written `14:00` (fr and en), not `12 h 30`, in pages, islands and emails.
+- [x] Lighthouse mobile ≥ 90 still holds (skill `checking-local-seo`), and the desktop pages have no horizontal scroll from 1024 to 1920 px.
 
 ### Group H — New admin (`feature/backlog-h-admin`)
 

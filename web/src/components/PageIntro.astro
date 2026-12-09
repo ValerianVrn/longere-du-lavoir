@@ -2,12 +2,14 @@
 interface Props {
   title: string;
   intro?: string;
+  /** Extra classes, e.g. desktop spacing when the intro sits in a column. */
+  class?: string;
 }
-const { title, intro } = Astro.props;
+const { title, intro, class: className } = Astro.props;
 ---
 
-<div class="flex flex-col gap-1 px-5 pt-[18px]">
-  <h1 class="m-0 text-[28px] leading-[34px]">{title}</h1>
-  {intro && <p class="text-sm leading-5 text-muted">{intro}</p>}
+<div class:list={['flex flex-col gap-1 px-5 pt-[18px] lg:gap-3', className ?? 'lg:wrap lg:px-10 lg:pt-10']}>
+  <h1 class="m-0 text-[28px] leading-[34px] lg:text-5xl lg:leading-[52px]">{title}</h1>
+  {intro && <p class="text-sm leading-5 text-muted lg:max-w-[720px] lg:text-lg lg:leading-7">{intro}</p>}
   <slot />
 </div>

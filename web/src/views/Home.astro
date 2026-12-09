@@ -32,6 +32,9 @@ const dishesOf = (v: (typeof variants)[number]) => v.carte.filter((c) => !c.data
 const activite = bi(lang, site.activite_fr, site.activite_en);
 const m = siteConfig.modules;
 const h2 = 'm-0 text-[30px] leading-9 text-balance';
+// Desktop sizes from design/v2 (Main): 40/46 titles, 17/27 body.
+const h2Lg = `${h2} lg:text-[40px] lg:leading-[46px]`;
+const pLg = 'text-base leading-[25px] text-pretty lg:text-[17px] lg:leading-7';
 const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), path('reserver', lang));
 ---
 
@@ -42,14 +45,15 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
   alternates={routes.home}
 >
   <Announcement lang={lang} />
-  <section class="relative">
+  <section class="relative lg:wrap lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:px-10 lg:pt-8 lg:[&>:first-child]:col-start-2 lg:[&>:first-child]:row-start-1">
     <Photo
       photo={maison.photo_accueil}
       lang={lang}
-      class="h-[440px] rounded-none"
+      class="h-[440px] rounded-none lg:h-[600px] lg:rounded-theme"
+      sizes="(min-width: 1024px) 700px, 100vw"
       eager
     />
-    <div class="relative mx-3 -mt-24 flex flex-col gap-2.5 rounded-theme bg-surface px-5 py-[22px] shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
+    <div class="relative mx-3 -mt-24 flex flex-col gap-2.5 rounded-theme bg-surface px-5 py-[22px] shadow-[0_8px_28px_rgba(0,0,0,0.12)] lg:z-10 lg:col-start-1 lg:row-start-1 lg:mx-0 lg:-mr-20 lg:mt-0 lg:gap-3.5 lg:p-10 lg:shadow-[0_12px_36px_rgba(0,0,0,0.12)]">
       {
         variants.map((v) => (
           <div {...variantAttr(variants, v)}>
@@ -57,10 +61,10 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
           </div>
         ))
       }
-      <h1 class="m-0 text-[38px] leading-[42px]">{site.nom}</h1>
+      <h1 class="m-0 text-[38px] leading-[42px] lg:text-[56px] lg:leading-[60px]">{site.nom}</h1>
       {
         variants.map((v) => (
-          <p {...variantAttr(variants, v)} class="m-0 text-base leading-6 text-pretty text-muted">
+          <p {...variantAttr(variants, v)} class="m-0 text-base leading-6 text-pretty text-muted lg:text-lg lg:leading-7">
             {bi(lang, v.site.accroche_fr, v.site.accroche_en)}
           </p>
         ))
@@ -70,7 +74,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
         m.tables && (
           <a
             href={path('reserver', lang)}
-            class="mt-1 flex min-h-[52px] items-center justify-center rounded-theme bg-accent text-[17px] font-semibold text-on-accent no-underline"
+            class="mt-1 flex min-h-[52px] items-center justify-center rounded-theme bg-accent text-[17px] font-semibold text-on-accent no-underline lg:mt-1.5 lg:min-h-14 lg:text-lg"
           >
             {t('nav.reserver')}
           </a>
@@ -100,20 +104,20 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
       const menu = menuOf(v);
       return (
         <div {...variantAttr(variants, v)}>
-          <section class="flex flex-col gap-4 px-5 pt-12">
+          <section class="flex flex-col gap-4 px-5 pt-12 lg:wrap lg:grid lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-16 lg:gap-y-[18px] lg:px-10 lg:pt-24">
             <Kicker>{t('home.maisonKicker')}</Kicker>
-            <h2 class={h2}>{bi(lang, v.maison.titre_fr, v.maison.titre_en)}</h2>
+            <h2 class={h2Lg}>{bi(lang, v.maison.titre_fr, v.maison.titre_en)}</h2>
             {bi(lang, v.maison.paragraphes_fr, v.maison.paragraphes_en)
               .slice(0, 1)
               .map((p) => (
-                <p class="text-base leading-[25px] text-pretty">{p}</p>
+                <p class={pLg}>{p}</p>
               ))}
             {photoMain && (
-              <div class="grid grid-cols-[3fr_2fr] gap-2.5">
-                <Photo photo={photoMain} lang={lang} class="h-[230px]" />
-                <div class="flex flex-col gap-2.5">
+              <div class="grid grid-cols-[3fr_2fr] gap-2.5 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:gap-3 lg:self-center">
+                <Photo photo={photoMain} lang={lang} class="h-[230px] lg:h-[420px]" sizes="(min-width: 1024px) 330px, 60vw" />
+                <div class="flex flex-col gap-2.5 lg:gap-3">
                   {photosSide.slice(0, 2).map((p) => (
-                    <Photo photo={p} lang={lang} class="h-[110px]" />
+                    <Photo photo={p} lang={lang} class="h-[110px] lg:h-[204px]" sizes="(min-width: 1024px) 220px, 40vw" />
                   ))}
                 </div>
               </div>
@@ -121,40 +125,43 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
             {bi(lang, v.maison.paragraphes_fr, v.maison.paragraphes_en)
               .slice(1)
               .map((p) => (
-                <p class="text-base leading-[25px] text-pretty">{p}</p>
+                <p class={pLg}>{p}</p>
               ))}
           </section>
 
           {v.equipe.length > 0 && (
-            <section class="flex flex-col gap-4 px-5 pt-12">
+            <section class="flex flex-col gap-4 px-5 pt-12 lg:wrap lg:gap-6 lg:px-10 lg:pt-24">
               <Kicker>{t('home.equipeKicker')}</Kicker>
-              <h2 class={h2}>{v.equipe.map((p) => p.data.nom).join(' · ')}</h2>
-              {v.equipe.map(({ data: p }) => (
-                <figure class="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-3.5">
-                  <Photo photo={p.photo} lang={lang} class="h-[150px]" />
-                  <figcaption class="flex flex-col gap-1 pt-1">
-                    <span class="font-head text-[21px] leading-[26px]">{p.nom}</span>
-                    <span class="text-[13px] font-semibold text-accent">{bi(lang, p.role_fr, p.role_en)}</span>
-                    <span class="text-[15px] leading-[22px] text-muted">{bi(lang, p.texte_fr, p.texte_en)}</span>
-                  </figcaption>
-                </figure>
-              ))}
+              <h2 class={h2Lg}>{v.equipe.map((p) => p.data.nom).join(' · ')}</h2>
+              <div class="contents lg:grid lg:grid-cols-2 lg:gap-10">
+                {v.equipe.map(({ data: p }) => (
+                  <figure class="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-3.5 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-5">
+                    <Photo photo={p.photo} lang={lang} class="h-[150px] lg:h-[250px]" sizes="(min-width: 1024px) 200px, 120px" />
+                    <figcaption class="flex flex-col gap-1 pt-1 lg:gap-1.5 lg:pt-2">
+                      <span class="font-head text-[21px] leading-[26px] lg:text-[26px] lg:leading-8">{p.nom}</span>
+                      <span class="text-[13px] font-semibold text-accent lg:text-sm">{bi(lang, p.role_fr, p.role_en)}</span>
+                      <span class="text-[15px] leading-[22px] text-muted lg:text-base lg:leading-[25px]">{bi(lang, p.texte_fr, p.texte_en)}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
             </section>
           )}
 
-          <section class="mt-12 flex flex-col gap-4 bg-soft px-5 py-10">
+          <section class="mt-12 bg-soft lg:mt-24">
+           <div class="flex flex-col gap-4 px-5 py-10 lg:wrap lg:grid lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] lg:grid-rows-[auto_auto_auto_1fr] lg:items-start lg:gap-x-14 lg:gap-y-[18px] lg:px-10 lg:py-[72px]">
             <Kicker>{t('home.cuisineKicker')}</Kicker>
-            <h2 class={h2}>{bi(lang, v.maison.cuisine_titre_fr, v.maison.cuisine_titre_en)}</h2>
-            <p class="text-base leading-[25px] text-pretty">{bi(lang, v.maison.cuisine_texte_fr, v.maison.cuisine_texte_en)}</p>
-            <ul class="grid grid-cols-2 gap-2.5">
+            <h2 class={h2Lg}>{bi(lang, v.maison.cuisine_titre_fr, v.maison.cuisine_titre_en)}</h2>
+            <p class={pLg}>{bi(lang, v.maison.cuisine_texte_fr, v.maison.cuisine_texte_en)}</p>
+            <ul class="grid grid-cols-2 gap-2.5 lg:col-start-2 lg:row-span-4 lg:row-start-1 lg:gap-4">
               {dishesOf(v).map(({ data: d }) => (
-                <li class="flex flex-col gap-1.5">
-                  <Photo photo={d.photo.image ? d.photo : { image: '', alt_fr: d.titre_fr, alt_en: d.titre_en }} lang={lang} class="h-[150px]" />
-                  <span class="text-sm leading-[19px] font-semibold">{bi(lang, d.titre_fr, d.titre_en)}</span>
+                <li class="flex flex-col gap-1.5 lg:gap-2">
+                  <Photo photo={d.photo.image ? d.photo : { image: '', alt_fr: d.titre_fr, alt_en: d.titre_en }} lang={lang} class="h-[150px] lg:h-[220px]" sizes="(min-width: 1024px) 340px, 50vw" />
+                  <span class="text-sm leading-[19px] font-semibold lg:text-base">{bi(lang, d.titre_fr, d.titre_en)}</span>
                 </li>
               ))}
             </ul>
-            <div class="mt-1.5 flex flex-col gap-1.5 rounded-theme border border-line bg-surface p-4">
+            <div class="mt-1.5 flex flex-col gap-1.5 rounded-theme border border-line bg-surface p-4 lg:mt-0 lg:p-5">
               {menu && (
                 <>
                   <div class="flex items-baseline justify-between gap-3">
@@ -169,6 +176,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
                 <Icon name="chevron" />
               </a>
             </div>
+           </div>
           </section>
         </div>
       );
@@ -177,19 +185,22 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
 
   {
     m.chambres && chambres.length > 0 && (
-      <section class="flex flex-col gap-4 pt-12">
-        <div class="flex flex-col gap-4 px-5">
+      <section class="flex flex-col gap-4 pt-12 lg:wrap lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-6 lg:px-10 lg:pt-24">
+        <div class="flex flex-col gap-4 px-5 lg:max-w-[640px] lg:gap-3 lg:px-0">
           <Kicker>{t('home.chambresKicker')}</Kicker>
-          <h2 class={h2}>{t('home.chambresTitle')}</h2>
-          <p class="text-base leading-[25px] text-pretty">{t('home.chambresText')}</p>
+          <h2 class={h2Lg}>{t('home.chambresTitle')}</h2>
+          <p class={pLg}>{t('home.chambresText')}</p>
         </div>
-        <ul class="flex gap-2.5 overflow-x-auto px-5 pb-1">
+        <ul class="flex gap-2.5 overflow-x-auto px-5 pb-1 lg:order-last lg:col-span-2 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
           {chambres.map((c) => (
             <li class="flex-[0_0_260px]">
-              <a href={chambrePaths(c.id)[lang]} class="flex flex-col gap-2 text-ink no-underline">
-                <Photo photo={c.data.photos[0]!} lang={lang} class="h-[200px]" />
-                <span class="text-base font-semibold">
+              <a href={chambrePaths(c.id)[lang]} class="flex flex-col gap-2 text-ink no-underline lg:gap-2.5">
+                <Photo photo={c.data.photos[0]!} lang={lang} class="h-[200px] lg:h-[280px]" sizes="(min-width: 1024px) 380px, 260px" />
+                <span class="text-base font-semibold lg:text-lg">
                   {bi(lang, c.data.titre_fr, c.data.titre_en)} · {t('home.chambreDes')} {euros(c.data.prix_nuit, lang)}
+                </span>
+                <span class="hidden text-sm text-muted lg:block">
+                  {t('chambres.personnes', { n: c.data.capacite })} · {bi(lang, c.data.lit_fr, c.data.lit_en)}
                 </span>
               </a>
             </li>
@@ -197,7 +208,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
         </ul>
         <a
           href={path('chambres', lang)}
-          class="mx-5 flex min-h-12 items-center justify-center rounded-theme border-[1.5px] border-ink text-[15px] font-semibold text-ink no-underline"
+          class="mx-5 flex min-h-12 items-center justify-center rounded-theme border-[1.5px] border-ink text-[15px] font-semibold text-ink no-underline lg:mx-0 lg:px-5"
         >
           {t('home.voirDispos')}
         </a>
@@ -205,20 +216,22 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
     )
   }
 
+  <div class:list={['lg:wrap lg:grid lg:items-start lg:gap-12 lg:px-10 lg:pt-24', m.paniers && avis.length > 0 && 'lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]']}>
   {
     m.paniers && (
-      <section class="flex flex-col gap-3.5 px-5 pt-12">
-        <a href={path('paniers', lang)} class="flex items-center gap-3.5 rounded-theme border border-line bg-surface p-3 text-ink no-underline">
-          <div class="w-24 shrink-0">
-            <Photo photo={paniers[0]?.data.photo ?? { image: '', alt_fr: 'Un panier prêt', alt_en: 'A basket ready to go' }} lang={lang} class="h-24" />
+      <section class="flex flex-col gap-3.5 px-5 pt-12 lg:px-0 lg:pt-0">
+        <a href={path('paniers', lang)} class="flex items-center gap-3.5 rounded-theme border border-line bg-surface p-3 text-ink no-underline lg:flex-col lg:items-stretch lg:gap-3 lg:p-4">
+          <div class="w-24 shrink-0 lg:w-full">
+            <Photo photo={paniers[0]?.data.photo ?? { image: '', alt_fr: 'Un panier prêt', alt_en: 'A basket ready to go' }} lang={lang} class="h-24 lg:h-[200px]" sizes="(min-width: 1024px) 360px, 96px" />
           </div>
-          <div class="flex flex-1 flex-col gap-1">
-            <span class="font-head text-xl">{t('nav.paniers')}</span>
-            <span class="text-sm leading-5 text-muted">{t('home.paniersText')}</span>
+          <div class="flex flex-1 flex-col gap-1 lg:gap-3">
+            <span class="font-head text-xl lg:text-[26px]">{t('nav.paniers')}</span>
+            <span class="text-sm leading-5 text-muted lg:text-[15px] lg:leading-[22px]">{t('home.paniersText')}</span>
           </div>
-          <span class="text-muted">
+          <span class="text-muted lg:hidden">
             <Icon name="chevron" />
           </span>
+          <span class="hidden text-[15px] font-semibold text-accent lg:block">{t('home.voirPaniers')} ›</span>
         </a>
       </section>
     )
@@ -226,10 +239,11 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
 
   {
     avis.length > 0 && (
-      <section class="flex flex-col gap-3.5 px-5 pt-12">
-        <h2 class={h2}>{t('home.avisTitle')}</h2>
+      <section class="flex flex-col gap-3.5 px-5 pt-12 lg:gap-4 lg:px-0 lg:pt-0">
+        <h2 class={h2Lg}>{t('home.avisTitle')}</h2>
+        <div class="contents lg:grid lg:grid-cols-3 lg:gap-5">
         {avis.slice(0, 3).map((a) => (
-          <figure class="flex flex-col gap-1.5 border-t border-line py-4">
+          <figure class="flex flex-col gap-1.5 border-t border-line py-4 lg:gap-2 lg:border-t-2 lg:pt-4 lg:pb-0">
             <span role="img" aria-label={t('home.stars', { n: a.note })} class="text-[15px] tracking-[2px] text-accent">
               {'★'.repeat(a.note)}
               {'☆'.repeat(5 - a.note)}
@@ -242,6 +256,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
             </figcaption>
           </figure>
         ))}
+        </div>
         {site.avis_google_url && (
           <a href={site.avis_google_url} class="flex min-h-11 items-center gap-1 text-[15px] font-semibold text-accent no-underline">
             {t('home.avisGoogle')}
@@ -251,4 +266,5 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
       </section>
     )
   }
+  </div>
 </Base>
