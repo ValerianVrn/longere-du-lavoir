@@ -165,19 +165,27 @@ Toutes les routes sont sous `/api`. Erreurs au format `ProblemDetails`. Le tenan
 
 | Méthode | Route | Rôle | Entrée | Sortie | Erreurs |
 | --- | --- | --- | --- | --- | --- |
+| GET | `/health` | anonyme | | `{status, tenant}` | |
 | GET | `/disponibilites/tables?date=` | anonyme | date | créneaux avec places restantes | 400 |
-| POST | `/reservations/tables` | anonyme | date, créneau, couverts, client | 201 + id | 400, 409 complet |
-| GET | `/disponibilites/chambres/{id}?mois=` | anonyme | mois | nuits libres | 400, 404 |
-| POST | `/reservations/chambres` | anonyme | chambre, arrivée, départ, personnes (1 à `capacite`), client | 201 + URL Stripe | 400, 409 chevauchement |
-| POST | `/commandes/paniers` | anonyme | lignes, options, créneau, client | 201 + URL Stripe | 400, 409 délai dépassé |
-| POST | `/reservations/evenements` | anonyme | événement, places, client | 201 (+ URL Stripe si payant) | 400, 409 complet |
-| POST | `/devis` | anonyme | date, nombre, message, client | 202 | 400 |
-| POST | `/stripe/webhook` | anonyme, signature Stripe | évènement Stripe | 200 | 400 signature |
-| GET | `/chambres/{id}/calendar.ics` | anonyme, jeton dans l'URL | | text/calendar | 404 |
-| GET | `/admin/demandes?date=` | `admin` | date | liste | 401, 403 |
-| POST | `/admin/demandes/{id}/statut` | `admin` | nouveau statut | 200 | 400 transition invalide, 409 |
-| POST | `/admin/chambres/{id}/blocages` | `admin` | dates | 201 | 400, 409 |
-| POST | `/admin/demo/reset` | `admin` | | 204 | 403 si `demo = false` |
+| POST | `/reservations/tables` | anonyme | date, créneau, couverts, demandes particulières, note, client | 201 + id | 400, 409 complet, 429 |
+| GET | `/disponibilites/chambres/{id}?mois=` | anonyme | mois (AAAA-MM) | nuits libres | 400, 404 |
+| POST | `/reservations/chambres` | anonyme | chambre, arrivée, départ, personnes (1 à `capacite`), client | 201 + id + URL Stripe | 400, 409 chevauchement, 429, 502 Stripe |
+| GET | `/disponibilites/paniers` | anonyme | | jours et créneaux de retrait avec places restantes et heure limite | |
+| POST | `/commandes/paniers` | anonyme | lignes (produit, quantité, option), créneau, client | 201 + id + URL Stripe | 400 (dont option épuisée), 409 délai dépassé ou créneau complet, 429, 502 Stripe |
+| GET | `/disponibilites/evenements` | anonyme | | places restantes par événement | |
+| POST | `/reservations/evenements` | anonyme | événement, places, client | 201 + id + statut (+ URL Stripe si payant) | 400, 409 complet, 429, 502 Stripe |
+| POST | `/devis` | anonyme | date, nombre, message, client | 202 (enregistré en `devis`, mail au commerçant) | 400, 429 |
+| GET | `/suivi/{id}` | anonyme, id non devinable | | statut et type, sans donnée personnelle | 404 |
+| POST | `/stripe/webhook` | anonyme, signature Stripe | évènement Stripe | 200 | 400 signature, 409 écriture concurrente (Stripe réessaie) |
+| GET | `/chambres/{id}/calendar.ics?token=` | anonyme, jeton HMAC dans l'URL | | text/calendar (RFC 5545) | 404 |
+| GET | `/gestion/demandes?date=` | `admin` | date (défaut : aujourd'hui) | demandes du jour, nombre à traiter | 400, 401, 403 |
+| POST | `/gestion/demandes/{id}/statut` | `admin` | nouveau statut (`confirmee`, `refusee`, `annulee`, `traitee` pour un devis) | 200 | 400 transition invalide, 404, 409 |
+| GET | `/gestion/devis` | `admin` | | demandes de devis, nouvelles d'abord | 401, 403 |
+| GET | `/gestion/chambres` | `admin` | | chambres, blocages à venir, lien iCal | 401, 403 |
+| POST | `/gestion/chambres/{id}/blocages` | `admin` | début, fin | 201 + id (débloquer : statut `annulee`) | 400, 404, 409 |
+| POST | `/gestion/demo/reset` | `admin` | | 204 | 403 si `demo = false` |
+
+Les routes d'administration sont sous `/gestion/*` et non `/admin/*` : l'hôte Functions réserve le préfixe `admin`. Les POST publics sont limités à 30 envois par adresse IP et par jour (429).
 
 Les règles de rôle `admin` sont déclarées dans `staticwebapp.config.json`. Les fonctions revérifient l'en-tête `x-ms-client-principal` (défense en profondeur).
 

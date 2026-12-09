@@ -33,6 +33,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `spec.md` section 6 lists every API route as built: `/api/gestion/*` instead of `/api/admin/*`, availability routes for baskets and events, `/api/suivi/{id}`, `/api/gestion/chambres`, `/api/gestion/devis`, `/api/health`, 429 and 502 errors (D10).
 - The `Content-Security-Policy` header no longer allows `'unsafe-inline'`: `npm run build` hashes every inline script and style of the built pages into `web/dist/staticwebapp.config.json`, which deployments use; `scripts/prepare-swa-dev.mjs` now starts from that copy (D9).
 - Dependabot groups only minor and patch updates (each major gets its own PR) and ignores TypeScript major updates in `/web` until `@astrojs/check` supports TypeScript 7.
 - `.claude/settings.json`: `az` and `swa deploy` move from deny to ask, so Azure commands can run locally with approval (cloud sessions have no Azure credentials).
