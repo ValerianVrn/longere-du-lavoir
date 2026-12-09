@@ -15,7 +15,7 @@ Source documents, in order of authority:
 
 ## Current state
 
-No code yet: only `intent.md`, `spec.md`, `design/` and the project skills in `.claude/skills/`. The next step is lot 1 (Astro + Functions skeleton running locally with `swa start`). Lot 8 (going live on Azure) is Valérian's call; don't start it.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lots 2–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
@@ -26,7 +26,7 @@ CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skip
 - `api/local.settings.example.json` is committed (`TENANT_ID=demo`); the real `local.settings.json` is gitignored.
 - `web/site.config.ts` holds tenant identity, `demo: true` and the three themes' tokens from `design/README.md`, exposed as CSS variables in Tailwind v4 `@theme`. Astro i18n: `fr` at the root, `en` under `/en/`.
 - Root `package.json` with the SWA CLI as a dev dependency: `npm run dev` runs `swa start` (`swa-cli.config.json`: app `web`, output `dist`, api `api`, dev server `http://localhost:4321`).
-- Node `engines: >=22.12` (cloud sessions have Node 22, CI 24, Valérian's machine 26).
+- Node `engines: >=22.23.4` (Astro 7's minimum; cloud sessions have Node 22.23, CI 24, Valérian's machine 26).
 
 ## Stack and planned layout
 
@@ -51,7 +51,7 @@ swa-cli.config.json
 
 ```bash
 dotnet build api && dotnet test api.Tests
-dotnet test api.Tests --filter "FullyQualifiedName~<TestName>"   # single test
+dotnet test api.Tests --filter-method "*<TestName>*"   # single test (Microsoft.Testing.Platform)
 cd web && npm run build          # must have zero TS errors and zero content warnings
 swa start                        # site + API on http://localhost:4280 (Functions on :7071)
 stripe listen --forward-to localhost:7071/api/stripe/webhook
@@ -118,6 +118,10 @@ When no one is there to answer (a cloud session started for the night), these ru
 Use the matching skill in `.claude/skills/` rather than improvising: `creating-api-endpoint` (any `/api/*` route; tests before the function), `implementing-booking`, `integrating-stripe-checkout`, `adding-content-collection`, `checking-local-seo`, `verifying-changes`, `writing-spec`, `onboarding-new-client` (always ask Valérian before creating Azure resources or repos; check free quotas: 10 SWAs per subscription, one shared free Cosmos account).
 
 ## Gotchas
+
+- xUnit v3 4.x only runs on Microsoft.Testing.Platform with the .NET 10 SDK: `global.json` opts `dotnet test` in. Filters are `--filter-method` / `--filter-class`, not `--filter`.
+- `swa start` needs nothing else running on 4280, 4321 or 7071; a leftover `func` process makes the API answer 502.
+- `staticwebapp.config.json` sits at the repo root; `swa-cli.config.json` points the CLI at it (`swaConfigLocation`). The deploy workflow (lot 8) must make it reachable from the app location.
 
 - .NET 8/9 support on SWA managed APIs ended 10 Nov 2026: use `dotnet-isolated:10.0`.
 - Cloud sessions: Docker Hub refuses image pulls with 429 (rate limit). Pull from Microsoft's registry (`mcr.microsoft.com`) only, and don't base tests on Docker Hub images.

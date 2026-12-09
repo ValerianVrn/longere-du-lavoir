@@ -24,6 +24,7 @@ jobs:
         run: |
           dotnet build api
           dotnet test api.Tests
+          dotnet format --verify-no-changes
 
       - name: Set up Node
         if: hashFiles('web/package-lock.json') != ''

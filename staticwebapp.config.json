@@ -1,0 +1,6 @@
+{
+  "platform": {
+    "apiRuntime": "dotnet-isolated:10.0"
+  },
+  "trailingSlash": "auto"
+}
