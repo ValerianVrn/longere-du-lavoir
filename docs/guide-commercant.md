@@ -77,8 +77,10 @@ Le site n'affiche que les avis que vous choisissez, recopiés à la main (aucune
 Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. La page **Réservations et commandes** montre toutes les demandes : tables, arrivées en chambre, paniers, soirées et devis.
 
 - Les onglets trient par type, avec leur nombre : **À traiter**, **Tout**, **Tables**, **Chambres**, **Paniers**, **Soirées**, **Devis**. Sur téléphone la page s'ouvre sur **À traiter**, sur ordinateur sur **Tout**.
-- Les boutons **Aujourd'hui**, **7 jours** et **30 jours** choisissent la période (les devis s'affichent toujours).
-- Sur ordinateur, quatre cases résument la journée : couverts du midi et du soir, arrivées en chambre, paniers à préparer pour le prochain jour de retrait.
+- Les boutons **Aujourd'hui**, **Demain**, **7 jours** et **30 jours** choisissent la période (les devis s'affichent toujours). **Demain** sert à préparer le lendemain à la fermeture.
+- Sur ordinateur, quatre cases résument la journée (ou le lendemain avec **Demain**) : couverts du midi et du soir, arrivées en chambre, paniers à préparer pour le prochain jour de retrait.
+- Chaque demande porte une étiquette de couleur avec une icône selon son type : table (bleu), chambre (violet), panier (vert), soirée (ambre), devis (rose).
+- En haut, **Voir le site** ouvre l'accueil et **Se déconnecter** ferme votre session.
 
 Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.
 
