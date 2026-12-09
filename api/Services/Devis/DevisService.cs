@@ -1,4 +1,6 @@
 using System.Globalization;
+using Longere.Api.Infrastructure;
+using Longere.Api.Services.Bookings;
 using Longere.Api.Services.Mail;
 
 namespace Longere.Api.Services.Devis;
@@ -22,8 +24,11 @@ public enum DevisOutcome
     Ignored,
 }
 
-/// <summary>Group quote request (P7): validated, then emailed to the merchant. Nothing is stored.</summary>
-public sealed class DevisService(IEmailSender mail, MailOptions options, TimeProvider clock)
+/// <summary>
+/// Group quote request (P7, D2): validated, stored as a <c>devis</c> document listed in /admin, and emailed to the merchant.
+/// The message is free text: it is erased the day after the requested date, like the table note (spec section 9).
+/// </summary>
+public sealed class DevisService(IBookingStore store, Notifier notifier, ITenantContext tenant, TimeProvider clock)
 {
     public Validation Validate(DevisRequest r)
     {
@@ -43,7 +48,7 @@ public sealed class DevisService(IEmailSender mail, MailOptions options, TimePro
         return v;
     }
 
-    /// <summary>Sends the request to the merchant. Call <see cref="Validate"/> first.</summary>
+    /// <summary>Stores the request and emails the merchant. Call <see cref="Validate"/> first.</summary>
     public async Task<DevisOutcome> SendAsync(DevisRequest r, CancellationToken ct)
     {
         if (!string.IsNullOrEmpty(r.Website))
@@ -52,31 +57,27 @@ public sealed class DevisService(IEmailSender mail, MailOptions options, TimePro
         }
 
         var date = DateOnly.ParseExact(r.Date!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
-        var text = $"""
-            Nouvelle demande de devis pour un groupe.
-
-            Date souhaitée : {date.ToString("dddd d MMMM yyyy", Fr)}
-            Nombre de personnes : {r.Nombre}
-            Nom : {r.Nom!.Trim()}
-            Téléphone : {r.Telephone!.Trim()}
-            E-mail : {r.Email!.Trim()}
-            Langue : {(r.Langue == "en" ? "anglais" : "français")}
-
-            Message :
-            {r.Message!.Trim()}
-
-            Répondez directement à cet e-mail pour écrire au client.
-            """;
-
-        await mail.SendAsync(
-            new EmailMessage(
-                new EmailAddress(options.MerchantEmail),
-                $"Demande de devis : {r.Nombre} personnes le {date.ToString("d MMMM", Fr)}",
-                text,
-                new EmailAddress(r.Email.Trim(), r.Nom.Trim())),
+        var now = clock.GetUtcNow();
+        var fin = ParisTime.ToUtc(date.AddDays(1), TimeOnly.MinValue);
+        var devis = await store.CreateAsync(
+            new Booking
+            {
+                Id = Ids.New("dev"),
+                TenantId = tenant.Id,
+                Type = BookingType.Devis,
+                Statut = BookingStatus.Nouvelle,
+                RessourceId = "groupe",
+                Debut = ParisTime.ToUtc(date, TimeOnly.MinValue),
+                Fin = fin,
+                Quantite = r.Nombre,
+                Note = r.Message!.Trim(),
+                Client = new Client(r.Nom!.Trim(), r.Telephone!.Trim(), r.Email!.Trim(), r.Langue!),
+                Historique = [new HistoryEntry(BookingStatus.Nouvelle, now, "client")],
+                CreeLe = now,
+                Ttl = Retention.TtlSeconds(fin, now),
+            },
             ct);
+        await notifier.QuoteRequestedAsync(devis, ct);
         return DevisOutcome.Sent;
     }
-
-    private static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
 }

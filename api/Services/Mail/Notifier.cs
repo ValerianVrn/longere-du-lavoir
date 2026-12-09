@@ -30,6 +30,37 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
         await SafeSendAsync(b, ToMerchant(b), ct);
     }
 
+    /// <summary>Quote request (P7, D2): to the merchant only, who answers by replying to the email.</summary>
+    public Task QuoteRequestedAsync(Booking b, CancellationToken ct)
+    {
+        var date = ParisTime.ToParis(b.Debut);
+        var text = $"""
+            Une demande de devis pour un groupe vous attend.
+
+            Date souhaitée : {date.ToString("dddd d MMMM yyyy", Fr)}
+            Nombre de personnes : {b.Quantite}
+            Nom : {b.Client.Nom}
+            Téléphone : {b.Client.Telephone}
+            E-mail : {b.Client.Email}
+            Langue : {(b.Client.Langue == "en" ? "anglais" : "français")}
+
+            Message :
+            {b.Note}
+
+            Répondez directement à cet e-mail pour écrire au client, puis marquez la demande comme traitée dans l'espace commerçant : {options.SiteUrl.TrimEnd('/')}/admin
+
+            Réf. {b.Id}
+            """;
+        return SafeSendAsync(
+            b,
+            new EmailMessage(
+                new EmailAddress(options.MerchantEmail),
+                $"Demande de devis : {b.Quantite} personnes le {date.ToString("d MMMM", Fr)}",
+                text,
+                new EmailAddress(b.Client.Email, b.Client.Nom)),
+            ct);
+    }
+
     private async Task SafeSendAsync(Booking b, EmailMessage message, CancellationToken ct)
     {
         try

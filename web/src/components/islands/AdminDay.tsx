@@ -106,6 +106,7 @@ export default function AdminDay({ demo }: Props) {
     setBusy(false);
     if (res.status === 204) {
       setDone({});
+      window.dispatchEvent(new Event('admin:reset'));
       await load(date);
     } else setError('La réinitialisation a échoué.');
   }

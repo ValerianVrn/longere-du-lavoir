@@ -63,8 +63,16 @@ public sealed class CosmosBookingStore(CosmosSetup setup, ITenantContext tenant)
             ("@from", from),
             ("@to", to));
 
+    public Task<IReadOnlyList<Booking>> ListByTypeAsync(string type, CancellationToken ct) =>
+        QueryAsync("c.type = @type", ct, ("@type", type));
+
     public Task<IReadOnlyList<Booking>> ListWithNoteBeforeAsync(DateTimeOffset before, CancellationToken ct) =>
-        QueryAsync("c.type = @type AND c.debut < @before AND IS_STRING(c.note)", ct, ("@type", BookingType.Table), ("@before", before));
+        QueryAsync(
+            "(c.type = @table OR c.type = @devis) AND c.debut < @before AND IS_STRING(c.note)",
+            ct,
+            ("@table", BookingType.Table),
+            ("@devis", BookingType.Devis),
+            ("@before", before));
 
     public async Task<Booking?> FindByStripeSessionAsync(string sessionId, CancellationToken ct) =>
         (await QueryAsync("c.stripeSessionId = @session", ct, ("@session", sessionId))).FirstOrDefault();

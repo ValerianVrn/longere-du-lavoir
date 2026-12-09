@@ -60,6 +60,10 @@ Le site n'affiche que les avis que vous choisissez, recopiés à la main (aucune
 
 Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.
 
+## Demandes de devis
+
+Les demandes de devis pour un groupe (formulaire de la page Contact) arrivent par e-mail et dans l'espace commerçant, rubrique **Demandes de devis**, les nouvelles en premier. Répondez au client par e-mail (répondre à l'e-mail suffit) ou par téléphone, puis touchez **Marquer comme traitée**. Le message du client est effacé le lendemain de la date demandée (données personnelles) ; la demande disparaît 90 jours après.
+
 ## En cas de souci
 
 Le site refuse d'enregistrer ? Un champ obligatoire est vide ou mal rempli (heure au format 19:30, prix en chiffres). Sinon, appelez Valérian.

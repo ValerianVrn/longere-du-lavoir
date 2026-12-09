@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AdminDay from '../components/islands/AdminDay.tsx';
 import AdminRooms from '../components/islands/AdminRooms.tsx';
+import AdminQuotes from '../components/islands/AdminQuotes.tsx';
 import { siteConfig } from '../../site.config';
 import { useTranslations } from '../i18n';
 
@@ -11,5 +12,6 @@ const t = useTranslations('fr');
 
 <Base title={`${t('nav.admin')} · ${t('login.title')}`} description={t('nav.admin')} alternates={{ fr: '/admin', en: '/admin' }} pageName={t('nav.admin')} noindex>
   <AdminDay client:load demo={siteConfig.demo} />
+  <AdminQuotes client:visible />
   {siteConfig.modules.chambres && <AdminRooms client:visible />}
 </Base>

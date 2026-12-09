@@ -20,7 +20,10 @@ public interface IBookingStore
     /// <summary>Bookings of a resource overlapping [from, to[ (UTC).</summary>
     Task<IReadOnlyList<Booking>> ListOverlappingAsync(string type, string ressourceId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct);
 
-    /// <summary>Table bookings that started before <paramref name="before"/> and still have a note (purge at D+1).</summary>
+    /// <summary>Every document of a type (quote requests: a few per month, kept 90 days).</summary>
+    Task<IReadOnlyList<Booking>> ListByTypeAsync(string type, CancellationToken ct);
+
+    /// <summary>Table bookings and quote requests that started before <paramref name="before"/> and still have a free-text note (purge at D+1).</summary>
     Task<IReadOnlyList<Booking>> ListWithNoteBeforeAsync(DateTimeOffset before, CancellationToken ct);
 
     Task<Booking?> FindByStripeSessionAsync(string sessionId, CancellationToken ct);

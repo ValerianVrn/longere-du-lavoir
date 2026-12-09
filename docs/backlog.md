@@ -32,7 +32,7 @@ Design: `design/` (v1, mobile) and `design/v2/` (desktop, new admin, and mobile 
 
 ### Group D — Admin and API (`feature/backlog-d-admin`)
 
-- [ ] **D2 Quote requests in /admin.** `POST /api/devis` also stores a `devis` document (Cosmos, `tenantId`, 90-day TTL; message nulled like the table `note` if it's free text, see spec section 9). `/admin` lists them in the existing style, with "Marquer comme traitée" (status `nouvelle → traitee`). The merchant email says a request is waiting, with the `/admin` link. Tests first.
+- [x] **D2 Quote requests in /admin.** `POST /api/devis` also stores a `devis` document (Cosmos, `tenantId`, 90-day TTL; message nulled like the table `note` if it's free text, see spec section 9). `/admin` lists them in the existing style, with "Marquer comme traitée" (status `nouvelle → traitee`). The merchant email says a request is waiting, with the `/admin` link. Tests first.
 - [ ] **D7 Check-in and check-out times in the CMS.** Move the 16:00 and 11:00 constants out of `RoomNights` into content: per room in `chambres`, or in `site.json` if one value for all is simpler; say which in the PR. Zod + `.pages.yml` + API content reader stay aligned. Shown on room pages and in emails.
 - [ ] **F17 Admin shortcut.** A web app manifest for `/admin` (name "Espace commerçant", icons, `start_url: /admin`, `display: standalone`), linked only from the admin page. Add a section to `docs/guide-commercant.md`: "Ajouter l'espace commerçant à l'écran d'accueil" (iPhone and Android steps).
 

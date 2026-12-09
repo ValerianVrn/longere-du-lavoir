@@ -5,6 +5,7 @@ using Longere.Api.Services.Admin;
 using Longere.Api.Services.Bookings;
 using Longere.Api.Services.Chambres;
 using Longere.Api.Services.Content;
+using Longere.Api.Services.Devis;
 using Longere.Api.Services.Evenements;
 using Longere.Api.Services.Mail;
 using Longere.Api.Services.Paniers;
@@ -36,6 +37,7 @@ public sealed class TestApp
         Slots = new TableSlots(Content, Clock);
         Tables = new TableBookingService(Slots, Capacity, Bookings, Notifier, Tenant, Clock);
         Admin = new AdminService(Bookings, Capacity, Notifier, Clock);
+        Devis = new DevisService(Bookings, Notifier, Tenant, Clock);
         Limiter = new RateLimiter(Capacity, Tenant, Clock);
         Gateway = new FakePaymentGateway();
         PaymentOptions = new PaymentOptions { WebhookSecret = StripeSignature.Secret };
@@ -62,6 +64,7 @@ public sealed class TestApp
     public TableSlots Slots { get; }
     public TableBookingService Tables { get; }
     public AdminService Admin { get; }
+    public DevisService Devis { get; }
     public DemoService Demo { get; }
     public RateLimiter Limiter { get; }
     public FakePaymentGateway Gateway { get; }

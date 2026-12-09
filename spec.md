@@ -138,7 +138,7 @@ Un conteneur `bookings`, clé de partition `/tenantId`, TTL activé.
   "id": "res_01J...",
   "tenantId": "demo",
   "type": "table | chambre | panier | evenement | devis",
-  "statut": "demandee | en_attente_paiement | confirmee | refusee | annulee | expiree",
+  "statut": "demandee | en_attente_paiement | confirmee | refusee | annulee | expiree | nouvelle | traitee",
   "ressourceId": "chambre-bleue",
   "debut": "2026-12-20T18:30:00Z",
   "fin": "2026-12-22T10:00:00Z",
