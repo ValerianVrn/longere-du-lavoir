@@ -18,3 +18,6 @@ TestResults/
 Thumbs.db
 .vscode/*
 !.vscode/extensions.json
+
+# Deployment build output
+.deploy/

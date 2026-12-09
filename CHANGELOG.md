@@ -17,6 +17,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Lot 6 rooms (P4, A4, T4): month calendar on each room page (nights `[arrival, departure[`, taken nights struck through, up to 14 nights), recap with 30 % deposit and balance, Stripe Checkout for the deposit, confirmation mail with the cancellation rule. Merchant blocks and iCal links in `/admin`. Routes `GET /api/disponibilites/chambres/{id}?mois=`, `POST /api/reservations/chambres`, `GET /api/chambres/{id}/calendar.ics?token=` (RFC 5545, no customer data), `GET /api/gestion/chambres`, `POST /api/gestion/chambres/{id}/blocages`; unblocking uses `POST /api/gestion/demandes/{id}/statut` with `annulee`. Setting `ICAL_SECRET`.
 - Lot 7 SEO, legal and security (P8, T1, T2): legal notice, privacy policy and terms of sale (`/mentions-legales`, `/confidentialite`, `/cgv`; `/en/legal-notice`, `/en/privacy`, `/en/terms`) from a new `legal` content collection, linked from the footer and next to every payment button. schema.org JSON-LD built from content (Restaurant on the home page, LodgingBusiness on room pages, Event on the agenda, Product on baskets), Open Graph tags, `sitemap-index.xml` (`@astrojs/sitemap`, noindex pages left out) and `robots.txt`. Security headers in `staticwebapp.config.json` (CSP, HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy, Permissions-Policy) and a per-page hashed CSP `<meta>` for scripts and styles (`security.csp`).
 - Rate limit of 30 form submissions per IP per day on every public POST route.
+- Dev environment on Azure: Static Web App `swa-longere-dev` (Free), database `longere-dev` in a free-tier Cosmos account capped at 1,000 RU/s, €1 budget alert, deploy workflow `deploy-dev.yml` (push to `develop` or manual run with a ref), noindex dev copy. See `docs/deployment.md` and ADR 0004.
 - `POST /api/devis`: group quote request emailed to the merchant through Brevo (`BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME`, `MERCHANT_EMAIL`, `SITE_URL`); without a key, emails are skipped and only the subject is logged.
 
 - `CLAUDE.md` with project guidance for Claude Code.
@@ -26,6 +27,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- `.claude/settings.json`: `az` and `swa deploy` move from deny to ask, so Azure commands can run locally with approval (cloud sessions have no Azure credentials).
 - URLs never end in `/`: `trailingSlash` is `never` in Astro and in `staticwebapp.config.json`, so canonical URLs answer 200 instead of a redirect.
 - The basket page reserves space for the basket and pickup slots before they load (no layout shift).
 

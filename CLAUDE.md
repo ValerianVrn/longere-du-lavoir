@@ -17,6 +17,8 @@ Source documents, in order of authority:
 
 Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 (legal pages, JSON-LD, sitemap, security headers) is done. Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
+A **dev environment** runs on Azure (`docs/deployment.md`, ADR 0004): Static Web App `swa-longere-dev` (Free) and database `longere-dev` in the shared free-tier Cosmos account. `.github/workflows/deploy-dev.yml` deploys every push to `develop`, or any ref from the manual run. Creating, changing or deleting Azure resources and deploying still need Valérian; `az` and `swa deploy` are in the `ask` list of `.claude/settings.json`.
+
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
 ### Lot 1 decisions
@@ -128,6 +130,9 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - `swa start` needs nothing else running on 4280, 4321 or 7071; a leftover `func` process makes the API answer 502.
 - `staticwebapp.config.json` sits at the repo root; `swa-cli.config.json` points the CLI at it (`swaConfigLocation`). The deploy workflow (lot 8) must make it reachable from the app location.
 
+- Azure CLI 2.88: `az cosmosdb create` has no `--total-throughput-limit` or `--no-wait`. The account cap is set afterwards with `az rest --method patch` on the account (`api-version=2024-11-15`, body `{"properties":{"capacity":{"totalThroughputLimit":1000}}}`).
+- Deploys upload prebuilt output: `staticwebapp.config.json` must be inside `web/dist` (`scripts/prepare-swa-dev.mjs` copies it), or SWA ignores the API runtime, routes and headers.
+- The subscription holds other projects: the cost budget filters on `rg-longere-dev` and `rg-longere-shared`, otherwise it would fire on their costs.
 - .NET 8/9 support on SWA managed APIs ended 10 Nov 2026: use `dotnet-isolated:10.0`.
 - Cloud sessions: Docker Hub refuses image pulls with 429 (rate limit). Pull from Microsoft's registry (`mcr.microsoft.com`) only, and don't base tests on Docker Hub images.
 - Cloud environment setup script runs before the repo is cloned: paste the contents of `scripts/cloud-setup.sh` into the environment settings; calling the file fails with "No such file or directory".
