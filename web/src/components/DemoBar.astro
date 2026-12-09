@@ -10,8 +10,9 @@ const t = useTranslations(lang);
 const keys = Object.keys(themes) as ThemeKey[];
 ---
 
-<div class="flex flex-col gap-1.5 bg-[#1D1D1B] px-3 py-2 text-white">
-  <p class="text-xs leading-4 font-semibold tracking-[0.02em]">{t('site.demoBanner')}</p>
+<div class="bg-[#1D1D1B] text-white">
+<div class="wrap flex flex-col gap-1.5 px-3 py-2 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:px-10 lg:py-1.5">
+  <p class="text-xs leading-4 font-semibold tracking-[0.02em] lg:text-[13px] lg:leading-[18px]">{t('site.demoBanner')}</p>
   <div role="group" aria-label={t('site.themeGroup')} class="flex gap-1.5">
     {
       keys.map((key) => (
@@ -19,13 +20,14 @@ const keys = Object.keys(themes) as ThemeKey[];
           type="button"
           data-theme-pick={key}
           aria-pressed="false"
-          class="min-h-11 flex-1 cursor-pointer rounded-full border border-[#8C8C88] bg-transparent text-[13px] font-semibold text-white aria-pressed:bg-white aria-pressed:text-[#1D1D1B]"
+          class="min-h-11 flex-1 cursor-pointer rounded-full lg:flex-none lg:px-[18px] border border-[#8C8C88] bg-transparent text-[13px] font-semibold text-white aria-pressed:bg-white aria-pressed:text-[#1D1D1B]"
         >
           {t(`theme.${key}`)}
         </button>
       ))
     }
   </div>
+</div>
 </div>
 
 <script>

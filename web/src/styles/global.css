@@ -37,6 +37,15 @@
   }
 }
 
+/* Desktop (lg and up): content capped at 1200 px (design/v2), gutters set with lg:px-10. Mobile is unchanged. */
+@utility wrap {
+  @variant lg {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+}
+
 @layer components {
   .field {
     @apply min-h-12 w-full rounded-theme border-[1.5px] border-field-line bg-surface px-3.5 text-base text-ink;

@@ -81,7 +81,7 @@ const themeKeys = JSON.stringify(Object.keys(themes));
     <slot name="head" />
   </head>
   <body class="min-h-dvh">
-    <div class="mx-auto flex min-h-dvh max-w-3xl flex-col bg-bg">
+    <div class="mx-auto flex min-h-dvh max-w-3xl flex-col bg-bg lg:max-w-none">
       {siteConfig.demo && <DemoBar lang={lang} />}
       <Header lang={lang} alternates={alternates} siteName={site.nom} pageName={pageName} />
       <main id="contenu" class="flex-1">
