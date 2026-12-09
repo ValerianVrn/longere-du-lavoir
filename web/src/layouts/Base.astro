@@ -60,6 +60,8 @@ const themeKeys = JSON.stringify(Object.keys(themes));
     <meta name="theme-color" content={themes[siteConfig.theme].bg} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={themeCss(siteConfig.theme) + (siteConfig.demo ? variantCss(siteConfig.theme) : '')}></style>
+    {/* Page head extras. Before Astro's CSP <meta>, which only covers what follows it (inline scripts). */}
+    <slot name="head" />
     {
       siteConfig.demo && (
         <script is:inline define:vars={{ themeKeys }}>
@@ -78,7 +80,6 @@ const themeKeys = JSON.stringify(Object.keys(themes));
       )
     }
     {ldJson && <script type="application/ld+json" set:html={ldJson} />}
-    <slot name="head" />
   </head>
   <body class="min-h-dvh">
     <div class="mx-auto flex min-h-dvh max-w-3xl flex-col bg-bg lg:max-w-none">

@@ -268,7 +268,7 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
       </div>
 
       <section
-        class={`flex flex-col gap-3 lg:gap-3.5 ${ready ? '' : 'min-h-70'}`}
+        class={`flex flex-col gap-3 lg:gap-3.5 ${ready ? '' : 'min-h-[386px] [[data-cart=empty]_&]:min-h-[195px]'}`}
         aria-label={t['panier.title']}
         aria-describedby={errors.lines ? 'err-lines' : undefined}
         data-field="lines"
@@ -355,7 +355,7 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
       </section>
 
       <div
-        class={`flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-5 lg:[&>p]:col-span-2 ${!days && !loadError ? 'min-h-68 lg:min-h-0' : ''}`}
+        class={`flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-5 lg:[&>p]:col-span-2 ${!loadError && (!days || (shownDays.length > 0 && !currentDay)) ? 'min-h-[357px] lg:min-h-0' : ''}`}
         aria-busy={!days && !loadError}>
         {loadError && <p class="text-sm text-muted">{t['panier.loadError']}</p>}
         {!days && !loadError && <p class="text-sm text-muted">{t['panier.loading']}</p>}
