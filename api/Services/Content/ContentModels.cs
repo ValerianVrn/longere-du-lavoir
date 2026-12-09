@@ -5,7 +5,10 @@ namespace Longere.Api.Services.Content;
 
 public sealed record SiteInfo(string Nom, string Telephone, string Email, string Adresse, string CodePostal, string Ville);
 
-public sealed record Horaires(IReadOnlyList<JourHoraires> Jours, IReadOnlyList<Fermeture> Fermetures, Retrait Retrait);
+public sealed record Horaires(IReadOnlyList<JourHoraires> Jours, IReadOnlyList<Fermeture> Fermetures, Retrait Retrait, HorairesChambres Chambres);
+
+/// <summary>Room check-in (from) and check-out (by) times in Paris, "HH:mm" (D7). Same for every room.</summary>
+public sealed record HorairesChambres(string Arrivee, string Depart);
 
 /// <summary>Takeaway pickup slots, shared by every basket (P5).</summary>
 public sealed record Retrait(IReadOnlyList<string> Jours, string Debut, string Fin, int PasMinutes, int CommandesParCreneau);

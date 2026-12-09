@@ -13,7 +13,8 @@ Aucune ligne de code ne doit changer pour un nouveau client. Si c'est nécessair
 - [ ] 1. Recueillir : nom, adresse, téléphone, mail, horaires, carte, photos, logo, couleurs, modules voulus
 - [ ] 2. Créer le dépôt client à partir du socle (template GitHub)
 - [ ] 3. Remplir la config : identité, couleurs, langues, modules activés, bandeau démo désactivé
-- [ ] 4. Remplacer le contenu de démo par le contenu du client
+- [ ] 4. Remplacer le contenu de démo par le contenu du client (dont les heures d'arrivée et de départ des chambres dans `horaires.json`)
+- [ ] 4a. Icônes : remplacer `web/public/favicon.svg` par le logo du client, puis regénérer `web/public/icons/` (192 et 512 px pour Android, `apple-touch-icon.png` 180 px à coins carrés pour iPhone)
 - [ ] 4b. Avis : recopier à la main 2 ou 3 avis choisis avec le client sur sa page Google (source `google`, texte non modifié, auteur en prénom ou prénom + initiale), et renseigner `avis_google_url` dans `site.json`. Pas d'API Google ni de widget (aucun traceur, et l'API Places est payante)
 - [ ] 5. Pages légales : mentions (SIRET, hébergeur Microsoft Azure), confidentialité, CGV si paiement
 - [ ] 6. Skill checking-local-seo, puis skill verifying-changes
@@ -34,5 +35,5 @@ Aucune ligne de code ne doit changer pour un nouveau client. Si c'est nécessair
 ## À remettre au client
 
 - Lien Pages CMS et une fiche d'une page : « Modifier un plat », « Fermer une date », « Accepter une réservation »
-- Lien /admin
+- Lien /admin, et la section « Ajouter l'espace commerçant à l'écran d'accueil » du guide
 - Rappel : il est propriétaire du nom de domaine et de son compte Stripe

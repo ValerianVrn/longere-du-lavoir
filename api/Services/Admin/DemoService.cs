@@ -44,6 +44,7 @@ public sealed class DemoService(
         await SeedTableAsync(day, soir, 1, 6, "Julie Tanguy", "06 00 00 05 90", ["chaise-haute"], "Anniversaire de notre fille", accept: false, ct);
         await SeedTableAsync(day, soir, 2, 2, "Paul Jégou", "06 00 00 06 21", [], null, accept: false, ct);
         await SeedPaidBasketAsync(ct);
+        await SeedQuoteAsync(ct);
         return day;
     }
 
@@ -58,6 +59,32 @@ public sealed class DemoService(
         }
 
         return from;
+    }
+
+    /// <summary>A group quote request two weeks ahead, not handled yet (no email).</summary>
+    private async Task SeedQuoteAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        var date = ParisTime.Today(clock).AddDays(14);
+        var fin = ParisTime.ToUtc(date.AddDays(1), TimeOnly.MinValue);
+        await bookings.CreateAsync(
+            new Booking
+            {
+                Id = Ids.New("dev"),
+                TenantId = tenant.Id,
+                Type = BookingType.Devis,
+                Statut = BookingStatus.Nouvelle,
+                RessourceId = "groupe",
+                Debut = ParisTime.ToUtc(date, TimeOnly.MinValue),
+                Fin = fin,
+                Quantite = 18,
+                Note = "Repas de fin d'année de notre association, avec un menu unique si possible.",
+                Client = new Client("Gwenaëlle Le Bihan", "06 00 00 07 45", "gwen@example.test", "fr"),
+                Historique = [new HistoryEntry(BookingStatus.Nouvelle, now, "demo")],
+                CreeLe = now,
+                Ttl = Retention.TtlSeconds(fin, now),
+            },
+            ct);
     }
 
     /// <summary>A basket already paid, on the first pickup slot that's still open (no Stripe call).</summary>

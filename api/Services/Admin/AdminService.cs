@@ -19,6 +19,19 @@ public sealed record AdminItem(
     string? Note,
     long MontantCentimes);
 
+/// <summary>A group quote request in /admin (D2). <see cref="Message"/> is null once erased (day after the date).</summary>
+public sealed record AdminQuote(
+    string Id,
+    string Statut,
+    string Date,
+    int Nombre,
+    string Nom,
+    string Telephone,
+    string Email,
+    string Langue,
+    string? Message,
+    DateTimeOffset CreeLe);
+
 public sealed record AdminDay(string Date, int ATraiter, IReadOnlyList<AdminItem> Demandes);
 
 public abstract record StatusChangeResult
@@ -52,6 +65,26 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
         return new AdminDay(date.ToString("yyyy-MM-dd"), items.Count(i => i.Statut == BookingStatus.Demandee), items);
     }
 
+    /// <summary>Quote requests: new ones first (soonest date first), then handled ones (latest date first).</summary>
+    public async Task<IReadOnlyList<AdminQuote>> QuotesAsync(CancellationToken ct)
+    {
+        await PurgeOldNotesAsync(ct);
+        var quotes = await store.ListByTypeAsync(BookingType.Devis, ct);
+        var fresh = quotes.Where(q => q.Statut == BookingStatus.Nouvelle).OrderBy(q => q.Debut).ThenBy(q => q.CreeLe);
+        var done = quotes.Where(q => q.Statut != BookingStatus.Nouvelle).OrderByDescending(q => q.Debut);
+        return [.. fresh.Concat(done).Select(q => new AdminQuote(
+            q.Id,
+            q.Statut,
+            DateOnly.FromDateTime(ParisTime.ToParis(q.Debut)).ToString("yyyy-MM-dd"),
+            q.Quantite,
+            q.Client.Nom,
+            q.Client.Telephone,
+            q.Client.Email,
+            q.Client.Langue,
+            q.Note,
+            q.CreeLe))];
+    }
+
     public async Task<StatusChangeResult> ChangeStatusAsync(string id, string statut, string by, CancellationToken ct)
     {
         var booking = await store.GetAsync(id, ct);
@@ -72,7 +105,8 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
             await capacity.ReleaseAsync(updated, ct);
         }
 
-        if (updated.Type != BookingType.Blocage)
+        // Blocks have no customer; a handled quote request is answered by the merchant directly.
+        if (updated.Type is not (BookingType.Blocage or BookingType.Devis))
         {
             await notifier.StatusChangedAsync(updated, ct);
         }
@@ -81,7 +115,7 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
     }
 
     /// <summary>
-    /// The free-text note may hold health data: it is erased the day after the booking (spec section 9).
+    /// The free-text note (table note, quote message) may hold health data: it is erased the day after the booking (spec section 9).
     /// The managed API has no timer trigger, so this runs whenever the merchant opens the admin page or a table is booked.
     /// </summary>
     public async Task<int> PurgeOldNotesAsync(CancellationToken ct)

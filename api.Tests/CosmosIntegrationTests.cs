@@ -117,6 +117,10 @@ public sealed class CosmosIntegrationTests : IAsyncLifetime
 
         var withNote = await store.ListWithNoteBeforeAsync(day.AddHours(12), CancellationToken.None);
         Assert.Equal([early.Id], withNote.Select(b => b.Id));
+
+        var devis = await store.CreateAsync(NewBooking(tenant, day.AddHours(1)) with { Type = BookingType.Devis, Statut = BookingStatus.Nouvelle }, CancellationToken.None);
+        Assert.Equal([devis.Id], (await store.ListByTypeAsync(BookingType.Devis, CancellationToken.None)).Select(b => b.Id));
+        Assert.Equal([devis.Id, early.Id], (await store.ListWithNoteBeforeAsync(day.AddHours(12), CancellationToken.None)).OrderBy(b => b.Debut).Select(b => b.Id));
     }
 
     [Fact]

@@ -67,13 +67,19 @@ export function restaurant(site: Site, horaires: Horaires, lang: Lang, menuUrl: 
   };
 }
 
-export function lodging(site: Site, room: CollectionEntry<'chambres'>['data'], lang: Lang, url: string): JsonLd {
+export function lodging(
+  site: Site,
+  room: CollectionEntry<'chambres'>['data'],
+  times: { arrivee: string; depart: string },
+  lang: Lang,
+  url: string,
+): JsonLd {
   return {
     '@context': 'https://schema.org',
     '@type': 'LodgingBusiness',
     ...business(site),
-    checkinTime: '16:00',
-    checkoutTime: '11:00',
+    checkinTime: times.arrivee,
+    checkoutTime: times.depart,
     containsPlace: {
       '@type': 'HotelRoom',
       name: bi(lang, room.titre_fr, room.titre_en),

@@ -154,3 +154,4 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - Content images live in `web/src/assets/images` while content stores `/images/<file>` (ADR 0005): `Photo.astro` resolves the path and renders `<Picture>` (AVIF/WebP). A path with no file fails the build; don't put images in `web/public/images`.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).
 - Demo theme content (ADR 0006) lives in `web/src/demo/<theme>.json`, outside the collections and Pages CMS, validated by the schemas in `web/src/lib/schemas.ts`. The API reads their baskets only when `DEMO_MODE=true`.
+- The merchant web app manifest is `/espace-commercant.webmanifest`, outside `/admin`: browsers fetch manifests without cookies, and `/admin*` requires the admin role (it would redirect to the login page).

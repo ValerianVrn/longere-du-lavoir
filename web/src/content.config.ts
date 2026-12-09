@@ -82,6 +82,8 @@ const horaires = defineCollection({
         commandes_par_creneau: z.number().int().positive(),
       })
       .refine((r) => r.debut < r.fin, { message: 'Début avant fin' }),
+    /** Room check-in (from) and check-out (by) times, the same for every room (D7). */
+    chambres: z.strictObject({ arrivee: time, depart: time }),
   }),
 });
 

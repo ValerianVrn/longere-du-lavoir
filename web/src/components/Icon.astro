@@ -1,6 +1,6 @@
 ---
 interface Props {
-  name: 'phone' | 'pin' | 'chevron' | 'back' | 'menu' | 'camera' | 'check' | 'plus' | 'basket';
+  name: 'phone' | 'pin' | 'chevron' | 'back' | 'menu' | 'camera' | 'check' | 'plus' | 'basket' | 'clock';
   size?: number;
   class?: string;
 }
@@ -16,6 +16,7 @@ const paths: Record<Props['name'], string> = {
   check: '<path d="M20 6L9 17l-5-5"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   basket: '<path d="M5 9h14l-1.5 10.5a1 1 0 0 1-1 .5h-9a1 1 0 0 1-1-.5z"/><path d="M9 9l3-5 3 5"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
 };
 ---
 
