@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, optionalImage, paniersSchema, photo, price } from './lib/schemas';
+import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, menuFeteSchema, optionalImage, paniersSchema, photo, price } from './lib/schemas';
 
 export { allergenes, categories };
 
@@ -88,6 +88,12 @@ const carte = defineCollection({
   schema: carteSchema,
 });
 
+/** Festive menus (I7), shown on the menu page while current. */
+const menus_fetes = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/menus-fetes` }),
+  schema: menuFeteSchema,
+});
+
 const maison = defineCollection({
   loader: glob({ pattern: 'maison.json', base }),
   schema: maisonSchema,
@@ -151,6 +157,8 @@ const annonces = defineCollection({
       /** Optional link, a page of the site ("/carte") or a full address ("https://…"). */
       lien_fr: link,
       lien_en: link,
+      /** Shows a "Book a table" link next to the banner (I7). */
+      reserver: z.boolean(),
       debut: isoDate,
       fin: isoDate,
     })
@@ -210,4 +218,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, annonces, avis, credits, legal };
+export const collections = { site, horaires, carte, menus_fetes, maison, equipe, chambres, paniers, evenements, annonces, avis, credits, legal };

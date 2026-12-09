@@ -199,6 +199,49 @@ content:
           - { name: alt_en, label: Description de la photo (anglais), type: string }
       - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
 
+  - name: menus_fetes
+    label: Menus de fête (Noël, Saint-Valentin…)
+    type: collection
+    path: web/src/content/menus-fetes
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [titre_fr, debut, fin], primary: titre_fr, sort: [debut] }
+    fields:
+      - { name: titre_fr, label: "Nom du menu (ex. : Menu de Noël)", type: string, required: true }
+      - { name: titre_en, label: Nom du menu (anglais), type: string, required: true }
+      - { name: description_fr, label: "Texte court (ex. : servi midi et soir du 18 au 31 décembre)", type: string }
+      - { name: description_en, label: Texte court (anglais), type: string }
+      - { name: prix, label: Prix par personne (€), type: number, required: true, options: { min: 0.01, step: 0.01 } }
+      - name: plats
+        label: Plats, dans l'ordre du repas
+        type: object
+        list: { min: 1 }
+        fields:
+          - { name: nom_fr, label: Plat, type: string, required: true }
+          - { name: nom_en, label: Plat (anglais), type: string, required: true }
+          - name: allergenes
+            label: Allergènes
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: gluten, label: Gluten }
+                - { value: crustaces, label: Crustacés }
+                - { value: oeufs, label: Œufs }
+                - { value: poissons, label: Poissons }
+                - { value: arachides, label: Arachides }
+                - { value: soja, label: Soja }
+                - { value: lait, label: Lait }
+                - { value: fruits-a-coque, label: Fruits à coque }
+                - { value: celeri, label: Céleri }
+                - { value: moutarde, label: Moutarde }
+                - { value: sesame, label: Sésame }
+                - { value: sulfites, label: Sulfites }
+                - { value: lupin, label: Lupin }
+                - { value: mollusques, label: Mollusques }
+      - { name: debut, label: Afficher sur la carte à partir du, type: date, required: true, options: { format: "yyyy-MM-dd" } }
+      - { name: fin, label: Afficher jusqu'au (inclus), type: date, required: true, options: { format: "yyyy-MM-dd" } }
+
   - name: maison
     label: La maison (textes de l'accueil)
     type: file
@@ -321,6 +364,7 @@ content:
       - { name: texte_en, label: Texte (anglais), type: string }
       - { name: lien_fr, label: "Lien (facultatif) : une page du site comme /carte, ou une adresse https://", type: string }
       - { name: lien_en, label: Lien pour la version anglaise (ex. /en/menu), type: string }
+      - { name: reserver, label: "Ajouter un lien « Réserver une table » à côté", type: boolean, default: false }
       - { name: debut, label: Afficher à partir du, type: date, required: true, options: { format: "yyyy-MM-dd" } }
       - { name: fin, label: Afficher jusqu'au (inclus), type: date, required: true, options: { format: "yyyy-MM-dd" } }
 

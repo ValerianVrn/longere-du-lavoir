@@ -245,6 +245,60 @@
       "ordre": 10
     }
   },
+  "menus_fetes": {
+    "menu-de-noel": {
+      "titre_fr": "Menu de Noël",
+      "titre_en": "Christmas menu",
+      "description_fr": "En cinq temps, midi et soir du 18 au 31 décembre, sauf le 25. Accord mets et vins sur demande.",
+      "description_en": "Five courses, lunch and dinner from 18 to 31 December, except on the 25th. Wine pairing on request.",
+      "prix": 68,
+      "plats": [
+        {
+          "nom_fr": "Huîtres de Quiberon, granité pomme et cidre",
+          "nom_en": "Quiberon oysters, apple and cider granita",
+          "allergenes": [
+            "mollusques",
+            "sulfites"
+          ]
+        },
+        {
+          "nom_fr": "Noix de Saint-Jacques snackées, beurre blanc au sarrasin",
+          "nom_en": "Seared scallops, buckwheat beurre blanc",
+          "allergenes": [
+            "mollusques",
+            "lait",
+            "sulfites"
+          ]
+        },
+        {
+          "nom_fr": "Chapon fermier rôti, marrons et céleri-rave",
+          "nom_en": "Roast farm capon, chestnuts and celeriac",
+          "allergenes": [
+            "celeri",
+            "lait"
+          ]
+        },
+        {
+          "nom_fr": "Plateau de fromages affinés",
+          "nom_en": "Selection of aged cheeses",
+          "allergenes": [
+            "lait"
+          ]
+        },
+        {
+          "nom_fr": "Bûche au chocolat et sarrasin torréfié",
+          "nom_en": "Chocolate and roasted buckwheat yule log",
+          "allergenes": [
+            "gluten",
+            "oeufs",
+            "lait"
+          ]
+        }
+      ],
+      "debut": "2026-12-01",
+      "fin": "2026-12-31"
+    }
+  },
   "paniers": {
     "gastro-coffret": {
       "titre_fr": "Coffret dîner pour deux",
