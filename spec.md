@@ -97,7 +97,7 @@ swa-cli.config.json
 | A1 | commerçant | modifier ma carte, mes horaires, mes chambres, mes paniers, mes événements | formulaire Pages CMS en français ; modification en ligne en moins de 3 minutes |
 | A2 | commerçant | voir les demandes du jour | `/admin` liste tables, arrivées en chambre, paniers à préparer, triés par heure |
 | A3 | commerçant | accepter ou refuser une demande de table ou de soirée | un appui puis confirmation en ligne (« Oui, accepter » / « Annuler ») ; statut « Acceptée · e-mail envoyé » ; compteur « N demandes à traiter » annoncé (`aria-live`) |
-| A4 | commerçant | bloquer des dates de chambre | dates bloquées invisibles dans le calendrier public et dans le flux iCal |
+| A4 | commerçant | bloquer des dates de chambre | dates bloquées non proposées dans le calendrier public, et exportées comme occupées (« Indisponible ») dans le flux iCal pour que Booking et Airbnb ne les vendent pas (décision du 9 décembre 2026) |
 | A5 | commerçant | fermer exceptionnellement | une fermeture saisie dans Pages CMS retire les créneaux concernés |
 | A6 | Valérian | réinitialiser la démo | une route admin purge les données du tenant `demo` et recharge un jeu d'essai |
 
@@ -268,3 +268,21 @@ Les trois thèmes (crêperie, gastro, ferme) et leurs jetons (couleurs, polices 
 2. Acompte des chambres : 30 %. Remboursé si l'annulation a lieu 7 jours ou plus avant l'arrivée, conservé ensuite. Le remboursement se fait à la main dans Stripe ; les CGV le précisent.
 3. Demandes de table : toujours validées à la main par le commerçant dans `/admin`, même s'il reste de la place.
 4. Niveau gratuit Cosmos DB : à vérifier avant le lot 8 (sans effet sur les lots 1 à 7).
+
+## 14. Décisions du 9 décembre 2026
+
+Après relecture des lots 1 à 7 et essai du site de dev. Le travail correspondant est suivi dans `docs/backlog.md`.
+
+1. **Thèmes de démo** : chaque thème (crêperie, gastronomique, ferme) a son propre contenu (accroche, histoire, rôles de l'équipe, carte, paniers), comme dans la maquette. Uniquement quand `demo = true` ; un vrai client garde un seul jeu de contenu.
+2. **Demandes de devis** : enregistrées (type `devis`, TTL 90 jours) et listées dans `/admin` avec un bouton « Marquer comme traitée ». Le commerçant reçoit toujours un mail qui lui signale la demande.
+3. **Modifier sa réservation** : pas de modification en ligne. L'écran « Demande envoyée » invite à appeler ; le commerçant modifie dans `/admin`.
+4. **Annulation et remboursement des achats payés** : dans le tableau de bord Stripe, pas dans `/admin`.
+5. **Commande non payée** : la place reste bloquée jusqu'à l'expiration de la session Stripe (30 minutes). Accepté pour la démo.
+6. **Flux iCal** : les nuits bloquées par le commerçant sont exportées comme occupées (voir A4).
+7. **Heures d'arrivée et de départ des chambres** : modifiables dans Pages CMS (aujourd'hui 16 h et 11 h en dur).
+8. **Nombre de personnes** demandé à la réservation de chambre, de 1 à la capacité de la chambre, vérifié côté serveur.
+9. **CSP** : l'en-tête n'autorise plus `'unsafe-inline'` ; les empreintes des scripts et styles en ligne sont écrites dans la configuration au build.
+10. **Avis** : fictifs dans la démo. Pour un vrai client, le commerçant recopie des avis Google choisis dans Pages CMS, avec la mention « Avis Google » et un lien vers sa fiche. Pas d'API Google (coût, conditions d'utilisation).
+11. **Sélecteur de langue** : icône globe + `FR | EN`, langue courante mise en avant, pas de drapeaux.
+12. **Allergie, régime ou grossesse** : encadré visible à côté des demandes particulières, « appelez-nous » avec le lien `tel:`. Toujours aucune donnée collectée (données de santé, C11).
+13. **Version ordinateur et nouvel espace commerçant** (vue d'ensemble de toutes les réservations, onglets par type) : maquettés d'abord dans Claude Design et validés par Valérian, puis construits.
