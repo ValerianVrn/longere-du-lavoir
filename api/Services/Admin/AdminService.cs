@@ -17,7 +17,9 @@ public sealed record AdminItem(
     string Telephone,
     IReadOnlyList<string> DemandesParticulieres,
     string? Note,
-    long MontantCentimes);
+    long MontantCentimes,
+    string Email,
+    DateTimeOffset CreeLe);
 
 /// <summary>A group quote request in /admin (D2). <see cref="Message"/> is null once erased (day after the date).</summary>
 public sealed record AdminQuote(
@@ -34,6 +36,38 @@ public sealed record AdminQuote(
 
 public sealed record AdminDay(string Date, int ATraiter, IReadOnlyList<AdminItem> Demandes);
 
+/// <summary>Admin period (backlog H): today, 7 days or 30 days, always starting today.</summary>
+public readonly record struct AdminPeriod(string Name, int Days)
+{
+    public static AdminPeriod? Parse(string? value) => value switch
+    {
+        "jour" => new AdminPeriod("jour", 1),
+        "7j" => new AdminPeriod("7j", 7),
+        "30j" => new AdminPeriod("30j", 30),
+        _ => null,
+    };
+}
+
+/// <summary>
+/// Today's summary tiles: covers per service (requested or confirmed tables, lunch before 16:00), paid room arrivals,
+/// and the paid baskets of the next pickup day that has some (today when there are none).
+/// </summary>
+public sealed record AdminTiles(string Date, int CouvertsMidi, int CouvertsSoir, int ArriveesChambres, string PaniersDate, int PaniersAPreparer);
+
+/// <summary>
+/// The new admin's view (F15/F16): requests of every type starting in the period (quotes whatever the period), sorted by date,
+/// with the counts per type and the number to handle over the whole period, whatever <see cref="Type"/> filters.
+/// </summary>
+public sealed record AdminOverview(
+    string Periode,
+    string Du,
+    string Au,
+    string? Type,
+    int ATraiter,
+    IReadOnlyDictionary<string, int> Compteurs,
+    AdminTiles Tuiles,
+    IReadOnlyList<AdminItem> Demandes);
+
 public abstract record StatusChangeResult
 {
     public sealed record Changed(Booking Booking) : StatusChangeResult;
@@ -49,6 +83,66 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
     /// <summary>Statuses shown to the merchant (unpaid and expired checkouts are noise).</summary>
     private static readonly HashSet<string> Visible =
         [BookingStatus.Demandee, BookingStatus.Confirmee, BookingStatus.Refusee, BookingStatus.Annulee];
+
+    /// <summary>Request types the admin lists and filters on (blocks are not requests).</summary>
+    public static readonly string[] RequestTypes =
+        [BookingType.Table, BookingType.Chambre, BookingType.Panier, BookingType.Evenement, BookingType.Devis];
+
+    public static bool IsRequestType(string? type) => type is null || RequestTypes.Contains(type);
+
+    /// <summary>Baskets are looked ahead this far for the "to prepare" tile, whatever the period.</summary>
+    private const int BasketLookAheadDays = 8;
+
+    private static readonly TimeOnly LunchEnds = new(16, 0);
+
+    public async Task<AdminOverview> OverviewAsync(AdminPeriod period, string? type, CancellationToken ct)
+    {
+        await PurgeOldNotesAsync(ct);
+        var today = ParisTime.Today(clock);
+        var from = ParisTime.ToUtc(today, TimeOnly.MinValue);
+        var to = ParisTime.ToUtc(today.AddDays(period.Days), TimeOnly.MinValue);
+        // One query over the period (and the basket look-ahead), one for quotes: both on the tenant's partition.
+        var horizon = ParisTime.ToUtc(today.AddDays(Math.Max(period.Days, BasketLookAheadDays)), TimeOnly.MinValue);
+        var dated = (await store.ListStartingAsync(from, horizon, ct))
+            .Where(b => Visible.Contains(b.Statut) && b.Type is not (BookingType.Blocage or BookingType.Devis))
+            .ToList();
+        var quotes = await store.ListByTypeAsync(BookingType.Devis, ct);
+
+        var all = dated.Where(b => b.Debut < to)
+            .Concat(quotes.Where(q => q.Statut is BookingStatus.Nouvelle or BookingStatus.Traitee))
+            .OrderBy(b => b.Debut)
+            .ThenBy(b => b.CreeLe)
+            .ToList();
+
+        return new AdminOverview(
+            period.Name,
+            today.ToString("yyyy-MM-dd"),
+            today.AddDays(period.Days - 1).ToString("yyyy-MM-dd"),
+            type,
+            all.Count(b => b.Statut is BookingStatus.Demandee or BookingStatus.Nouvelle),
+            RequestTypes.ToDictionary(t => t, t => all.Count(b => b.Type == t)),
+            Tiles(today, dated),
+            [.. all.Where(b => type is null || b.Type == type).Select(ToItem)]);
+    }
+
+    private static AdminTiles Tiles(DateOnly today, IReadOnlyList<Booking> dated)
+    {
+        DateOnly Day(Booking b) => DateOnly.FromDateTime(ParisTime.ToParis(b.Debut));
+        var tables = dated.Where(b => b.Type == BookingType.Table && Day(b) == today
+            && b.Statut is BookingStatus.Demandee or BookingStatus.Confirmee).ToList();
+        bool Lunch(Booking b) => TimeOnly.FromDateTime(ParisTime.ToParis(b.Debut)) < LunchEnds;
+        var baskets = dated.Where(b => b.Type == BookingType.Panier && b.Statut == BookingStatus.Confirmee)
+            .GroupBy(Day)
+            .OrderBy(g => g.Key)
+            .FirstOrDefault();
+        return new AdminTiles(
+            today.ToString("yyyy-MM-dd"),
+            tables.Where(Lunch).Sum(b => b.Quantite),
+            tables.Where(b => !Lunch(b)).Sum(b => b.Quantite),
+            dated.Count(b => b.Type == BookingType.Chambre && b.Statut == BookingStatus.Confirmee && Day(b) == today),
+            (baskets?.Key ?? today).ToString("yyyy-MM-dd"),
+            baskets?.Count() ?? 0);
+    }
 
     public async Task<AdminDay> DayAsync(DateOnly date, CancellationToken ct)
     {
@@ -152,5 +246,7 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
         b.Client.Telephone,
         b.DemandesParticulieres,
         b.Note,
-        b.MontantCentimes);
+        b.MontantCentimes,
+        b.Client.Email,
+        b.CreeLe);
 }
