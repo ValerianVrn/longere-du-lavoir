@@ -22,6 +22,8 @@ const { photo, lang, class: className = '', eager = false, sizes = '(min-width: 
 const alt = bi(lang, photo.alt_fr, photo.alt_en);
 // `rounded-none` from the caller must win over the theme radius (both are utilities of the same weight).
 const radius = /\brounded-/.test(className) ? '' : 'rounded-theme';
+// Same for a width from the caller (Agenda's full-bleed `w-[calc(100%+2rem)]`): `w-full` is emitted later and would win.
+const width = /(^|\s)w-/.test(className) ? '' : 'w-full';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/images/*.{jpg,jpeg,png,webp,avif}', { eager: true });
 const byPath = new Map(Object.entries(files).map(([file, mod]) => [`/images/${file.split('/').pop()}`, mod.default]));
@@ -43,7 +45,7 @@ if (photo.image && !image) {
       loading={eager ? 'eager' : 'lazy'}
       fetchpriority={eager ? 'high' : 'auto'}
       decoding="async"
-      class:list={['w-full object-cover', radius, className]}
+      class:list={[width, 'object-cover', radius, className]}
     />
   ) : (
     <div
