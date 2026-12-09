@@ -14,6 +14,7 @@ Aucune ligne de code ne doit changer pour un nouveau client. Si c'est nécessair
 - [ ] 2. Créer le dépôt client à partir du socle (template GitHub)
 - [ ] 3. Remplir la config : identité, couleurs, langues, modules activés, bandeau démo désactivé
 - [ ] 4. Remplacer le contenu de démo par le contenu du client
+- [ ] 4b. Avis : recopier à la main 2 ou 3 avis choisis avec le client sur sa page Google (source `google`, texte non modifié, auteur en prénom ou prénom + initiale), et renseigner `avis_google_url` dans `site.json`. Pas d'API Google ni de widget (aucun traceur, et l'API Places est payante)
 - [ ] 5. Pages légales : mentions (SIRET, hébergeur Microsoft Azure), confidentialité, CGV si paiement
 - [ ] 6. Skill checking-local-seo, puis skill verifying-changes
 - [ ] 7. DEMANDER à Valérian avant toute création de ressource Azure ou de dépôt

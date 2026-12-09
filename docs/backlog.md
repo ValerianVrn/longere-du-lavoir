@@ -23,11 +23,11 @@ Design: `design/` (v1, mobile) and `design/v2/` (desktop, new admin, and mobile 
 
 ### Group C — Home page and content (`feature/backlog-c-home`)
 
-- [ ] **F14 Open now.** On the home page, a clear badge: "Ouvert · ferme à 14:00" / "Fermé · ouvre à 19:00" / "Fermé aujourd'hui" (en too), computed **in the browser** (the page is static) from the opening hours and exceptional closures, in Europe/Paris. The build-time text stays as a no-JS fallback. Not only a colour: text + icon. File: `web/src/components/TodayHours.astro` + a small inline or island script.
-- [ ] **F3 Announcements and next event.** New collection `annonces` (text fr/en, optional link, start date, end date), with Zod schema, `.pages.yml` (French labels) and an example "Menu de Noël". The home page shows the current announcement as a banner, filtered by date in the browser too, so it disappears on the end date without a rebuild. The home page also shows the next event from `evenements` (title, date, link to the agenda). Skill `adding-content-collection`.
-- [ ] **F13 Event photo or flyer.** `evenements` gets an optional `image` with `alt_fr`/`alt_en` (required when there's an image). It's shown in the agenda and in the home teaser, with fixed dimensions, lazy loading and a modern format. `.pages.yml` updated.
-- [ ] **F4 Review source.** Each review shows its source ("Avis fictif" in the demo; "Avis Google" when `source: google`). `site.json` gets an optional link to the Google page, shown under the reviews. Add the real-client procedure to `docs/guide-commercant.md` and the `onboarding-new-client` skill: copy chosen reviews by hand, no Google API.
-- [ ] **F8 Language switch.** Globe icon + `FR | EN` in the header, current language highlighted (`aria-current`), other language with `lang` and `hreflang`. No flags.
+- [x] **F14 Open now.** On the home page, a clear badge: "Ouvert · ferme à 14:00" / "Fermé · ouvre à 19:00" / "Fermé aujourd'hui" (en too), computed **in the browser** (the page is static) from the opening hours and exceptional closures, in Europe/Paris. The build-time text stays as a no-JS fallback. Not only a colour: text + icon. File: `web/src/components/TodayHours.astro` + a small inline or island script.
+- [x] **F3 Announcements and next event.** New collection `annonces` (text fr/en, optional link, start date, end date), with Zod schema, `.pages.yml` (French labels) and an example "Menu de Noël". The home page shows the current announcement as a banner, filtered by date in the browser too, so it disappears on the end date without a rebuild. The home page also shows the next event from `evenements` (title, date, link to the agenda). Skill `adding-content-collection`.
+- [x] **F13 Event photo or flyer.** `evenements` gets an optional `image` with `alt_fr`/`alt_en` (required when there's an image). It's shown in the agenda and in the home teaser, with fixed dimensions, lazy loading and a modern format. `.pages.yml` updated.
+- [x] **F4 Review source.** Each review shows its source ("Avis fictif" in the demo; "Avis Google" when `source: google`). `site.json` gets an optional link to the Google page, shown under the reviews. Add the real-client procedure to `docs/guide-commercant.md` and the `onboarding-new-client` skill: copy chosen reviews by hand, no Google API.
+- [x] **F8 Language switch.** Globe icon + `FR | EN` in the header, current language highlighted (`aria-current`), other language with `lang` and `hreflang`. No flags.
 - [ ] **D1 Content per demo theme.** When `demo = true`, the theme switcher also swaps the content to match the mockup's `CONTENT`, `CARTES` and `BASKETS` objects (`design/*.dc.html`): tagline, story, team roles, menu, baskets. With `demo = false`, there's one content set and nothing extra ships. Pick the simplest approach that keeps Lighthouse mobile ≥ 90 and causes no layout shift, and write an ADR (`docs/adr/`).
 
 ### Group D — Admin and API (`feature/backlog-d-admin`)
@@ -44,7 +44,7 @@ Design: `design/` (v1, mobile) and `design/v2/` (desktop, new admin, and mobile 
 
 ### Group F — Photos (`feature/backlog-f-photos`)
 
-- [ ] **F2 Free photos.** Replace every photo placeholder (home, house, team, dishes, rooms, baskets, events) with photos from Unsplash or Pexels (their free licence), saved in `web/public/images`. Rules:
+- [ ] **F2 Free photos.** Replace every photo placeholder (home, house, team, dishes, rooms, baskets, events) with photos from Unsplash or Pexels (their free licence), saved in `web/src/assets/images` (ADR 0005). Rules:
   - no identifiable brand or shop front, and no recognisable faces for "team" photos (hands, backs or details instead);
   - a Breton or French countryside look;
   - resized for the web (max 1600 px wide, modern format through Astro's image pipeline), with dimensions set;

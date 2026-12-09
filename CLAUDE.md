@@ -151,4 +151,5 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - The SWA CLI ignores `trailingSlash` (it always redirects `/carte` → `/carte/`) and applies `globalHeaders` only when serving a built folder, not when proxying `astro dev`. Azure's documented behavior with `"trailingSlash": "never"` is 200 at `/carte` from `carte/index.html`.
 - `security.csp` in `astro.config.ts` hashes inline scripts and styles into a per-page `<meta>`; the header CSP keeps `'unsafe-inline'` as a floor (both policies apply). Inline `style="…"` attributes in server HTML would be blocked: use classes.
 - A legal page id added in Pages CMS gets no route: the three pages are fixed in `web/src/pages` and `web/src/i18n/routes.ts`.
+- Content images live in `web/src/assets/images` while content stores `/images/<file>` (ADR 0005): `Photo.astro` resolves the path and renders `<Picture>` (AVIF/WebP). A path with no file fails the build; don't put images in `web/public/images`.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).

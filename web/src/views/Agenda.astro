@@ -4,7 +4,8 @@ import PageIntro from '../components/PageIntro.astro';
 import EventBooking from '../components/islands/EventBooking.tsx';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { path, routes } from '../i18n/routes';
-import { getOrdered, getSite } from '../lib/content';
+import { getSite, getUpcomingEvents } from '../lib/content';
+import Photo from '../components/Photo.astro';
 import { events } from '../lib/jsonld';
 import { stringsFor } from '../lib/strings';
 import { siteConfig } from '../../site.config';
@@ -17,9 +18,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
 const today = new Date().toISOString().slice(0, 10);
-const evenements = (await getOrdered('evenements'))
-  .filter((e) => e.data.date >= today)
-  .sort((a, b) => (a.data.date + a.data.heure).localeCompare(b.data.date + b.data.heure));
+const evenements = await getUpcomingEvents(today);
 const jsonLd = events(site, evenements, lang, path('agenda', lang));
 ---
 
@@ -35,7 +34,10 @@ const jsonLd = events(site, evenements, lang, path('agenda', lang));
   <ul class="flex flex-col gap-3.5 px-5 pt-5">
     {
       evenements.map((e) => (
-        <li class="flex flex-col gap-1.5 rounded-theme border border-line bg-surface p-4" id={e.id}>
+        <li class="flex flex-col gap-1.5 overflow-hidden rounded-theme border border-line bg-surface p-4" id={e.id}>
+          {e.data.image.image && (
+            <Photo photo={e.data.image} lang={lang} class="-mx-4 -mt-4 mb-2 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-none" sizes="(min-width: 600px) 560px, 100vw" />
+          )}
           <span class="text-xs font-bold tracking-[0.08em] text-accent uppercase">
             {longDate(e.data.date, lang)} · {hour(e.data.heure, lang)}
           </span>

@@ -4,6 +4,8 @@ import Icon from '../components/Icon.astro';
 import Kicker from '../components/Kicker.astro';
 import Photo from '../components/Photo.astro';
 import TodayHours from '../components/TodayHours.astro';
+import Announcement from '../components/Announcement.astro';
+import NextEvent from '../components/NextEvent.astro';
 import { siteConfig } from '../../site.config';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { chambrePaths, path, routes } from '../i18n/routes';
@@ -38,6 +40,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
   description={bi(lang, site.accroche_fr, site.accroche_en)}
   alternates={routes.home}
 >
+  <Announcement lang={lang} />
   <section class="relative">
     <Photo
       photo={{
@@ -53,7 +56,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
       <Kicker>{activite}</Kicker>
       <h1 class="m-0 text-[38px] leading-[42px]">{site.nom}</h1>
       <p class="m-0 text-base leading-6 text-pretty text-muted">{bi(lang, site.accroche_fr, site.accroche_en)}</p>
-      <TodayHours lang={lang} class="text-sm font-semibold" />
+      <TodayHours lang={lang} />
       {
         m.tables && (
           <a
@@ -80,6 +83,8 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
       </div>
     </div>
   </section>
+
+  {m.evenements && <NextEvent lang={lang} />}
 
   <section class="flex flex-col gap-4 px-5 pt-12">
     <Kicker>{t('home.maisonKicker')}</Kicker>
@@ -201,10 +206,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
   {
     avis.length > 0 && (
       <section class="flex flex-col gap-3.5 px-5 pt-12">
-        <div class="flex items-baseline justify-between">
-          <h2 class={h2}>{t('home.avisTitle')}</h2>
-          {siteConfig.demo && <span class="text-xs text-muted">{t('home.avisFictifs')}</span>}
-        </div>
+        <h2 class={h2}>{t('home.avisTitle')}</h2>
         {avis.slice(0, 3).map((a) => (
           <figure class="flex flex-col gap-1.5 border-t border-line py-4">
             <span role="img" aria-label={t('home.stars', { n: a.note })} class="text-[15px] tracking-[2px] text-accent">
@@ -214,9 +216,17 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
             <blockquote class="font-head text-[19px] leading-[26px]">
               {lang === 'fr' ? `« ${a.texte_fr} »` : `“${a.texte_en}”`}
             </blockquote>
-            <figcaption class="text-[13px] text-muted">{a.auteur}</figcaption>
+            <figcaption class="text-[13px] text-muted">
+              {a.auteur} · {t(`home.avisSource.${a.source}`)}
+            </figcaption>
           </figure>
         ))}
+        {site.avis_google_url && (
+          <a href={site.avis_google_url} class="flex min-h-11 items-center gap-1 text-[15px] font-semibold text-accent no-underline">
+            {t('home.avisGoogle')}
+            <Icon name="chevron" />
+          </a>
+        )}
       </section>
     )
   }

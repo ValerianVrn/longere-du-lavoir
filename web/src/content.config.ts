@@ -30,6 +30,15 @@ const photo = z.strictObject({
   alt_en: z.string().min(1),
 });
 
+const optionalImage = z
+  .strictObject({ image: z.string(), alt_fr: z.string(), alt_en: z.string() })
+  .refine((p) => !p.image || (p.alt_fr.trim() !== '' && p.alt_en.trim() !== ''), {
+    message: "Décrivez l'image en français et en anglais",
+    path: ['alt_fr'],
+  });
+
+const link = z.union([z.literal(''), z.string().regex(/^(\/|https:\/\/)\S*$/, 'Lien commençant par / ou https://')]);
+
 const site = defineCollection({
   loader: glob({ pattern: 'site.json', base }),
   schema: z.strictObject({
@@ -48,6 +57,8 @@ const site = defineCollection({
     cuisine: z.string().min(1),
     gamme_prix: z.string().min(1),
     reseaux: z.array(z.strictObject({ nom: z.string().min(1), url: z.url() })),
+    /** Optional link to the Google page with all reviews (F4), shown under the reviews. */
+    avis_google_url: z.union([z.literal(''), z.url({ protocol: /^https$/ })]),
   }),
 });
 
@@ -181,8 +192,28 @@ const evenements = defineCollection({
     heure: time,
     places: z.number().int().positive(),
     prix: price,
+    /** Optional photo or flyer (F13); the descriptions are required once there is an image. */
+    image: optionalImage,
     ordre: z.number().int(),
   }),
+});
+
+/** Home page banner (F3), shown from `debut` to `fin` included, filtered in the browser too. */
+const annonces = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/annonces` }),
+  schema: z
+    .strictObject({
+      titre_fr: z.string().min(1),
+      titre_en: z.string().min(1),
+      texte_fr: z.string(),
+      texte_en: z.string(),
+      /** Optional link, a page of the site ("/carte") or a full address ("https://…"). */
+      lien_fr: link,
+      lien_en: link,
+      debut: isoDate,
+      fin: isoDate,
+    })
+    .refine((a) => a.fin >= a.debut, { message: 'La date de fin doit suivre la date de début', path: ['fin'] }),
 });
 
 const avis = defineCollection({
@@ -194,7 +225,8 @@ const avis = defineCollection({
         note: z.number().int().min(1).max(5),
         texte_fr: z.string().min(1),
         texte_en: z.string().min(1),
-        source: z.string().min(1),
+        /** Where the review comes from (F4): "google" for a review copied by hand from the Google page, "fictif" for the demo. */
+        source: z.enum(['google', 'fictif']),
       }),
     ),
   }),
@@ -220,4 +252,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, avis, legal };
+export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, annonces, avis, legal };
