@@ -48,7 +48,7 @@ public sealed class TestApp
         Rooms = new RoomNights(Content, Clock);
         RoomBookings = new RoomBookingService(Rooms, Capacity, Bookings, Payments, Tenant, Clock);
         Calendar = new RoomCalendarService(Rooms, Capacity, Bookings, new CalendarOptions { Secret = "ical-test-secret" }, MailOptions, Tenant, Clock);
-        Demo = new DemoService(new DemoOptions(demo), Bookings, Counters, Slots, Tables, Pickup, Capacity, Content, Tenant, Clock);
+        Demo = new DemoService(new DemoOptions(demo), Bookings, Counters, Slots, Tables, Pickup, Rooms, Events, Capacity, Content, Tenant, Clock);
     }
 
     public ITenantContext Tenant { get; }
