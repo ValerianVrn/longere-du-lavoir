@@ -7,7 +7,7 @@ import { bi, useTranslations, type Lang } from '../i18n';
 import { path, routes } from '../i18n/routes';
 import { getSite } from '../lib/content';
 import { getVariants, variantAttr } from '../lib/demo';
-import { euros } from '../lib/format';
+import { euros, phoneDisplay, telHref } from '../lib/format';
 
 interface Props {
   lang: Lang;
@@ -37,11 +37,41 @@ const allergens = (list: readonly string[]) =>
   alternates={routes.carte}
   pageName={t('carte.title')}
 >
-  <PageIntro title={t('carte.title')} intro={t('carte.intro')} />
+  <div class="lg:wrap lg:grid lg:grid-cols-[260px_minmax(0,1fr)] lg:items-start lg:gap-14 lg:px-10 lg:pt-10">
+  <aside class="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4">
+  <PageIntro title={t('carte.title')} intro={t('carte.intro')} class="lg:p-0" />
+  {
+    variants.map(({ v, groups }) => (
+      <nav {...variantAttr(all, v)} aria-label={t('carte.categories')} class="hidden lg:flex lg:flex-col lg:gap-1.5 lg:border-y lg:border-line lg:py-3">
+        {groups.map((g) => (
+          <a
+            href={`#${anchor(v.theme, g.cat)}`}
+            class="flex min-h-11 items-center justify-between rounded-theme px-3.5 text-base font-semibold text-ink no-underline hover:bg-soft"
+          >
+            {t(`cat.${g.cat}`)}
+            <span class="text-[13px] font-medium text-muted">{g.items.length}</span>
+          </a>
+        ))}
+      </nav>
+    ))
+  }
+  {
+    siteConfig.modules.tables && (
+      <a href={path('reserver', lang)} class="btn-primary hidden lg:flex">
+        {t('nav.reserver')}
+      </a>
+    )
+  }
+  <p class="hidden rounded-theme bg-soft p-3.5 text-sm leading-5 lg:block">
+    {t('reserver.allergy')} :{' '}
+    <a href={telHref(site.telephone)} class="font-bold text-accent">{phoneDisplay(site.telephone, lang)}</a>
+  </p>
+  </aside>
+  <div class="contents lg:flex lg:flex-col lg:gap-10">
   {
     variants.map(({ v, menus, groups }) => (
-      <div {...variantAttr(all, v)}>
-      <nav aria-label={t('carte.categories')} class="flex gap-2 overflow-x-auto px-5 py-4">
+      <div {...variantAttr(all, v)} class="lg:flex lg:flex-col lg:gap-10">
+      <nav aria-label={t('carte.categories')} class="flex gap-2 overflow-x-auto px-5 py-4 lg:hidden">
         {
           groups.map((g) => (
             <a
@@ -55,24 +85,24 @@ const allergens = (list: readonly string[]) =>
       </nav>
       {
         menus.map(({ data: m }) => (
-          <section class="mx-5 mb-2 flex flex-col gap-1.5 rounded-theme bg-accent p-4 text-on-accent">
+          <section class="mx-5 mb-2 flex flex-col gap-1.5 rounded-theme bg-accent p-4 text-on-accent lg:m-0 lg:gap-2 lg:px-8 lg:py-7">
             <span class="text-xs font-bold tracking-[0.08em] uppercase">{t('carte.menuDuJour')}</span>
             <div class="flex items-baseline justify-between gap-3">
-              <h2 class="m-0 text-2xl">{bi(lang, m.titre_fr, m.titre_en)}</h2>
-              <span class="text-lg font-bold">{euros(m.prix, lang)}</span>
+              <h2 class="m-0 text-2xl lg:text-[32px]">{bi(lang, m.titre_fr, m.titre_en)}</h2>
+              <span class="text-lg font-bold lg:text-2xl">{euros(m.prix, lang)}</span>
             </div>
-            <p class="text-[15px] leading-[22px]">{bi(lang, m.description_fr, m.description_en)}</p>
+            <p class="text-[15px] leading-[22px] lg:text-[17px] lg:leading-[25px]">{bi(lang, m.description_fr, m.description_en)}</p>
             <p class="text-[13px] leading-[18px]">{allergens(m.allergenes)}</p>
           </section>
         ))
       }
       {
         groups.map((g) => (
-          <section id={anchor(v.theme, g.cat)} class="flex scroll-mt-4 flex-col px-5 pt-6">
-            <h2 class="m-0 pb-2 text-2xl">{t(`cat.${g.cat}`)}</h2>
-            <ul>
+          <section id={anchor(v.theme, g.cat)} class="flex scroll-mt-4 flex-col px-5 pt-6 lg:p-0">
+            <h2 class="m-0 pb-2 text-2xl lg:text-[32px]">{t(`cat.${g.cat}`)}</h2>
+            <ul class="lg:grid lg:grid-cols-2 lg:gap-x-10">
               {g.items.map(({ data: d }) => (
-                <li class="flex flex-col gap-1 border-t border-line py-3.5">
+                <li class="flex flex-col gap-1 border-t border-line py-3.5 lg:py-4">
                   <div class="flex items-baseline justify-between gap-3">
                     <h3 class="m-0 font-sans text-base font-semibold">{bi(lang, d.titre_fr, d.titre_en)}</h3>
                     <span class="text-base font-semibold whitespace-nowrap">{euros(d.prix, lang)}</span>
@@ -90,9 +120,11 @@ const allergens = (list: readonly string[]) =>
       </div>
     ))
   }
+  </div>
+  </div>
   {
     siteConfig.modules.tables && (
-      <div class="px-5 pt-6">
+      <div class="px-5 pt-6 lg:hidden">
         <a
           href={path('reserver', lang)}
           class="flex min-h-[52px] items-center justify-center rounded-theme bg-accent text-[17px] font-semibold text-on-accent no-underline"
