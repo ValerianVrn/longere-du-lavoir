@@ -5,7 +5,10 @@ namespace Longere.Api.Services.Content;
 
 public sealed record SiteInfo(string Nom, string Telephone, string Email, string Adresse, string CodePostal, string Ville);
 
-public sealed record Horaires(IReadOnlyList<JourHoraires> Jours, IReadOnlyList<Fermeture> Fermetures);
+public sealed record Horaires(IReadOnlyList<JourHoraires> Jours, IReadOnlyList<Fermeture> Fermetures, Retrait Retrait);
+
+/// <summary>Takeaway pickup slots, shared by every basket (P5).</summary>
+public sealed record Retrait(IReadOnlyList<string> Jours, string Debut, string Fin, int PasMinutes, int CommandesParCreneau);
 
 public sealed record JourHoraires(string Jour, IReadOnlyList<ServiceHoraires> Services);
 

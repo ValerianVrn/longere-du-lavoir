@@ -140,6 +140,12 @@ public class AdminServiceTests
         Assert.Equal(3, list.ATraiter);
         Assert.Empty(await app.Bookings.ListStartingAsync(ParisTimeHelpers.Start(2026, 12, 12), ParisTimeHelpers.Start(2026, 12, 13), CancellationToken.None));
         Assert.Empty(app.Mail.Sent); // sample data never sends emails
+
+        var friday = await app.Admin.DayAsync(new DateOnly(2026, 12, 11), CancellationToken.None);
+        var basket = Assert.Single(friday.Demandes);
+        Assert.Equal(("panier", "confirmee", "17:00"), (basket.Type, basket.Statut, basket.Heure));
+        Assert.Equal(2100, basket.MontantCentimes); // galettes, first option (no supplement)
+        Assert.Empty(app.Gateway.Requests); // no Stripe call
     }
 
     [Fact]

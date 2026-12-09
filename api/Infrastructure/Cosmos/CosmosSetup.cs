@@ -55,7 +55,7 @@ public sealed class CosmosSetup : IDisposable
         if (!SdkDependenciesPresent)
         {
             throw new InvalidOperationException(
-                "COSMOS_CONNECTION_STRING is set but Newtonsoft.Json, required by the Cosmos SDK, is not referenced yet (decision pending, ADR 0002: docs/adr/0002-cosmos-newtonsoft.md). Remove the setting to use the in-memory store.");
+                "COSMOS_CONNECTION_STRING is set but Newtonsoft.Json, required by the Cosmos SDK at runtime, is missing. It comes with Stripe.net (ADR 0002: docs/adr/0002-cosmos-newtonsoft.md). Remove the setting to use the in-memory store.");
         }
 
         this.options = options;

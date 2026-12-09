@@ -74,13 +74,25 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
                     ? $"{title}, {b.Quantite} seat(s), {day} at {time}"
                     : $"{title}, {b.Quantite} place(s), le {day} à {time}";
             case BookingType.Panier:
-                var lines = string.Join(", ", b.Options.Select(l => $"{l.Libelle} ×{l.Quantite}"));
+                var lines = string.Join(", ", b.Options.Select(l => $"{LineLabel(l, english)} ×{l.Quantite}"));
                 return english
                     ? $"Basket for collection on {day} at {time}: {lines}"
                     : $"Panier à retirer le {day} à {time} : {lines}";
             default:
                 return $"{day} {time}";
         }
+    }
+
+    /// <summary>Basket lines are stored with French labels (for the merchant); the customer gets them in their language.</summary>
+    private string LineLabel(BookingLine l, bool english)
+    {
+        var product = content.Paniers.FirstOrDefault(p => p.Id == l.ProduitId);
+        if (!english || product is null)
+        {
+            return l.Libelle;
+        }
+
+        return l.Option is { } o && o >= 0 && o < product.Options.Count ? $"{product.TitreEn} ({product.Options[o].NomEn})" : product.TitreEn;
     }
 
     private string ClientSubject(Booking b, string statut)
@@ -110,6 +122,9 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
             BookingStatus.Demandee => en
                 ? $"We have received your request:\n{summary}\n\nThe restaurant will confirm by email, usually within the hour."
                 : $"Nous avons bien reçu votre demande :\n{summary}\n\nLe restaurant vous confirme par e-mail, en général dans l'heure.",
+            BookingStatus.Confirmee when b.Type == BookingType.Panier => en
+                ? $"Your order is paid and confirmed:\n{summary}{paid}\n\nCollect it at the longère, at the time you chose. See you soon!"
+                : $"Votre commande est payée et confirmée :\n{summary}{paid}\n\nÀ retirer à la longère au créneau choisi. À bientôt !",
             BookingStatus.Confirmee => en
                 ? $"Your booking is confirmed:\n{summary}{paid}\n\nSee you soon!"
                 : $"Votre réservation est confirmée :\n{summary}{paid}\n\nÀ bientôt !",

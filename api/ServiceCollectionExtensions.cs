@@ -2,12 +2,16 @@ using Longere.Api.Infrastructure;
 using Longere.Api.Infrastructure.Cosmos;
 using Longere.Api.Infrastructure.InMemory;
 using Longere.Api.Infrastructure.Mail;
+using Longere.Api.Infrastructure.Stripe;
 using Longere.Api.Services;
 using Longere.Api.Services.Admin;
 using Longere.Api.Services.Bookings;
 using Longere.Api.Services.Content;
 using Longere.Api.Services.Devis;
+using Longere.Api.Services.Evenements;
 using Longere.Api.Services.Mail;
+using Longere.Api.Services.Paniers;
+using Longere.Api.Services.Payments;
 using Longere.Api.Services.Tables;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -26,6 +30,7 @@ public static class ServiceCollectionExtensions
 
         AddMail(services, configuration);
         AddStores(services, configuration);
+        AddPayments(services, configuration);
 
         services.AddSingleton(new DemoOptions(string.Equals(configuration["DEMO_MODE"], "true", StringComparison.OrdinalIgnoreCase)));
         services.AddSingleton<Notifier>();
@@ -36,6 +41,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<AdminService>();
         services.AddSingleton<DemoService>();
         services.AddSingleton<DevisService>();
+        services.AddSingleton<PaymentService>();
+        services.AddSingleton<PickupSlots>();
+        services.AddSingleton<BasketOrderService>();
+        services.AddSingleton<EventBookingService>();
         return services;
     }
 
@@ -58,6 +67,26 @@ public static class ServiceCollectionExtensions
         else
         {
             services.AddHttpClient<IEmailSender, BrevoEmailSender>();
+        }
+    }
+
+    private static void AddPayments(IServiceCollection services, IConfiguration configuration)
+    {
+        var payments = new PaymentOptions
+        {
+            SecretKey = configuration["STRIPE_SECRET_KEY"],
+            WebhookSecret = configuration["STRIPE_WEBHOOK_SECRET"],
+        };
+        services.AddSingleton(payments);
+        services.AddSingleton<IPaymentEventParser, StripeEventParser>();
+        if (string.IsNullOrWhiteSpace(payments.SecretKey))
+        {
+            // No key: orders are stored as awaiting payment and the visitor lands on the thank-you page.
+            services.AddSingleton<IPaymentGateway, OfflinePaymentGateway>();
+        }
+        else
+        {
+            services.AddSingleton<IPaymentGateway, StripePaymentGateway>();
         }
     }
 

@@ -4,9 +4,9 @@ import Icon from '../components/Icon.astro';
 import PageIntro from '../components/PageIntro.astro';
 import Photo from '../components/Photo.astro';
 import { bi, useTranslations, type Lang } from '../i18n';
-import { routes } from '../i18n/routes';
+import { path, routes } from '../i18n/routes';
 import { getOrdered, getSite } from '../lib/content';
-import { euros, phoneDisplay, telHref } from '../lib/format';
+import { euros } from '../lib/format';
 
 interface Props {
   lang: Lang;
@@ -26,7 +26,7 @@ const paniers = await getOrdered('paniers');
   <PageIntro title={t('paniers.title')} intro={t('paniers.intro')} />
   <ul class="flex flex-col gap-3.5 px-5 pt-5">
     {
-      paniers.map(({ data: p }) => (
+      paniers.map(({ id, data: p }) => (
         <li class="flex gap-3.5 rounded-theme border border-line bg-surface p-3">
           <div class="w-24 shrink-0">
             <Photo photo={p.photo} lang={lang} class="h-24" />
@@ -46,15 +46,20 @@ const paniers = await getOrdered('paniers');
               </p>
             )}
             <p class="text-[13px] text-muted">{t('paniers.delai', { h: p.delai_commande_h })}</p>
+            <a
+              href={`${path('panier', lang)}?ajout=${id}`}
+              class="mt-1 inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent"
+              aria-label={t('paniers.ajouterAria', { nom: bi(lang, p.titre_fr, p.titre_en) })}
+            >
+              <Icon name="plus" />
+              {t('paniers.ajouter')}
+            </a>
           </div>
         </li>
       ))
     }
   </ul>
-  <slot>
-    <div class="flex flex-col gap-3 px-5 pt-6">
-      <p class="text-[15px] text-muted">{t('paniers.bientot')}</p>
-      <a href={telHref(site.telephone)} class="btn-primary"><Icon name="phone" />{phoneDisplay(site.telephone, lang)}</a>
-    </div>
-  </slot>
+  <div class="flex flex-col gap-3 px-5 pt-6">
+    <a href={path('panier', lang)} class="btn-primary">{t('paniers.commander')}</a>
+  </div>
 </Base>

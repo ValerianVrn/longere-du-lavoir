@@ -4,14 +4,15 @@
     <AzureFunctionsVersion>v4</AzureFunctionsVersion>
     <OutputType>Exe</OutputType>
     <RootNamespace>Longere.Api</RootNamespace>
-    <!-- Pending decision (ADR 0002): the Cosmos SDK needs Newtonsoft.Json at runtime, which is not an approved dependency yet.
-         The check is disabled so the project builds; CosmosSetup refuses to start without Newtonsoft.Json. -->
+    <!-- ADR 0002: the Cosmos SDK needs Newtonsoft.Json at runtime; it comes transitively with Stripe.net (approved).
+         The build check only looks for a direct reference, so it stays disabled. -->
     <AzureCosmosDisableNewtonsoftJsonCheck>true</AzureCosmosDisableNewtonsoftJsonCheck>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.Azure.Cosmos" />
+    <PackageReference Include="Stripe.net" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" />

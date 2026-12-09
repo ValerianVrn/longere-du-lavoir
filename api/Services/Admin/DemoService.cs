@@ -1,4 +1,7 @@
+using Longere.Api.Infrastructure;
 using Longere.Api.Services.Bookings;
+using Longere.Api.Services.Content;
+using Longere.Api.Services.Paniers;
 using Longere.Api.Services.Tables;
 
 namespace Longere.Api.Services.Admin;
@@ -13,6 +16,10 @@ public sealed class DemoService(
     ICounterStore counters,
     TableSlots slots,
     TableBookingService tables,
+    PickupSlots pickup,
+    CapacityService capacity,
+    IContentCatalog content,
+    ITenantContext tenant,
     TimeProvider clock)
 {
     public bool Enabled => options.Enabled;
@@ -36,6 +43,7 @@ public sealed class DemoService(
         await SeedTableAsync(day, midi, 2, 2, "Thomas Riou", "06 00 00 02 34", [], null, accept: true, ct);
         await SeedTableAsync(day, soir, 1, 6, "Julie Tanguy", "06 00 00 05 90", ["chaise-haute"], "Anniversaire de notre fille", accept: false, ct);
         await SeedTableAsync(day, soir, 2, 2, "Paul Jégou", "06 00 00 06 21", [], null, accept: false, ct);
+        await SeedPaidBasketAsync(ct);
         return day;
     }
 
@@ -50,6 +58,47 @@ public sealed class DemoService(
         }
 
         return from;
+    }
+
+    /// <summary>A basket already paid, on the first pickup slot that's still open (no Stripe call).</summary>
+    private async Task SeedPaidBasketAsync(CancellationToken ct)
+    {
+        var slot = pickup.Upcoming().SelectMany(d => d.Slots).FirstOrDefault();
+        var product = content.Paniers.OrderBy(p => p.Options.Count == 0).FirstOrDefault();
+        if (slot is null || product is null)
+        {
+            return;
+        }
+
+        var now = clock.GetUtcNow();
+        var option = product.Options.Count > 0 ? 0 : (int?)null;
+        var label = option is null ? product.TitreFr : $"{product.TitreFr} ({product.Options[0].NomFr})";
+        var unit = BasketOrderService.Cents(product.Prix + (option is null ? 0m : product.Options[0].Supplement));
+        var fin = ParisTime.ToUtc(slot.Date, slot.Fin);
+        var key = PickupSlots.CounterKey(slot.Date, slot.Debut);
+        var booking = new Booking
+        {
+            Id = Ids.New("cmd"),
+            TenantId = tenant.Id,
+            Type = BookingType.Panier,
+            Statut = BookingStatus.Confirmee,
+            RessourceId = "retrait",
+            Debut = ParisTime.ToUtc(slot.Date, slot.Debut),
+            Fin = fin,
+            Quantite = 1,
+            Options = [new BookingLine(product.Id, label, 1, option, unit)],
+            MontantCentimes = unit,
+            StripeSessionId = "cs_demo",
+            Client = new Client("Lucie Le Gall", "06 00 00 07 45", "lucie@example.test", "fr"),
+            Historique = [new HistoryEntry(BookingStatus.EnAttentePaiement, now, "client"), new HistoryEntry(BookingStatus.Confirmee, now, "demo")],
+            Verrous = [new Verrou(key, 1)],
+            CreeLe = now,
+            Ttl = Retention.TtlSeconds(fin, now),
+        };
+        if (await capacity.TryApplyAsync([new CapacityChange(key, 1, pickup.Capacity, fin.AddDays(1))], ct) == CapacityResult.Ok)
+        {
+            await bookings.CreateAsync(booking, ct);
+        }
     }
 
     private async Task SeedTableAsync(

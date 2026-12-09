@@ -72,6 +72,16 @@ const horaires = defineCollection({
       .length(7)
       .refine((j) => j.every((d, i) => d.jour === jours[i]), 'Les sept jours, du lundi au dimanche'),
     fermetures: z.array(z.strictObject({ date: isoDate, motif_fr: z.string().min(1), motif_en: z.string().min(1) })),
+    /** Takeaway pickup slots (P5), shared by every basket. Closures apply too. */
+    retrait: z
+      .strictObject({
+        jours: z.array(z.enum(jours)),
+        debut: time,
+        fin: time,
+        pas_minutes: z.number().int().refine((n) => n === 15 || n === 30 || n === 60, 'Pas de 15, 30 ou 60 minutes'),
+        commandes_par_creneau: z.number().int().positive(),
+      })
+      .refine((r) => r.debut < r.fin, { message: 'Début avant fin' }),
   }),
 });
 

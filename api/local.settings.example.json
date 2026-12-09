@@ -9,6 +9,8 @@
     "MERCHANT_EMAIL": "patron@example.invalid",
     "SITE_URL": "http://localhost:4280",
     "DEMO_MODE": "true",
+    "STRIPE_SECRET_KEY": "",
+    "STRIPE_WEBHOOK_SECRET": "",
     "COSMOS_CONNECTION_STRING": "",
     "COSMOS_DATABASE": "longere",
     "COSMOS_GATEWAY_MODE": "false"
