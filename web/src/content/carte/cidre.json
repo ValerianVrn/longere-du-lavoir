@@ -1,0 +1,13 @@
+{
+  "titre_fr": "Cidre brut fermier",
+  "titre_en": "Dry farm cider",
+  "description_fr": "La bolée",
+  "description_en": "By the bowl",
+  "prix": 3.5,
+  "categorie": "boissons",
+  "allergenes": [
+    "sulfites"
+  ],
+  "menu_du_jour": false,
+  "ordre": 8
+}

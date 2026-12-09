@@ -1,0 +1,15 @@
+{
+  "titre_fr": "Caramel au beurre salé",
+  "titre_en": "Salted butter caramel",
+  "description_fr": "Caramel maison",
+  "description_en": "Home-made caramel",
+  "prix": 6,
+  "categorie": "crepes",
+  "allergenes": [
+    "gluten",
+    "lait",
+    "oeufs"
+  ],
+  "menu_du_jour": false,
+  "ordre": 6
+}

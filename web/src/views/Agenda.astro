@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { bi, useTranslations, type Lang } from '../i18n';
+import { routes } from '../i18n/routes';
+import { getOrdered, getSite } from '../lib/content';
+import { euros, hour, longDate, telHref, phoneDisplay } from '../lib/format';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const site = await getSite();
+const today = new Date().toISOString().slice(0, 10);
+const evenements = (await getOrdered('evenements'))
+  .filter((e) => e.data.date >= today)
+  .sort((a, b) => (a.data.date + a.data.heure).localeCompare(b.data.date + b.data.heure));
+---
+
+<Base
+  title={t('agenda.metaTitle', { nom: site.nom, ville: site.ville })}
+  description={t('agenda.intro')}
+  alternates={routes.agenda}
+  pageName={t('agenda.title')}
+>
+  <PageIntro title={t('agenda.title')} intro={t('agenda.intro')} />
+  {evenements.length === 0 && <p class="px-5 pt-5 text-muted">{t('agenda.aucun')}</p>}
+  <ul class="flex flex-col gap-3.5 px-5 pt-5">
+    {
+      evenements.map((e) => (
+        <li class="flex flex-col gap-1.5 rounded-theme border border-line bg-surface p-4" id={e.id}>
+          <span class="text-xs font-bold tracking-[0.08em] text-accent uppercase">
+            {longDate(e.data.date, lang)} · {hour(e.data.heure, lang)}
+          </span>
+          <h2 class="m-0 text-2xl">{bi(lang, e.data.titre_fr, e.data.titre_en)}</h2>
+          <p class="text-[15px] leading-[22px] text-muted">{bi(lang, e.data.description_fr, e.data.description_en)}</p>
+          <p class="text-sm font-semibold">
+            {e.data.prix > 0 ? euros(e.data.prix, lang) : t('agenda.gratuit')} · {t('agenda.places', { n: e.data.places })}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+  <p class="px-5 pt-5 text-[15px] text-muted">
+    {t('agenda.bientot')} <a href={telHref(site.telephone)} class="font-semibold text-accent">{phoneDisplay(site.telephone, lang)}</a>
+  </p>
+</Base>

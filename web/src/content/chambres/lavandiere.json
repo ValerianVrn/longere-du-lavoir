@@ -1,0 +1,27 @@
+{
+  "titre_fr": "Lavandière",
+  "titre_en": "Lavandière",
+  "description_fr": "Une chambre à l'étage de la longère, avec sa salle d'eau. Petit-déjeuner compris, devant la cheminée.",
+  "description_en": "An upstairs room in the longhouse with its own shower room. Breakfast by the fireplace included.",
+  "capacite": 2,
+  "prix_nuit": 95,
+  "acompte_pct": 30,
+  "lit_fr": "Lit 160",
+  "lit_en": "160 cm bed",
+  "equipements_fr": [
+    "Salle d'eau",
+    "Vue sur le lavoir"
+  ],
+  "equipements_en": [
+    "Shower room",
+    "View of the wash-house"
+  ],
+  "photos": [
+    {
+      "image": "",
+      "alt_fr": "Chambre Lavandière, vue sur le lavoir",
+      "alt_en": "Lavandière room, view of the wash-house"
+    }
+  ],
+  "ordre": 1
+}

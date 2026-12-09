@@ -12,6 +12,10 @@
     "preview": "astro preview"
   },
   "dependencies": {
+    "@fontsource/bricolage-grotesque": "^5.3.1",
+    "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "tailwindcss": "^4.3.5"

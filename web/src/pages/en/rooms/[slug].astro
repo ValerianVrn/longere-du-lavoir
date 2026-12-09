@@ -1,0 +1,12 @@
+---
+import { getCollection } from 'astro:content';
+import Chambre from '../../../views/Chambre.astro';
+
+export async function getStaticPaths() {
+  const chambres = await getCollection('chambres');
+  return chambres.map((chambre) => ({ params: { slug: chambre.id }, props: { chambre } }));
+}
+const { chambre } = Astro.props;
+---
+
+<Chambre lang="en" chambre={chambre} />

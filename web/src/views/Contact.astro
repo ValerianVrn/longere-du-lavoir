@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { bi, useTranslations, type Lang } from '../i18n';
+import { routes } from '../i18n/routes';
+import { getHoraires, getSite } from '../lib/content';
+import { directionsUrl, longDate, phoneDisplay, telHref } from '../lib/format';
+import { weekLines } from '../lib/hours';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const site = await getSite();
+const horaires = await getHoraires();
+const today = new Date().toISOString().slice(0, 10);
+const fermetures = horaires.fermetures.filter((f) => f.date >= today);
+const messages = { sending: t('form.sending'), error: t('form.error'), network: t('form.errorNetwork') };
+---
+
+<Base
+  title={t('contact.metaTitle', { nom: site.nom, ville: site.ville })}
+  description={t('contact.intro')}
+  alternates={routes.contact}
+  pageName={t('contact.title')}
+>
+  <PageIntro title={t('contact.title')} intro={t('contact.intro')} />
+
+  <section class="mx-5 mt-5 flex flex-col gap-3 rounded-theme border border-line bg-surface p-4 text-[15px] leading-[22px]">
+    <p>
+      <strong>{t('contact.address')}</strong><br />{site.adresse}, {site.code_postal} {site.ville}
+    </p>
+    <div class="grid grid-cols-2 gap-2.5">
+      <a href={telHref(site.telephone)} class="btn-outline"><Icon name="phone" />{phoneDisplay(site.telephone, lang)}</a>
+      <a href={directionsUrl(site.latitude, site.longitude)} class="btn-outline"><Icon name="pin" />{t('home.directions')}</a>
+    </div>
+    <p>
+      <strong>{t('contact.email')}</strong><br /><a href={`mailto:${site.email}`} class="text-accent">{site.email}</a>
+    </p>
+    <div>
+      <h2 class="m-0 font-sans text-[15px] font-bold">{t('hours.title')}</h2>
+      <dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4">
+        {
+          weekLines(horaires, lang).map((l) => (
+            <>
+              <dt>{l.day}</dt>
+              <dd class="text-muted">{l.text}</dd>
+            </>
+          ))
+        }
+      </dl>
+      {
+        fermetures.length > 0 && (
+          <p class="mt-2 text-muted">
+            {t('hours.exceptional')} :{' '}
+            {fermetures.map((f) => `${longDate(f.date, lang)} (${bi(lang, f.motif_fr, f.motif_en)})`).join(', ')}
+          </p>
+        )
+      }
+    </div>
+  </section>
+
+  <section class="px-5 pt-8">
+    <h2 class="m-0 text-2xl">{t('contact.formTitle')}</h2>
+    <form id="devis" class="mt-4 flex flex-col gap-3.5" data-messages={JSON.stringify(messages)}>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="label">{t('form.date')}<input class="field" type="date" name="date" required min={today} /></label>
+        <label class="label">{t('form.guests')}<input class="field" type="number" name="nombre" required min="1" max="200" inputmode="numeric" /></label>
+      </div>
+      <label class="label">{t('form.message')}<textarea class="field" name="message" rows="4" required maxlength="2000"></textarea></label>
+      <label class="label">{t('form.name')}<input class="field" type="text" name="nom" autocomplete="name" required maxlength="100" placeholder={t('form.placeholderName')} /></label>
+      <label class="label">{t('form.phone')}<input class="field" type="tel" name="telephone" autocomplete="tel" required maxlength="30" placeholder={t('form.placeholderPhone')} /></label>
+      <label class="label">{t('form.email')}<input class="field" type="email" name="email" autocomplete="email" required maxlength="200" placeholder={t('form.placeholderEmail')} /></label>
+      <div class="hp" aria-hidden="true">
+        <label>{t('form.honeypot')}<input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <input type="hidden" name="langue" value={lang} />
+      <p data-status role="status" aria-live="polite" class="text-sm text-muted empty:hidden"></p>
+      <button type="submit" class="btn-primary">{t('devis.submit')}</button>
+    </form>
+    <div id="devis-sent" hidden class="mt-4 flex flex-col gap-3 rounded-theme border border-line bg-surface p-4" tabindex="-1">
+      <h3 class="m-0 text-xl">{t('devis.sentTitle')}</h3>
+      <p class="text-[15px] leading-[22px] text-muted">{t('devis.sentText')}</p>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#devis');
+  const sent = document.querySelector<HTMLElement>('#devis-sent');
+  if (form && sent) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    const messages = JSON.parse(form.dataset.messages ?? '{}') as Record<string, string>;
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const data = Object.fromEntries(new FormData(form));
+      button.disabled = true;
+      status.textContent = messages.sending ?? '';
+      try {
+        const res = await fetch('/api/devis', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...data, nombre: Number(data.nombre) }),
+        });
+        if (res.ok) {
+          form.hidden = true;
+          sent.hidden = false;
+          sent.focus();
+          return;
+        }
+        status.textContent = messages.error ?? '';
+      } catch {
+        status.textContent = messages.network ?? '';
+      }
+      button.disabled = false;
+    });
+  }
+</script>

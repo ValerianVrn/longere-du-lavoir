@@ -1,0 +1,27 @@
+{
+  "titre_fr": "Meunier",
+  "titre_en": "Meunier",
+  "description_fr": "Une chambre à l'étage de la longère, avec sa salle d'eau. Petit-déjeuner compris, devant la cheminée.",
+  "description_en": "An upstairs room in the longhouse with its own shower room. Breakfast by the fireplace included.",
+  "capacite": 2,
+  "prix_nuit": 85,
+  "acompte_pct": 30,
+  "lit_fr": "Lit 140",
+  "lit_en": "140 cm bed",
+  "equipements_fr": [
+    "Salle d'eau",
+    "Sous les poutres"
+  ],
+  "equipements_en": [
+    "Shower room",
+    "Under the beams"
+  ],
+  "photos": [
+    {
+      "image": "",
+      "alt_fr": "Chambre Meunier, sous les poutres",
+      "alt_en": "Meunier room, under the beams"
+    }
+  ],
+  "ordre": 2
+}

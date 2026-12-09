@@ -1,0 +1,14 @@
+{
+  "titre_fr": "Complète",
+  "titre_en": "Complète",
+  "description_fr": "Jambon, œuf miroir, emmental râpé",
+  "description_en": "Ham, fried egg, grated Emmental",
+  "prix": 9.5,
+  "categorie": "galettes",
+  "allergenes": [
+    "oeufs",
+    "lait"
+  ],
+  "menu_du_jour": false,
+  "ordre": 2
+}

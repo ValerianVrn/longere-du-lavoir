@@ -1,0 +1,39 @@
+---
+import Icon from './Icon.astro';
+import type { Lang } from '../i18n';
+import { bi } from '../i18n';
+
+/** A content photo. Until real photos are supplied, renders a captioned placeholder with the alt text. */
+interface Props {
+  photo: { image: string; alt_fr: string; alt_en: string };
+  lang: Lang;
+  class?: string;
+  eager?: boolean;
+}
+const { photo, lang, class: className = '', eager = false } = Astro.props;
+const alt = bi(lang, photo.alt_fr, photo.alt_en);
+---
+
+{
+  photo.image ? (
+    <img
+      src={photo.image}
+      alt={alt}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      class:list={['w-full object-cover rounded-theme', className]}
+    />
+  ) : (
+    <div
+      role="img"
+      aria-label={alt}
+      class:list={[
+        'flex flex-col items-center justify-center gap-1.5 rounded-theme bg-photo p-3 text-center text-ink',
+        className,
+      ]}
+    >
+      <Icon name="camera" size={28} class="opacity-45" />
+      <span class="max-w-[220px] text-xs leading-4">{alt}</span>
+    </div>
+  )
+}

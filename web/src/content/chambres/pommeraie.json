@@ -1,0 +1,27 @@
+{
+  "titre_fr": "Pommeraie",
+  "titre_en": "Pommeraie",
+  "description_fr": "Une chambre à l'étage de la longère, avec sa salle d'eau. Petit-déjeuner compris, devant la cheminée.",
+  "description_en": "An upstairs room in the longhouse with its own shower room. Breakfast by the fireplace included.",
+  "capacite": 3,
+  "prix_nuit": 110,
+  "acompte_pct": 30,
+  "lit_fr": "Lit 160 + lit d'appoint",
+  "lit_en": "160 cm bed + extra bed",
+  "equipements_fr": [
+    "Salle d'eau",
+    "Côté verger"
+  ],
+  "equipements_en": [
+    "Shower room",
+    "Orchard side"
+  ],
+  "photos": [
+    {
+      "image": "",
+      "alt_fr": "Chambre Pommeraie, côté verger",
+      "alt_en": "Pommeraie room, orchard side"
+    }
+  ],
+  "ordre": 3
+}

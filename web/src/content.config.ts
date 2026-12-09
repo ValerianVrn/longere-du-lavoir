@@ -1,0 +1,184 @@
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+/**
+ * Content edited by the merchant in Pages CMS. Keep aligned with .pages.yml and the i18n files
+ * (skill adding-content-collection). Files are JSON so the API (C#) reads the same source
+ * without a YAML parser: the server is the authority for prices and capacities.
+ */
+
+const base = './src/content';
+
+export const allergenes = [
+  'gluten', 'crustaces', 'oeufs', 'poissons', 'arachides', 'soja', 'lait',
+  'fruits-a-coque', 'celeri', 'moutarde', 'sesame', 'sulfites', 'lupin', 'mollusques',
+] as const;
+
+export const categories = ['menus', 'entrees', 'galettes', 'plats', 'crepes', 'desserts', 'fromages', 'boissons'] as const;
+
+export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
+
+const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure au format HH:MM');
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ');
+const price = z.number().nonnegative().multipleOf(0.01);
+
+const photo = z.object({
+  image: z.string(),
+  alt_fr: z.string().min(1),
+  alt_en: z.string().min(1),
+});
+
+const site = defineCollection({
+  loader: glob({ pattern: 'site.json', base }),
+  schema: z.object({
+    nom: z.string().min(1),
+    accroche_fr: z.string().min(1),
+    accroche_en: z.string().min(1),
+    activite_fr: z.string().min(1),
+    activite_en: z.string().min(1),
+    adresse: z.string().min(1),
+    code_postal: z.string().min(1),
+    ville: z.string().min(1),
+    telephone: z.string().regex(/^\+?[\d ]+$/),
+    email: z.email(),
+    latitude: z.number().min(-90).max(90),
+    longitude: z.number().min(-180).max(180),
+    cuisine: z.string().min(1),
+    gamme_prix: z.string().min(1),
+    reseaux: z.array(z.object({ nom: z.string().min(1), url: z.url() })),
+  }),
+});
+
+const service = z
+  .object({
+    service: z.enum(['midi', 'soir']),
+    debut: time,
+    fin: time,
+    derniere_arrivee: time,
+    pas_minutes: z.number().int().refine((n) => n === 15 || n === 30, 'Pas de 15 ou 30 minutes'),
+    capacite: z.number().int().positive(),
+  })
+  .refine((s) => s.debut <= s.derniere_arrivee && s.derniere_arrivee < s.fin, {
+    message: 'Début ≤ dernière arrivée < fin',
+  });
+
+const horaires = defineCollection({
+  loader: glob({ pattern: 'horaires.json', base }),
+  schema: z.object({
+    jours: z
+      .array(z.object({ jour: z.enum(jours), services: z.array(service) }))
+      .length(7)
+      .refine((j) => j.every((d, i) => d.jour === jours[i]), 'Les sept jours, du lundi au dimanche'),
+    fermetures: z.array(z.object({ date: isoDate, motif_fr: z.string().min(1), motif_en: z.string().min(1) })),
+  }),
+});
+
+const carte = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/carte` }),
+  schema: z.object({
+    titre_fr: z.string().min(1),
+    titre_en: z.string().min(1),
+    description_fr: z.string(),
+    description_en: z.string(),
+    prix: price,
+    categorie: z.enum(categories),
+    allergenes: z.array(z.enum(allergenes)),
+    menu_du_jour: z.boolean(),
+    ordre: z.number().int(),
+  }),
+});
+
+const maison = defineCollection({
+  loader: glob({ pattern: 'maison.json', base }),
+  schema: z.object({
+    titre_fr: z.string().min(1),
+    titre_en: z.string().min(1),
+    paragraphes_fr: z.array(z.string().min(1)).min(1),
+    paragraphes_en: z.array(z.string().min(1)).min(1),
+    photos: z.array(photo),
+    cuisine_titre_fr: z.string().min(1),
+    cuisine_titre_en: z.string().min(1),
+    cuisine_texte_fr: z.string().min(1),
+    cuisine_texte_en: z.string().min(1),
+  }),
+});
+
+const equipe = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/equipe` }),
+  schema: z.object({
+    nom: z.string().min(1),
+    role_fr: z.string().min(1),
+    role_en: z.string().min(1),
+    texte_fr: z.string().min(1),
+    texte_en: z.string().min(1),
+    photo,
+    ordre: z.number().int(),
+  }),
+});
+
+const chambres = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/chambres` }),
+  schema: z.object({
+    titre_fr: z.string().min(1),
+    titre_en: z.string().min(1),
+    description_fr: z.string().min(1),
+    description_en: z.string().min(1),
+    capacite: z.number().int().positive(),
+    prix_nuit: price.positive(),
+    acompte_pct: z.number().int().min(0).max(100),
+    lit_fr: z.string().min(1),
+    lit_en: z.string().min(1),
+    equipements_fr: z.array(z.string().min(1)),
+    equipements_en: z.array(z.string().min(1)),
+    photos: z.array(photo).min(1),
+    ordre: z.number().int(),
+  }),
+});
+
+const paniers = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/paniers` }),
+  schema: z.object({
+    titre_fr: z.string().min(1),
+    titre_en: z.string().min(1),
+    description_fr: z.string(),
+    description_en: z.string(),
+    prix: price.positive(),
+    options: z.array(z.object({ nom_fr: z.string().min(1), nom_en: z.string().min(1), supplement: price })),
+    delai_commande_h: z.number().int().nonnegative(),
+    photo,
+    ordre: z.number().int(),
+  }),
+});
+
+const evenements = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/evenements` }),
+  schema: z.object({
+    titre_fr: z.string().min(1),
+    titre_en: z.string().min(1),
+    description_fr: z.string(),
+    description_en: z.string(),
+    date: isoDate,
+    heure: time,
+    places: z.number().int().positive(),
+    prix: price,
+    ordre: z.number().int(),
+  }),
+});
+
+const avis = defineCollection({
+  loader: glob({ pattern: 'avis.json', base }),
+  schema: z.object({
+    avis: z.array(
+      z.object({
+        auteur: z.string().min(1),
+        note: z.number().int().min(1).max(5),
+        texte_fr: z.string().min(1),
+        texte_en: z.string().min(1),
+        source: z.string().min(1),
+      }),
+    ),
+  }),
+});
+
+export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, avis };

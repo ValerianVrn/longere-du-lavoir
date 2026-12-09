@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { useTranslations, type Lang } from '../i18n';
+import { path } from '../i18n/routes';
+import { getHoraires, getSite } from '../lib/content';
+import { osmUrl } from '../lib/format';
+import { weekSummary } from '../lib/hours';
+import { siteConfig } from '../../site.config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const site = await getSite();
+const horaires = await getHoraires();
+---
+
+<footer class="mt-10 flex flex-col gap-3 border-t border-line bg-surface px-5 pt-7 pb-5 text-sm leading-[21px] text-muted">
+  <span class="font-head text-xl text-ink">{site.nom}</span>
+  <p>
+    {site.adresse}, {site.code_postal} {site.ville}{siteConfig.demo && ` (${t('footer.fictif')})`}<br />
+    {weekSummary(horaires, lang)}
+  </p>
+  <a href={osmUrl(site.latitude, site.longitude)} class="flex h-[140px] flex-col items-center justify-center gap-1.5 rounded-theme bg-photo text-center text-ink">
+    <Icon name="pin" size={28} class="opacity-60" />
+    <span class="text-sm font-semibold">{t('footer.planLink')}</span>
+  </a>
+  <nav aria-label={t('nav.menu')} class="flex flex-wrap gap-x-4">
+    <a href={path('contact', lang)} class="flex min-h-11 items-center">{t('nav.contact')}</a>
+  </nav>
+</footer>

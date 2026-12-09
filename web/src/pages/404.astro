@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { useTranslations } from '../i18n';
+import { path, routes } from '../i18n/routes';
+
+// One bilingual page: SWA serves the same 404 for /en/* paths.
+const fr = useTranslations('fr');
+const en = useTranslations('en');
+const links = (['carte', 'reserver', 'contact'] as const).map((k) => ({ k, fr: path(k, 'fr'), en: path(k, 'en') }));
+---
+
+<Base title={`${fr('notFound.title')} · ${en('notFound.title')}`} description={fr('notFound.text')} alternates={routes.home} pageName={fr('notFound.title')} noindex>
+  <PageIntro title={fr('notFound.title')} intro={fr('notFound.text')}>
+    <ul class="flex flex-col pt-3">
+      {links.map((l) => <li><a class="flex min-h-11 items-center font-semibold text-accent" href={l.fr}>{fr(`nav.${l.k}`)}</a></li>)}
+    </ul>
+    <h2 lang="en" class="m-0 pt-6 text-2xl">{en('notFound.title')}</h2>
+    <p lang="en" class="text-sm text-muted">{en('notFound.text')}</p>
+    <ul lang="en" class="flex flex-col pt-3">
+      {links.map((l) => <li><a class="flex min-h-11 items-center font-semibold text-accent" href={l.en}>{en(`nav.${l.k}`)}</a></li>)}
+    </ul>
+  </PageIntro>
+</Base>

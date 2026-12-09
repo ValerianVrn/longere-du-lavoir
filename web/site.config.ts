@@ -88,6 +88,13 @@ export const siteConfig = {
   demo: true,
   /** Theme used when the visitor has not picked one (or always, when demo = false). */
   theme: 'creperie' as ThemeKey,
+  /** Enabled modules: navigation and home sections follow these flags. */
+  modules: {
+    tables: true,
+    chambres: true,
+    paniers: true,
+    evenements: true,
+  },
 } as const;
 
 export type SiteConfig = typeof siteConfig;
