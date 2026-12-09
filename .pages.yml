@@ -131,6 +131,12 @@ content:
           - { name: fin, label: Fin des retraits, component: heure }
           - { name: pas_minutes, label: Durée d'un créneau (15, 30 ou 60 minutes), type: number, required: true, options: { min: 15, max: 60, step: 15 } }
           - { name: commandes_par_creneau, label: Commandes par créneau, type: number, required: true, options: { min: 1, step: 1 } }
+      - name: chambres
+        label: Arrivée et départ des chambres (toutes les chambres)
+        type: object
+        fields:
+          - { name: arrivee, label: Arrivée à partir de, component: heure }
+          - { name: depart, label: Départ avant, component: heure }
 
   - name: carte
     label: La carte

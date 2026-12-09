@@ -12,9 +12,11 @@ public sealed class RoomNights(IContentCatalog content, TimeProvider clock)
     public const int MaxNights = 14;
     public const int MaxDaysAhead = 365;
 
-    /// <summary>Check-in and check-out times in Paris, used for the stored start/end (retention, admin list).</summary>
-    public static readonly TimeOnly CheckIn = new(16, 0);
-    public static readonly TimeOnly CheckOut = new(11, 0);
+    /// <summary>Check-in time in Paris (content, D7), used for the stored start (admin list, emails).</summary>
+    public TimeOnly CheckIn => TimeOnly.ParseExact(content.Horaires.Chambres.Arrivee, "HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>Check-out time in Paris (content, D7), used for the stored end (retention).</summary>
+    public TimeOnly CheckOut => TimeOnly.ParseExact(content.Horaires.Chambres.Depart, "HH:mm", CultureInfo.InvariantCulture);
 
     public IReadOnlyList<Chambre> All => content.Chambres;
 
@@ -57,9 +59,9 @@ public sealed class RoomNights(IContentCatalog content, TimeProvider clock)
         return departure.DayNumber - arrival.DayNumber > MaxNights ? $"{MaxNights} nuits au plus." : null;
     }
 
-    public static DateTimeOffset Start(DateOnly arrival) => ParisTime.ToUtc(arrival, CheckIn);
+    public DateTimeOffset Start(DateOnly arrival) => ParisTime.ToUtc(arrival, CheckIn);
 
-    public static DateTimeOffset End(DateOnly departure) => ParisTime.ToUtc(departure, CheckOut);
+    public DateTimeOffset End(DateOnly departure) => ParisTime.ToUtc(departure, CheckOut);
 
     /// <summary>Arrival and departure dates (Paris) of a stored stay or block.</summary>
     public static (DateOnly Arrival, DateOnly Departure) Dates(Bookings.Booking b) =>

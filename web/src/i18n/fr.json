@@ -128,6 +128,7 @@
   "chambres.intro": "Trois chambres à l'étage de la longère. Petit-déjeuner compris.",
   "chambres.parNuit": "{prix} la nuit",
   "chambres.petitDej": "petit-déjeuner compris",
+  "chambres.times": "Arrivée à partir de {arrivee} · départ avant {depart}",
   "chambres.personnes": "{n} personnes",
   "chambres.voir": "Voir la chambre",
   "paniers.title": "Paniers à emporter",

@@ -47,7 +47,7 @@ public sealed class RoomCalendarService(
         }
 
         var now = clock.GetUtcNow();
-        var fin = RoomNights.End(end);
+        var fin = rooms.End(end);
         var block = new Booking
         {
             Id = Ids.New("blq"),
@@ -55,7 +55,7 @@ public sealed class RoomCalendarService(
             Type = BookingType.Blocage,
             Statut = BookingStatus.Confirmee,
             RessourceId = room.Id,
-            Debut = RoomNights.Start(start),
+            Debut = rooms.Start(start),
             Fin = fin,
             Quantite = end.DayNumber - start.DayNumber,
             Client = new Client("Dates bloquées", string.Empty, string.Empty, "fr"),

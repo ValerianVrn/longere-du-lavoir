@@ -1,3 +1,4 @@
+using Longere.Api.Services.Chambres;
 using Longere.Api.Services.Content;
 
 namespace Longere.Api.Tests;
@@ -14,6 +15,8 @@ public class ContentCatalogTests
         var catalog = new ContentCatalog(files);
 
         Assert.Equal(7, catalog.Horaires.Jours.Count);
+        Assert.Equal(new TimeOnly(16, 0), new RoomNights(catalog, TimeProvider.System).CheckIn);
+        Assert.Equal(new TimeOnly(11, 0), new RoomNights(catalog, TimeProvider.System).CheckOut);
         Assert.NotEmpty(catalog.Chambres);
         Assert.All(catalog.Chambres, c => Assert.True(c.PrixNuit > 0 && c.AcomptePct is >= 0 and <= 100));
         Assert.NotEmpty(catalog.Paniers);

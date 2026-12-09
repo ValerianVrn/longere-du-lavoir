@@ -16,6 +16,10 @@ Une page pour modifier votre site sans développeur. Le site se met à jour tout
 
 Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
 
+## Heures d'arrivée et de départ des chambres
+
+Dans **Horaires et fermetures**, le bloc **Arrivée et départ des chambres** donne l'heure à partir de laquelle on arrive (16:00) et l'heure avant laquelle on part (11:00). Elles valent pour toutes les chambres et s'affichent sur la page de chaque chambre et dans l'e-mail de confirmation.
+
 ## Fermer une date
 
 1. Menu de gauche : **Horaires et fermetures**.

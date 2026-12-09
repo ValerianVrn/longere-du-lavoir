@@ -20,7 +20,7 @@ namespace Longere.Api.Tests.Fakes;
 /// <summary>The services wired on in-memory stores, a fake clock (Paris time helpers) and test content.</summary>
 public sealed class TestApp
 {
-    public TestApp(string tenantId = "demo", DateTimeOffset? utcNow = null, InMemoryDatabase? db = null, bool demo = true, int pickupCapacity = 2)
+    public TestApp(string tenantId = "demo", DateTimeOffset? utcNow = null, InMemoryDatabase? db = null, bool demo = true, int pickupCapacity = 2, string checkIn = "16:00", string checkOut = "11:00")
     {
         Tenant = Substitute.For<ITenantContext>();
         Tenant.Id.Returns(tenantId);
@@ -29,7 +29,7 @@ public sealed class TestApp
         Db = db ?? new InMemoryDatabase();
         Bookings = new InMemoryBookingStore(Db, Tenant);
         Counters = new InMemoryCounterStore(Db, Tenant);
-        Content = new ContentCatalog(TestContent.Files(pickupCapacity: pickupCapacity));
+        Content = new ContentCatalog(TestContent.Files(pickupCapacity: pickupCapacity, checkIn: checkIn, checkOut: checkOut));
         Mail = new FakeEmailSender();
         MailOptions = new MailOptions { MerchantEmail = "patron@example.test", SiteUrl = "https://site.example" };
         Notifier = new Notifier(Mail, MailOptions, Content, NullLogger<Notifier>.Instance);
@@ -161,7 +161,7 @@ public sealed class TestApp
 /// <summary>Small, stable content for rule tests (independent of the demo content the merchant edits).</summary>
 public static class TestContent
 {
-    public static Dictionary<string, string> Files(int capacity = 10, int pickupCapacity = 2)
+    public static Dictionary<string, string> Files(int capacity = 10, int pickupCapacity = 2, string checkIn = "16:00", string checkOut = "11:00")
     {
         string Day(string jour, bool midi, bool soir)
         {
@@ -184,7 +184,7 @@ public static class TestContent
         return new()
         {
             ["site.json"] = """{"nom":"La Longère","telephone":"+33 2 00 00 00 00","email":"contact@site.example","adresse":"2 chemin","code_postal":"56999","ville":"Kerbrenn","accroche_fr":"x","accroche_en":"x","activite_fr":"x","activite_en":"x","latitude":47,"longitude":-3,"cuisine":"x","gamme_prix":"€€","reseaux":[]}""",
-            ["horaires.json"] = $$"""{"jours":[{{jours}}],"fermetures":[{"date":"2026-12-25","motif_fr":"Noël","motif_en":"Christmas"}],"retrait":{"jours":["vendredi","samedi"],"debut":"17:00","fin":"19:00","pas_minutes":30,"commandes_par_creneau":{{pickupCapacity}} } }""",
+            ["horaires.json"] = $$"""{"jours":[{{jours}}],"fermetures":[{"date":"2026-12-25","motif_fr":"Noël","motif_en":"Christmas"}],"retrait":{"jours":["vendredi","samedi"],"debut":"17:00","fin":"19:00","pas_minutes":30,"commandes_par_creneau":{{pickupCapacity}} },"chambres":{"arrivee":"{{checkIn}}","depart":"{{checkOut}}"} }""",
             ["chambres/lavandiere.json"] = """{"titre_fr":"Lavandière","titre_en":"Lavandière","capacite":2,"prix_nuit":95,"acompte_pct":30}""",
             ["chambres/meunier.json"] = """{"titre_fr":"Meunier","titre_en":"Meunier","capacite":2,"prix_nuit":85.5,"acompte_pct":30}""",
             ["paniers/galettes.json"] = """{"titre_fr":"Galettes, lot de 6","titre_en":"Galettes, pack of 6","prix":21,"options":[{"nom_fr":"Complète","nom_en":"Ham","supplement":0},{"nom_fr":"Andouille","nom_en":"Andouille","supplement":2},{"nom_fr":"Champignons","nom_en":"Mushrooms","supplement":1,"epuise":true}],"delai_commande_h":23}""",

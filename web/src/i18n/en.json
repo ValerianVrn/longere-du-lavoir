@@ -128,6 +128,7 @@
   "chambres.intro": "Three upstairs rooms in the longhouse. Breakfast included.",
   "chambres.parNuit": "{prix} per night",
   "chambres.petitDej": "breakfast included",
+  "chambres.times": "Check-in from {arrivee} · check-out by {depart}",
   "chambres.personnes": "{n} people",
   "chambres.voir": "See the room",
   "paniers.title": "Takeaway baskets",

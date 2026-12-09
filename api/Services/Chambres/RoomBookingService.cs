@@ -152,7 +152,7 @@ public sealed class RoomBookingService(
     private Booking NewBooking(RoomBookingRequest r, Chambre room, DateOnly arrival, DateOnly departure, StayPrice price)
     {
         var now = clock.GetUtcNow();
-        var fin = RoomNights.End(departure);
+        var fin = rooms.End(departure);
         return new Booking
         {
             Id = Ids.New(),
@@ -160,7 +160,7 @@ public sealed class RoomBookingService(
             Type = BookingType.Chambre,
             Statut = BookingStatus.EnAttentePaiement,
             RessourceId = room.Id,
-            Debut = RoomNights.Start(arrival),
+            Debut = rooms.Start(arrival),
             Fin = fin,
             Quantite = r.Personnes,
             // The stay itself (nights × price) is kept for the merchant; the amount charged online is the deposit.

@@ -157,8 +157,8 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
                 ? $"We have received your request:\n{summary}\n\nThe restaurant will confirm by email, usually within the hour."
                 : $"Nous avons bien reçu votre demande :\n{summary}\n\nLe restaurant vous confirme par e-mail, en général dans l'heure.",
             BookingStatus.Confirmee when b.Type == BookingType.Chambre => en
-                ? $"Your stay is confirmed:\n{summary}\nDeposit paid online: {Euros(b.MontantCentimes, true)}. Balance to pay on site: {Euros(StayTotal(b) - b.MontantCentimes, true)}.\n\nCancellation: the deposit is refunded if you cancel 7 days or more before arrival.\n\nSee you soon!"
-                : $"Votre séjour est confirmé :\n{summary}\nAcompte payé en ligne : {Euros(b.MontantCentimes, false)}. Solde à régler sur place : {Euros(StayTotal(b) - b.MontantCentimes, false)}.\n\nAnnulation : l'acompte est remboursé si vous annulez 7 jours ou plus avant l'arrivée.\n\nÀ bientôt !",
+                ? $"Your stay is confirmed:\n{summary}\nDeposit paid online: {Euros(b.MontantCentimes, true)}. Balance to pay on site: {Euros(StayTotal(b) - b.MontantCentimes, true)}.\n{StayTimes(true)}\n\nCancellation: the deposit is refunded if you cancel 7 days or more before arrival.\n\nSee you soon!"
+                : $"Votre séjour est confirmé :\n{summary}\nAcompte payé en ligne : {Euros(b.MontantCentimes, false)}. Solde à régler sur place : {Euros(StayTotal(b) - b.MontantCentimes, false)}.\n{StayTimes(false)}\n\nAnnulation : l'acompte est remboursé si vous annulez 7 jours ou plus avant l'arrivée.\n\nÀ bientôt !",
             BookingStatus.Confirmee when b.Type == BookingType.Panier => en
                 ? $"Your order is paid and confirmed:\n{summary}{paid}\n\nCollect it at the longère, at the time you chose. See you soon!"
                 : $"Votre commande est payée et confirmée :\n{summary}{paid}\n\nÀ retirer à la longère au créneau choisi. À bientôt !",
@@ -222,6 +222,22 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
             Réf. {b.Id}
             """;
         return new EmailMessage(new EmailAddress(options.MerchantEmail), $"{kind} : {Summary(b, false)}", text, new EmailAddress(b.Client.Email, b.Client.Nom));
+    }
+
+    /// <summary>Check-in and check-out times from the content (D7).</summary>
+    private string StayTimes(bool english)
+    {
+        var times = content.Horaires.Chambres;
+        return english
+            ? $"Check-in from {times.Arrivee}, check-out by {times.Depart}."
+            : $"Arrivée à partir de {FrenchHour(times.Arrivee)}, départ avant {FrenchHour(times.Depart)}.";
+    }
+
+    /// <summary>"16:00" → "16 h", "15:30" → "15 h 30".</summary>
+    private static string FrenchHour(string hhmm)
+    {
+        var (h, m) = (int.Parse(hhmm[..2], CultureInfo.InvariantCulture), hhmm[3..]);
+        return m == "00" ? $"{h} h" : $"{h} h {m}";
     }
 
     /// <summary>Full price of a stay (nights × price per night), stored as its line; the amount paid online is the deposit.</summary>
