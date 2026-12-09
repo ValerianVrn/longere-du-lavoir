@@ -1,0 +1,37 @@
+{
+  "titre_fr": "Menu de Noël",
+  "titre_en": "Christmas menu",
+  "description_fr": "Servi midi et soir du 18 au 31 décembre, sauf le 25.",
+  "description_en": "Served lunch and dinner from 18 to 31 December, except on the 25th.",
+  "prix": 32,
+  "plats": [
+    {
+      "nom_fr": "Six huîtres du golfe, pain de seigle et beurre demi-sel",
+      "nom_en": "Six oysters from the gulf, rye bread and salted butter",
+      "allergenes": [
+        "mollusques",
+        "gluten",
+        "lait"
+      ]
+    },
+    {
+      "nom_fr": "Galette de sarrasin aux noix de Saint-Jacques et fondue de poireaux",
+      "nom_en": "Buckwheat galette with scallops and melted leeks",
+      "allergenes": [
+        "mollusques",
+        "lait"
+      ]
+    },
+    {
+      "nom_fr": "Crêpe flambée au lambig, glace caramel au beurre salé",
+      "nom_en": "Crêpe flambéed with lambig, salted butter caramel ice cream",
+      "allergenes": [
+        "gluten",
+        "oeufs",
+        "lait"
+      ]
+    }
+  ],
+  "debut": "2026-12-01",
+  "fin": "2026-12-31"
+}

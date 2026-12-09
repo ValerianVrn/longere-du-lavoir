@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, optionalImage, paniersSchema, photo, price } from './lib/schemas';
+import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, menuFeteSchema, optionalImage, paniersSchema, photo, price } from './lib/schemas';
 
 export { allergenes, categories };
 
@@ -51,6 +51,7 @@ const service = z
     fin: time,
     derniere_arrivee: time,
     pas_minutes: z.number().int().refine((n) => n === 15 || n === 30, 'Pas de 15 ou 30 minutes'),
+    /** Covers for the whole service (lunch or dinner), shared by all its arrival slots (spec 15.1). */
     capacite: z.number().int().positive(),
   })
   .refine((s) => s.debut <= s.derniere_arrivee && s.derniere_arrivee < s.fin, {
@@ -77,12 +78,20 @@ const horaires = defineCollection({
       .refine((r) => r.debut < r.fin, { message: 'Début avant fin' }),
     /** Room check-in (from) and check-out (by) times, the same for every room (D7). */
     chambres: z.strictObject({ arrivee: time, depart: time }),
+    /** Most covers in one table booking; larger groups ask for a quote (spec 15.1). */
+    couverts_max: z.number().int().positive(),
   }),
 });
 
 const carte = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/carte` }),
   schema: carteSchema,
+});
+
+/** Festive menus (I7), shown on the menu page while current. */
+const menus_fetes = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/menus-fetes` }),
+  schema: menuFeteSchema,
 });
 
 const maison = defineCollection({
@@ -148,6 +157,8 @@ const annonces = defineCollection({
       /** Optional link, a page of the site ("/carte") or a full address ("https://…"). */
       lien_fr: link,
       lien_en: link,
+      /** Shows a "Book a table" link next to the banner (I7). */
+      reserver: z.boolean(),
       debut: isoDate,
       fin: isoDate,
     })
@@ -208,4 +219,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, annonces, avis, credits, legal };
+export const collections = { site, horaires, carte, menus_fetes, maison, equipe, chambres, paniers, evenements, annonces, avis, credits, legal };

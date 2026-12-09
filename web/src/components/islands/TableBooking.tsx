@@ -16,19 +16,20 @@ interface Props {
   closures: string[];
   phone: { href: string; label: string };
   homeHref: string;
-  /** Group quote form, for more than MAX_COVERS people (F5). */
+  /** Group quote form, for more than maxCovers people (F5). */
   groupHref: string;
+  /** Most covers in one booking (horaires.json couverts_max); the server checks it too. */
+  maxCovers: number;
   specialRequests: string[];
 }
 
 const DAYS_SHOWN = 6;
-const MAX_COVERS = 12;
 
 function fill(text: string, params: Record<string, string | number>): string {
   return Object.entries(params).reduce((s, [k, v]) => s.replaceAll(`{${k}}`, String(v)), text);
 }
 
-export default function TableBooking({ lang, t, openWeekdays, closures, phone, homeHref, groupHref, specialRequests }: Props) {
+export default function TableBooking({ lang, t, openWeekdays, closures, phone, homeHref, groupHref, maxCovers, specialRequests }: Props) {
   const days = useMemo(() => {
     const list: string[] = [];
     const today = parisToday();
@@ -43,7 +44,7 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
   const [availability, setAvailability] = useState<Availability | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [slot, setSlot] = useState<string | null>(null);
-  const [covers, setCovers] = useState(2);
+  const [covers, setCovers] = useState(Math.min(2, maxCovers));
   const [tags, setTags] = useState<string[]>([]);
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
   const [error, setError] = useState('');
@@ -284,8 +285,8 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
             <button
               type="button"
               aria-label={t['reserver.more']}
-              disabled={covers >= MAX_COVERS}
-              onClick={() => setCovers((n) => Math.min(MAX_COVERS, n + 1))}
+              disabled={covers >= maxCovers}
+              onClick={() => setCovers((n) => Math.min(maxCovers, n + 1))}
               class="size-12 cursor-pointer rounded-full border-[1.5px] border-field-line bg-surface text-[22px] text-ink disabled:opacity-40"
             >
               +
@@ -294,10 +295,10 @@ export default function TableBooking({ lang, t, openWeekdays, closures, phone, h
         </div>
         <p
           aria-live="polite"
-          class={`rounded-theme border-[1.5px] px-3.5 py-3 text-[15px] leading-[21px] ${covers >= MAX_COVERS ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-ink'}`}
+          class={`rounded-theme border-[1.5px] px-3.5 py-3 text-[15px] leading-[21px] ${covers >= maxCovers ? 'border-accent bg-accent text-on-accent' : 'border-line bg-surface text-ink'}`}
         >
-          {fill(covers >= MAX_COVERS ? t['reserver.groupsMax']! : t['reserver.groups']!, { n: MAX_COVERS })}{' '}
-          <a href={groupHref} class={`font-bold underline ${covers >= MAX_COVERS ? 'text-on-accent' : 'text-accent'}`}>
+          {fill(covers >= maxCovers ? t['reserver.groupsMax']! : t['reserver.groups']!, { n: maxCovers })}{' '}
+          <a href={groupHref} class={`font-bold underline ${covers >= maxCovers ? 'text-on-accent' : 'text-accent'}`}>
             {t['reserver.groupsLink']}
           </a>
         </p>

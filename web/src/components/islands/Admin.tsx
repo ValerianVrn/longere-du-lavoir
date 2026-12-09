@@ -24,7 +24,7 @@ type Item = {
 };
 type Tiles = { date: string; couvertsMidi: number; couvertsSoir: number; arriveesChambres: number; paniersDate: string; paniersAPreparer: number };
 type Overview = { periode: Period; du: string; au: string; tuiles: Tiles; demandes: Item[] };
-type Period = 'jour' | '7j' | '30j';
+type Period = 'jour' | 'demain' | '7j' | '30j';
 type Tab = 'todo' | 'all' | Kind;
 type Ask = { id: string; action: 'confirmee' | 'refusee' };
 
@@ -34,7 +34,54 @@ interface Props {
   rooms: boolean;
 }
 
-const KIND: Record<Kind, string> = { table: 'Table', chambre: 'Chambre', panier: 'Panier', evenement: 'Soirée', devis: 'Devis' };
+/**
+ * One fixed tint per type, the same in every theme (I5): light background, dark text (contrast checked ≥ 4.5:1),
+ * plus an icon so the type never relies on colour alone. `dot` is the tab buttons' colour mark.
+ */
+const KIND: Record<Kind, { label: string; tint: string; dot: string; icon: string }> = {
+  table: {
+    label: 'Table',
+    tint: 'bg-[#DBEAFE] text-[#1E3A8A]',
+    dot: 'bg-[#2563EB]',
+    icon: 'M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 7h3',
+  },
+  chambre: {
+    label: 'Chambre',
+    tint: 'bg-[#EDE9FE] text-[#4C1D95]',
+    dot: 'bg-[#7C3AED]',
+    icon: 'M3 5v14M3 15h18v4M21 15v-3a3 3 0 0 0-3-3h-8v6M6.5 12h1',
+  },
+  panier: {
+    label: 'Panier',
+    tint: 'bg-[#DCFCE7] text-[#14532D]',
+    dot: 'bg-[#16A34A]',
+    icon: 'M5 9h14l-1.5 10.5a1 1 0 0 1-1 .5h-9a1 1 0 0 1-1-.5zM9 9l3-5 3 5',
+  },
+  evenement: {
+    label: 'Soirée',
+    tint: 'bg-[#FEF3C7] text-[#78350F]',
+    dot: 'bg-[#D97706]',
+    icon: 'M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM21 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+  },
+  devis: {
+    label: 'Devis',
+    tint: 'bg-[#FFE4E6] text-[#881337]',
+    dot: 'bg-[#E11D48]',
+    icon: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6',
+  },
+};
+
+function KindLabel({ kind }: { kind: Kind }) {
+  const k = KIND[kind];
+  return (
+    <span class={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[13px] font-semibold whitespace-nowrap ${k.tint}`}>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d={k.icon} />
+      </svg>
+      {k.label}
+    </span>
+  );
+}
 const TABS: { k: Tab; label: string }[] = [
   { k: 'todo', label: 'À traiter' },
   { k: 'all', label: 'Tout' },
@@ -46,6 +93,7 @@ const TABS: { k: Tab; label: string }[] = [
 ];
 const PERIODS: { k: Period; label: string }[] = [
   { k: 'jour', label: "Aujourd'hui" },
+  { k: 'demain', label: 'Demain' },
   { k: '7j', label: '7 jours' },
   { k: '30j', label: '30 jours' },
 ];
@@ -280,7 +328,11 @@ export default function Admin({ demo, rooms }: Props) {
   groups.sort((a, b) => (a.key === 'devis' ? 1 : b.key === 'devis' ? -1 : 0));
 
   const tiles = data?.tuiles;
-  const basketDay = tiles && (tiles.paniersDate === today ? "aujourd'hui" : formatDay(tiles.paniersDate, 'fr', { weekday: 'long' }));
+  const tomorrow = addDays(today, 1);
+  const dayWord = (d: string) => (d === today ? "aujourd'hui" : d === tomorrow ? 'demain' : formatDay(d, 'fr', { weekday: 'long' }));
+  const basketDay = tiles && dayWord(tiles.paniersDate);
+  // With "Demain" the tiles are tomorrow's (I4): their labels say so.
+  const onTomorrow = tiles?.date === tomorrow;
 
   return (
     <div class="flex flex-col gap-4 px-5 pt-[18px] pb-7 lg:mx-auto lg:grid lg:w-full lg:max-w-[1200px] lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:px-10 lg:pt-10">
@@ -309,7 +361,10 @@ export default function Admin({ demo, rooms }: Props) {
                   selected ? 'border-accent bg-accent text-on-accent' : 'border-field-line bg-surface text-ink'
                 }`}
               >
-                {tb.label}
+                <span class="flex items-center gap-2">
+                  {tb.k in KIND && <span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ring-2 ring-surface ${KIND[tb.k as Kind].dot}`} />}
+                  {tb.label}
+                </span>
                 <span class={`min-w-7 rounded-full px-2 py-0.5 text-center text-sm ${selected ? 'bg-on-accent/20' : 'bg-soft'}`}>{data ? count(tb.k) : '·'}</span>
               </button>
             );
@@ -335,7 +390,7 @@ export default function Admin({ demo, rooms }: Props) {
             <span id="periode" class="text-sm text-muted first-letter:uppercase">
               Période : {data ? periodText(data) : '…'}
             </span>
-            <div role="group" aria-labelledby="periode" class="grid grid-cols-3 gap-1.5 lg:flex">
+            <div role="group" aria-labelledby="periode" class="grid grid-cols-2 gap-1.5 lg:flex">
               {PERIODS.map((p) => (
                 <button
                   key={p.k}
@@ -356,9 +411,9 @@ export default function Admin({ demo, rooms }: Props) {
         {tiles && (
           <dl class="order-2 m-0 hidden grid-cols-4 gap-4 lg:order-none lg:grid">
             {[
-              ['Couverts ce midi', tiles.couvertsMidi],
-              ['Couverts ce soir', tiles.couvertsSoir],
-              ["Arrivées chambres aujourd'hui", tiles.arriveesChambres],
+              [onTomorrow ? 'Couverts demain midi' : 'Couverts ce midi', tiles.couvertsMidi],
+              [onTomorrow ? 'Couverts demain soir' : 'Couverts ce soir', tiles.couvertsSoir],
+              [`Arrivées chambres ${onTomorrow ? 'demain' : "aujourd'hui"}`, tiles.arriveesChambres],
               [`Paniers à préparer ${basketDay}`, tiles.paniersAPreparer],
             ].map(([label, n]) => (
               <div key={label} class="flex flex-col-reverse gap-1 rounded-theme border border-line bg-surface p-4">
@@ -399,7 +454,7 @@ export default function Admin({ demo, rooms }: Props) {
                       </div>
                     </td>
                     <td class="border-b border-line px-3 py-3.5 align-top">
-                      <span class="rounded-full bg-soft px-2.5 py-1 text-[13px] font-semibold">{KIND[i.type]}</span>
+                      <KindLabel kind={i.type} />
                     </td>
                     <td class="border-b border-line px-3 py-3.5 align-top">
                       <div class="flex flex-col">
@@ -428,7 +483,7 @@ export default function Admin({ demo, rooms }: Props) {
                     <li key={i.id} class={`flex flex-col gap-2.5 rounded-theme bg-surface p-4 ${isTodo(i) ? 'border-2 border-accent' : 'border border-line'}`}>
                       <div class="flex items-baseline justify-between gap-2">
                         <span class="text-lg font-bold">{when(i)}</span>
-                        <span class="rounded-full bg-soft px-2.5 py-1 text-[13px] font-semibold">{KIND[i.type]}</span>
+                        <KindLabel kind={i.type} />
                       </div>
                       <div class="flex flex-col gap-0.5">
                         <span class="text-base font-semibold">{i.nom}</span>

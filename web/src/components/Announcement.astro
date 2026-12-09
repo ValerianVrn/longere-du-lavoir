@@ -1,5 +1,7 @@
 ---
-import { bi, type Lang } from '../i18n';
+import { siteConfig } from '../../site.config';
+import { bi, useTranslations, type Lang } from '../i18n';
+import { path } from '../i18n/routes';
 import { getAnnonces } from '../lib/content';
 
 /**
@@ -11,6 +13,7 @@ interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
+const t = useTranslations(lang);
 const today = new Date().toISOString().slice(0, 10);
 const annonces = await getAnnonces(today);
 const shown = annonces.find((a) => a.data.debut <= today);
@@ -23,27 +26,41 @@ const shown = annonces.find((a) => a.data.debut <= today);
         const href = bi(lang, a.lien_fr, a.lien_en);
         const texte = bi(lang, a.texte_fr, a.texte_en);
         const Tag = href ? 'a' : 'p';
+        // Optional "Book a table" link next to the banner (I7): a sibling, links can't nest.
+        const book = a.reserver && siteConfig.modules.tables;
         return (
-          <Tag
-            href={href || undefined}
+          <div
             data-debut={a.debut}
             data-fin={a.fin}
             hidden={shown?.id !== id}
-            class="flex min-h-11 items-center gap-2.5 bg-soft px-4 py-2.5 text-sm leading-5 text-ink no-underline lg:justify-center lg:gap-3 lg:px-[max(2.5rem,calc((100%-1200px)/2+2.5rem))] lg:text-[15px]"
+            class="flex items-stretch bg-soft lg:justify-center lg:px-[max(2.5rem,calc((100%-1200px)/2+2.5rem))]"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
-              <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z" />
-            </svg>
-            <span class="flex-1 lg:flex-none">
-              <strong>{bi(lang, a.titre_fr, a.titre_en)}</strong>
-              {texte && ` · ${texte}`}
-            </span>
-            {href && (
-              <span aria-hidden="true" class="font-bold text-accent">
-                ›
+            <Tag
+              href={href || undefined}
+              class:list={['flex min-h-11 items-center gap-2.5 py-2.5 pl-4 text-sm leading-5 text-ink no-underline lg:gap-3 lg:pl-0 lg:text-[15px]', book ? 'flex-1 pr-2 lg:flex-none' : 'flex-1 pr-4 lg:flex-none lg:pr-0']}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+                <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z" />
+              </svg>
+              <span class="flex-1 lg:flex-none">
+                <strong>{bi(lang, a.titre_fr, a.titre_en)}</strong>
+                {texte && ` · ${texte}`}
               </span>
+              {href && (
+                <span aria-hidden="true" class="font-bold text-accent">
+                  ›
+                </span>
+              )}
+            </Tag>
+            {book && (
+              <a
+                href={path('reserver', lang)}
+                class="ml-1 flex min-h-11 shrink-0 items-center self-center border-l border-line px-4 text-sm font-bold text-accent underline lg:ml-4 lg:text-[15px]"
+              >
+                {t('annonce.reserver')}
+              </a>
             )}
-          </Tag>
+          </div>
         );
       })}
     </div>

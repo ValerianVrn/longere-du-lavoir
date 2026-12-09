@@ -1,6 +1,6 @@
 import { z } from 'astro/zod';
-import type { CollectionEntry } from 'astro:content';
-import { carteSchema, equipeSchema, maisonSchema, paniersSchema } from './schemas';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { carteSchema, equipeSchema, maisonSchema, menuFeteSchema, paniersSchema } from './schemas';
 import { siteConfig, themes, type ThemeKey } from '../../site.config';
 import { getMaison, getOrdered, getSite } from './content';
 
@@ -20,10 +20,11 @@ const variantSchema = z.strictObject({
   maison: maisonSchema.omit({ photo_accueil: true, photos: true }),
   equipe: z.array(equipeSchema),
   carte: z.record(z.string(), carteSchema),
+  menus_fetes: z.record(z.string(), menuFeteSchema),
   paniers: z.record(z.string(), paniersSchema),
 });
 
-type Entry<C extends 'carte' | 'paniers' | 'equipe'> = { id: string; data: CollectionEntry<C>['data'] };
+type Entry<C extends 'carte' | 'menus_fetes' | 'paniers' | 'equipe'> = { id: string; data: CollectionEntry<C>['data'] };
 
 export interface Variant {
   theme: ThemeKey;
@@ -31,10 +32,14 @@ export interface Variant {
   maison: z.infer<typeof variantSchema>['maison'];
   equipe: Entry<'equipe'>[];
   carte: Entry<'carte'>[];
+  /** Festive menus (I7), by start date; the page keeps those current in the browser. */
+  menusFetes: Entry<'menus_fetes'>[];
   paniers: Entry<'paniers'>[];
 }
 
 const files = import.meta.glob<{ default: unknown }>('../demo/*.json', { eager: true });
+
+const byStart = <T extends { data: { debut: string } }>(list: T[]) => list.sort((a, b) => a.data.debut.localeCompare(b.data.debut));
 
 const byOrder = <T extends { data: { ordre: number } }>(list: T[]) => list.sort((a, b) => a.data.ordre - b.data.ordre);
 
@@ -48,6 +53,7 @@ export async function getVariants(): Promise<Variant[]> {
     maison,
     equipe: await getOrdered('equipe'),
     carte: await getOrdered('carte'),
+    menusFetes: byStart(await getCollection('menus_fetes')),
     paniers: await getOrdered('paniers'),
   };
   if (!siteConfig.demo) return [base];
@@ -63,6 +69,7 @@ export async function getVariants(): Promise<Variant[]> {
         maison: v.maison,
         equipe: byOrder(v.equipe.map((data, i) => ({ id: `${theme}-${i}`, data }))),
         carte: byOrder(Object.entries(v.carte).map(([id, data]) => ({ id, data }))),
+        menusFetes: byStart(Object.entries(v.menus_fetes).map(([id, data]) => ({ id, data }))),
         paniers: byOrder(Object.entries(v.paniers).map(([id, data]) => ({ id, data }))),
       },
     ];

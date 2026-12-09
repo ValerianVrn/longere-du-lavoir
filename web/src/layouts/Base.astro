@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import DemoBar from '../components/DemoBar.astro';
+import AdminBar from '../components/AdminBar.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { siteConfig, themes } from '../../site.config';
@@ -20,9 +21,11 @@ interface Props {
   noindex?: boolean;
   /** schema.org nodes for this page (built in src/lib/jsonld.ts). */
   jsonLd?: JsonLd | JsonLd[];
+  /** Merchant space (/admin, I3): its own bar instead of the site header, no footer. */
+  admin?: boolean;
 }
 
-const { title, description, alternates, pageName, noindex = false, jsonLd } = Astro.props;
+const { title, description, alternates, pageName, noindex = false, jsonLd, admin = false } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const site = await getSite();
 const canonical = new URL(alternates[lang], siteConfig.url).href;
@@ -84,11 +87,11 @@ const themeKeys = JSON.stringify(Object.keys(themes));
   <body class="min-h-dvh">
     <div class="mx-auto flex min-h-dvh max-w-3xl flex-col bg-bg lg:max-w-none">
       {siteConfig.demo && <DemoBar lang={lang} />}
-      <Header lang={lang} alternates={alternates} siteName={site.nom} pageName={pageName} />
+      {admin ? <AdminBar siteName={site.nom} /> : <Header lang={lang} alternates={alternates} siteName={site.nom} pageName={pageName} />}
       <main id="contenu" class="flex-1">
         <slot />
       </main>
-      <Footer lang={lang} />
+      {!admin && <Footer lang={lang} />}
     </div>
   </body>
 </html>

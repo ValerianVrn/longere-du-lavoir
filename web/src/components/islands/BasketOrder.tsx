@@ -17,6 +17,8 @@ export type Product = {
   choix: string;
   options: { nom: string; supplement: number; epuise: boolean }[];
   delai: number;
+  /** Optimised 120 px photo for the desktop lines (I9); null without a photo. */
+  photo: { src: string; srcset: string; alt: string } | null;
 };
 type Line = { produit: string; quantite: number; option: number | null };
 type Slot = { heure: string; fin: string; debut: string; restant: number };
@@ -284,7 +286,14 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
         {lines.map((l, i) => {
           const p = byId.get(l.produit)!;
           return (
-            <div key={`${l.produit}-${i}`} class="flex flex-col gap-2.5 rounded-theme border border-line bg-surface p-3.5 lg:gap-3 lg:p-[18px]">
+            <div
+              key={`${l.produit}-${i}`}
+              class={`rounded-theme border border-line bg-surface p-3.5 lg:p-[18px] ${p.photo ? 'lg:grid lg:grid-cols-[120px_minmax(0,1fr)] lg:items-start lg:gap-5' : ''}`}
+            >
+              {p.photo && (
+                <img src={p.photo.src} srcset={p.photo.srcset} alt={p.photo.alt} width={120} height={120} loading="lazy" decoding="async" class="hidden size-[120px] rounded-theme object-cover lg:block" />
+              )}
+              <div class="flex flex-col gap-2.5 lg:gap-3">
               <div class="flex items-baseline justify-between gap-2 lg:gap-4 lg:text-lg">
                 <span class="font-semibold">{p.titre}</span>
                 <span class="font-semibold whitespace-nowrap lg:font-bold">{euros(unit(l) * l.quantite, lang)}</span>
@@ -327,6 +336,7 @@ export default function BasketOrder({ lang, t, products: allProducts, phone, dem
                 <button type="button" class={stepper} aria-label={fill(t['panier.more'], { nom: p.titre })} disabled={l.quantite >= MAX_QTY} onClick={() => setQty(i, l.quantite + 1)}>
                   +
                 </button>
+              </div>
               </div>
             </div>
           );

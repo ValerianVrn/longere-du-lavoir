@@ -22,6 +22,34 @@ public class TableBookingTests
     }
 
     [Fact]
+    public async Task Capacity_is_for_the_whole_service_not_per_arrival_slot()
+    {
+        // Capacity 10 covers per service (I1): 6 at 19:00 leave 4 for the whole dinner, lunch untouched.
+        var b = await app.CreateTableAsync(TestApp.TableRequest(heure: "19:00", couverts: 6));
+
+        Assert.Equal([new Verrou("table:2026-12-10:soir", 6)], b.Verrous);
+        var availability = await app.Tables.AvailabilityAsync(new DateOnly(2026, 12, 10), CancellationToken.None);
+        Assert.All(availability!.Services.Single(s => s.Service == "soir").Creneaux, c => Assert.Equal(4, c.Restant));
+        Assert.All(availability.Services.Single(s => s.Service == "midi").Creneaux, c => Assert.Equal(10, c.Restant));
+        Assert.IsType<TableBookingResult.Full>(await app.Tables.CreateAsync(TestApp.TableRequest(heure: "20:30", couverts: 5), CancellationToken.None));
+        Assert.IsType<TableBookingResult.Created>(await app.Tables.CreateAsync(TestApp.TableRequest(heure: "12:00", couverts: 10), CancellationToken.None));
+    }
+
+    [Fact]
+    public void Counter_key_is_per_date_and_service() =>
+        Assert.Equal("table:2026-12-10:midi", TableSlots.CounterKey(new DateOnly(2026, 12, 10), "midi"));
+
+    [Fact]
+    public void Maximum_covers_per_booking_comes_from_the_content()
+    {
+        var app8 = new TestApp(coversMax: 8);
+
+        Assert.True(app8.Tables.Validate(TestApp.TableRequest(couverts: 8)).IsValid);
+        Assert.Contains("couverts", app8.Tables.Validate(TestApp.TableRequest(couverts: 9)).Errors.Keys);
+        Assert.Equal(8, app8.Content.Horaires.CouvertsMax);
+    }
+
+    [Fact]
     public async Task Customer_gets_request_received_and_merchant_gets_the_request()
     {
         await app.CreateTableAsync(TestApp.TableRequest(langue: "en"));
@@ -60,7 +88,7 @@ public class TableBookingTests
         var result = await app.Tables.CreateAsync(TestApp.TableRequest(couverts: 2), CancellationToken.None);
 
         Assert.IsType<TableBookingResult.Full>(result);
-        var used = await app.Capacity.UsedAsync([TableSlots.CounterKey(new DateOnly(2026, 12, 10), new TimeOnly(19, 30))], CancellationToken.None);
+        var used = await app.Capacity.UsedAsync([TableSlots.CounterKey(new DateOnly(2026, 12, 10), "soir")], CancellationToken.None);
         Assert.Equal(10, used.Values.Single());
     }
 

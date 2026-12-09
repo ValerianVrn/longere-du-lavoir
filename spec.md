@@ -81,7 +81,7 @@ swa-cli.config.json
 | --- | --- | --- | --- |
 | P1 | visiteur | voir l'accueil | accroche, horaires du jour, boutons Réserver / Appeler (`tel:`) / Itinéraire, 3 avis ; bandeau « Site de démonstration » visible |
 | P2 | visiteur | consulter la carte | plats groupés par catégorie, prix en €, allergènes (liste des 14), menu du jour s'il existe |
-| P3 | visiteur | réserver une table | un écran : jour (6 puces), créneau midi/soir (complets barrés et désactivés), couverts (1 à 12), coordonnées, demandes particulières facultatives (3 puces : chaise haute, poussette, fauteuil roulant, + note) ; pas de puce allergie, mais la mention « Allergie ou régime : appelez-nous » avec le lien `tel:` ; écran « Demande envoyée » et mail « demande reçue » |
+| P3 | visiteur | réserver une table | un écran : jour (6 puces), créneau midi/soir (complets barrés et désactivés), couverts (1 à `couverts_max`, 12 dans la démo, modifiable ; capacité `capacite` par service midi ou soir, tous créneaux confondus, spec 15.1), coordonnées, demandes particulières facultatives (3 puces : chaise haute, poussette, fauteuil roulant, + note) ; pas de puce allergie, mais la mention « Allergie ou régime : appelez-nous » avec le lien `tel:` ; écran « Demande envoyée » et mail « demande reçue » |
 | P4 | visiteur | réserver une chambre | calendrier des nuits libres, choix des dates, récapitulatif avec acompte, paiement Stripe ; mail de confirmation après paiement |
 | P5 | visiteur | commander un panier | catalogue, options, créneau de retrait, panier, paiement Stripe ; commande refusée après la date limite |
 | P6 | visiteur | réserver une soirée | liste des événements à venir, places restantes, réservation de N places |
@@ -117,7 +117,7 @@ swa-cli.config.json
 | Collection | Fichier | Champs principaux |
 | --- | --- | --- |
 | site | `content/site.yml` | nom, adresse, téléphone, email, coordonnées GPS, réseaux, `demo` (bool) |
-| horaires | `content/horaires.yml` | par jour : services (`midi`, `soir`), heure début/fin, pas en minutes, capacité en couverts ; fermetures exceptionnelles (date, motif) |
+| horaires | `content/horaires.yml` | par jour : services (`midi`, `soir`), heure début/fin, pas en minutes, capacité en couverts pour tout le service ; nombre maximal de couverts par réservation (`couverts_max`) ; fermetures exceptionnelles (date, motif) |
 | carte | `content/carte/*.md` | `titre_fr/en`, `description_fr/en`, `prix`, `categorie`, `allergenes[]`, `menu_du_jour` (bool) |
 | maison | `content/maison.yml` | `titre_fr/en`, paragraphes fr/en, photos |
 | equipe | `content/equipe/*.md` | nom, `role_fr/en`, `texte_fr/en`, photo |
@@ -157,7 +157,7 @@ Un conteneur `bookings`, clé de partition `/tenantId`, TTL activé.
 
 `demandesParticulieres` vient d'une liste fermée définie dans le contenu (`chaise-haute`, `poussette`, `fauteuil-roulant`). **Écart avec la maquette** : la puce « Allergie ou régime » de `design/Reserver.dc.html` est retirée (décision de Valérian du 8 décembre 2026, voir C11). `note` est facultative, limitée à 500 caractères, et effacée le lendemain de la date de réservation (voir section 9).
 
-Un conteneur `locks`, clé `/tenantId`, sert de compteur de capacité par créneau et par nuit, avec écriture conditionnelle par ETag (voir 6.1). Durée de conservation : `ttl` = 90 jours après la date de fin, ce qui règle la purge RGPD sans tâche planifiée.
+Un conteneur `locks`, clé `/tenantId`, sert de compteur de capacité par service de table (`table:{date}:{midi|soir}`), par créneau de retrait et par nuit, avec écriture conditionnelle par ETag (voir 6.1). Durée de conservation : `ttl` = 90 jours après la date de fin, ce qui règle la purge RGPD sans tâche planifiée.
 
 ## 6. API
 
@@ -178,7 +178,7 @@ Toutes les routes sont sous `/api`. Erreurs au format `ProblemDetails`. Le tenan
 | GET | `/suivi/{id}` | anonyme, id non devinable | | statut et type, sans donnée personnelle | 404 |
 | POST | `/stripe/webhook` | anonyme, signature Stripe | évènement Stripe | 200 | 400 signature, 409 écriture concurrente (Stripe réessaie) |
 | GET | `/chambres/{id}/calendar.ics?token=` | anonyme, jeton HMAC dans l'URL | | text/calendar (RFC 5545) | 404 |
-| GET | `/gestion/demandes?periode=&type=` | `admin` | `periode` `jour`, `7j` ou `30j` (à partir d'aujourd'hui), `type` facultatif (`table`, `chambre`, `panier`, `evenement`, `devis`) | demandes de tous types de la période triées par date (devis quelle que soit la période), nombre par type, nombre à traiter, cases du jour (couverts midi et soir, arrivées en chambre, paniers à préparer) ; sans `periode` : `?date=`, demandes d'un jour | 400, 401, 403 |
+| GET | `/gestion/demandes?periode=&type=` | `admin` | `periode` `jour`, `demain`, `7j` ou `30j` (à partir d'aujourd'hui ; `demain` : le lendemain seul, cases du lendemain), `type` facultatif (`table`, `chambre`, `panier`, `evenement`, `devis`) | demandes de tous types de la période triées par date (devis quelle que soit la période), nombre par type, nombre à traiter, cases du jour (couverts midi et soir, arrivées en chambre, paniers à préparer) ; sans `periode` : `?date=`, demandes d'un jour | 400, 401, 403 |
 | POST | `/gestion/demandes/{id}/statut` | `admin` | nouveau statut (`confirmee`, `refusee`, `annulee` ; pour un devis `traitee`, et `nouvelle` pour le remettre à traiter) | 200 | 400 transition invalide, 404, 409 |
 | GET | `/gestion/devis` | `admin` | | demandes de devis, nouvelles d'abord | 401, 403 |
 | GET | `/gestion/chambres` | `admin` | | chambres, blocages à venir, lien iCal | 401, 403 |
@@ -228,7 +228,7 @@ Les trois thèmes (crêperie, gastro, ferme) et leurs jetons (couleurs, polices 
 ## 10. Plan de test
 
 **Unitaires (xUnit)**, un par règle :
-- capacité par créneau, dernière place disputée (conflit ETag → 409) ;
+- capacité par service de table (tous créneaux confondus), dernière place disputée (conflit ETag → 409) ;
 - nuits `[arrivée, départ[`, chevauchement, séjour à cheval sur deux mois ;
 - passage à l'heure d'été ou d'hiver (Europe/Paris ↔ UTC) ;
 - calcul d'acompte, prix des options recalculés ;

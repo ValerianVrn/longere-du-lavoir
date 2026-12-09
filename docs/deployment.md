@@ -17,13 +17,31 @@ Prod will get its own Static Web App and a `longere` database (400 RU/s) in the 
 
 `TENANT_ID=demo`, `DEMO_MODE=true`, `SITE_URL` (the dev URL), `MAIL_FROM`, `MAIL_FROM_NAME`, `MERCHANT_EMAIL` (`.invalid` placeholders), `COSMOS_CONNECTION_STRING`, `COSMOS_DATABASE=longere-dev`, `COSMOS_GATEWAY_MODE=false`, `ICAL_SECRET` (random).
 
-Not set yet, so payments are offline (orders stay `en_attente_paiement`) and emails are only logged: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `BREVO_API_KEY`. To add test keys, type them yourself (they must not go through a chat or a commit):
+`BREVO_API_KEY` is not set yet, so emails are only logged (subject only, no personal data).
+
+#### Stripe sandbox (set up and tested on 9 Dec 2026, spec 15.6)
+
+Dev payments go to a Stripe **sandbox** (test mode): no real card is charged.
+
+1. In the Stripe dashboard, sandbox: **Developers → API keys → Create restricted key**, with only **Checkout Sessions: Write** (everything else "None"). The API only creates Checkout sessions; the webhook gives it everything else, so a leaked key can do nothing more.
+2. **Developers → Webhooks → Add endpoint**: `https://<dev host>/api/stripe/webhook`, events `checkout.session.completed` and `checkout.session.expired` only. Copy its signing secret (`whsec_…`).
+3. Put both in the SWA environment variables, typed by you (never in the repo, a chat or a commit):
 
 ```bash
-az staticwebapp appsettings set -n swa-longere-dev -g rg-longere-dev -o none   --setting-names STRIPE_SECRET_KEY=sk_test_... BREVO_API_KEY=xkeysib-...
+az staticwebapp appsettings set -n swa-longere-dev -g rg-longere-dev -o none --setting-names STRIPE_SECRET_KEY=rk_test_... STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
-The Stripe webhook for dev points at `https://<dev host>/api/stripe/webhook` (event `checkout.session.completed` and `checkout.session.expired`); its signing secret goes in `STRIPE_WEBHOOK_SECRET` the same way.
+Test card `4242 4242 4242 4242`, any future date and CVC. For a real client, the same steps in the client's own Stripe account in live mode (`rk_live_…`).
+
+#### `ICAL_SECRET`
+
+The key that signs the room calendar links (`/api/chambres/{id}/calendar.ics?token=…`, iCal export to Booking, Airbnb or Google Calendar). Each token is an HMAC of this secret, the tenant and the room: nothing is stored, so any random value works. Generate one per site:
+
+```bash
+openssl rand -base64 32
+```
+
+Set it once and keep it. **Changing it breaks every feed URL already given to Booking and Airbnb**: the merchant would have to copy the new links from `/admin` and paste them again on each platform.
 
 ### Admin access
 
