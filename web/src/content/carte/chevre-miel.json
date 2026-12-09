@@ -10,5 +10,10 @@
     "fruits-a-coque"
   ],
   "menu_du_jour": false,
+  "photo": {
+    "image": "/images/galette-pontivy.jpg",
+    "alt_fr": "Une galette de sarrasin garnie, avec un œuf au plat, de la salade et des tomates cerises",
+    "alt_en": "A filled buckwheat galette with a fried egg, salad and cherry tomatoes"
+  },
   "ordre": 4
 }

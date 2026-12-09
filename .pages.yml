@@ -189,6 +189,13 @@ content:
             - { value: lupin, label: Lupin }
             - { value: mollusques, label: Mollusques }
       - { name: menu_du_jour, label: Menu du jour (mis en avant), type: boolean, default: false }
+      - name: photo
+        label: Photo du plat (facultatif, montrée sur l'accueil)
+        type: object
+        fields:
+          - { name: image, label: Photo, type: image }
+          - { name: alt_fr, label: "Description de la photo (obligatoire s'il y a une photo)", type: string }
+          - { name: alt_en, label: Description de la photo (anglais), type: string }
       - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
 
   - name: maison
@@ -201,6 +208,7 @@ content:
       - { name: titre_en, label: Titre (anglais), type: string, required: true }
       - { name: paragraphes_fr, label: Paragraphes, type: text, list: { min: 1 }, required: true }
       - { name: paragraphes_en, label: Paragraphes (anglais), type: text, list: { min: 1 }, required: true }
+      - { name: photo_accueil, label: Grande photo en haut de l'accueil, component: photo }
       - { name: photos, label: Photos, component: photo, list: true }
       - { name: cuisine_titre_fr, label: Titre « En cuisine », type: string, required: true }
       - { name: cuisine_titre_en, label: Titre « En cuisine » (anglais), type: string, required: true }
@@ -338,6 +346,24 @@ content:
               values:
                 - { value: google, label: Avis Google (copié depuis votre page Google) }
                 - { value: fictif, label: Avis fictif (site de démonstration) }
+
+  - name: credits
+    label: Crédits photos
+    type: file
+    path: web/src/content/credits.json
+    format: json
+    fields:
+      - name: photos
+        label: "Photos à créditer (laissez vide pour vos propres photos)"
+        type: object
+        list: true
+        fields:
+          - { name: image, label: "Fichier de la photo (ex. : /images/lavoir.jpg)", type: string, required: true }
+          - { name: titre, label: Titre de la photo, type: string, required: true }
+          - { name: auteur, label: Auteur, type: string, required: true }
+          - { name: licence, label: "Licence (ex. : CC BY-SA 4.0)", type: string, required: true }
+          - { name: licence_url, label: Lien vers la licence, type: string }
+          - { name: source_url, label: Page d'origine de la photo, type: string, required: true }
 
   - name: legal
     label: Pages légales

@@ -29,9 +29,9 @@
       "texte_fr": "Elle cultive une quarantaine de légumes sans traitement, et décide chaque matin du plat du jour.",
       "texte_en": "She grows some forty vegetables without treatments and picks the dish of the day each morning.",
       "photo": {
-        "image": "",
-        "alt_fr": "Portrait de Maëlle, au potager",
-        "alt_en": "Portrait of Maëlle in the kitchen garden"
+        "image": "/images/potager-tulipes.jpg",
+        "alt_fr": "Des rangs de légumes et de tulipes au potager",
+        "alt_en": "Rows of vegetables and tulips in the kitchen garden"
       },
       "ordre": 1
     },
@@ -42,9 +42,9 @@
       "texte_fr": "Il cuisine simple et généreux : potées, rôtis, far, et des œufs ramassés le matin même.",
       "texte_en": "He cooks simple, generous food: stews, roasts, far, and eggs collected that morning.",
       "photo": {
-        "image": "",
-        "alt_fr": "Portrait de Yann, avec les poules",
-        "alt_en": "Portrait of Yann with the hens"
+        "image": "/images/poule-rousse.jpg",
+        "alt_fr": "Une poule rousse dans l'herbe",
+        "alt_en": "A red hen in the grass"
       },
       "ordre": 2
     }
@@ -65,6 +65,11 @@
         "oeufs"
       ],
       "menu_du_jour": true,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 1
     },
     "oeufs-mimosa": {
@@ -79,6 +84,11 @@
         "moutarde"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "/images/oeufs-mimosa.jpg",
+        "alt_fr": "Des œufs mimosa au persil",
+        "alt_en": "Devilled eggs with parsley"
+      },
       "ordre": 2
     },
     "soupe": {
@@ -92,6 +102,11 @@
         "celeri"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "/images/soupe-legumes.jpg",
+        "alt_fr": "Un bol de soupe de légumes",
+        "alt_en": "A bowl of vegetable soup"
+      },
       "ordre": 3
     },
     "terrine": {
@@ -107,6 +122,11 @@
         "sulfites"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "/images/terrine-campagne.jpg",
+        "alt_fr": "Une terrine de campagne servie avec des cornichons",
+        "alt_en": "A country terrine served with gherkins"
+      },
       "ordre": 4
     },
     "potee": {
@@ -121,6 +141,11 @@
         "moutarde"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "/images/potee.jpg",
+        "alt_fr": "Une potée de porc, carottes, chou et navet dans un plat en terre",
+        "alt_en": "A pork, carrot, cabbage and turnip stew in an earthenware dish"
+      },
       "ordre": 5
     },
     "poulet": {
@@ -132,6 +157,11 @@
       "categorie": "plats",
       "allergenes": [],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 6
     },
     "galette-legumes": {
@@ -145,6 +175,11 @@
         "oeufs"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 7
     },
     "far": {
@@ -160,6 +195,11 @@
         "oeufs"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 8
     },
     "yaourt": {
@@ -173,6 +213,11 @@
         "lait"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 9
     },
     "riz-au-lait": {
@@ -186,6 +231,11 @@
         "lait"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 10
     }
   },
@@ -214,9 +264,9 @@
       ],
       "delai_commande_h": 23,
       "photo": {
-        "image": "",
-        "alt_fr": "Panier de légumes du potager",
-        "alt_en": "Basket of garden vegetables"
+        "image": "/images/panier-legumes.jpg",
+        "alt_fr": "Des cagettes de légumes de saison préparées pour les commandes",
+        "alt_en": "Crates of seasonal vegetables packed for orders"
       },
       "ordre": 1
     },
@@ -231,9 +281,9 @@
       "options": [],
       "delai_commande_h": 23,
       "photo": {
-        "image": "",
-        "alt_fr": "Bocal de terrine",
-        "alt_en": "Jar of terrine"
+        "image": "/images/terrine-campagne.jpg",
+        "alt_fr": "Une terrine de campagne servie avec des cornichons",
+        "alt_en": "A country terrine served with gherkins"
       },
       "ordre": 2
     }

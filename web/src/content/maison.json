@@ -9,21 +9,26 @@
     "For a century, the village washerwomen rinsed their linen twenty steps from here. The longhouse sheltered the bread oven. We restored it stone by stone, keeping the fireplace and the big farmhouse table.",
     "Today the griddles are hot from noon and the room smells of brown butter. Neighbours come on foot or by bike, and often leave with a bottle of cider from the farm next door."
   ],
+  "photo_accueil": {
+    "image": "/images/longere-peillac.jpg",
+    "alt_fr": "Une longère en pierre au toit d'ardoise, dans un village du Morbihan",
+    "alt_en": "A stone longhouse with a slate roof in a Morbihan village"
+  },
   "photos": [
     {
-      "image": "",
-      "alt_fr": "Le lavoir de 1820, à vingt pas de la porte",
-      "alt_en": "The 1820 wash-house, twenty steps from the door"
+      "image": "/images/lavoir-josselin.jpg",
+      "alt_fr": "Un lavoir couvert au bord de l'eau, à Josselin",
+      "alt_en": "A covered wash-house by the water in Josselin"
     },
     {
-      "image": "",
-      "alt_fr": "La cheminée de la salle",
-      "alt_en": "The dining-room fireplace"
+      "image": "/images/feu-cheminee.jpg",
+      "alt_fr": "Un feu de bois qui flambe dans la cheminée",
+      "alt_en": "A wood fire blazing in the fireplace"
     },
     {
-      "image": "",
-      "alt_fr": "Le jardin",
-      "alt_en": "The garden"
+      "image": "/images/jardin-potager-fleuri.jpg",
+      "alt_fr": "Un potager fleuri devant de vieux bâtiments en pierre",
+      "alt_en": "A kitchen garden in bloom in front of old stone buildings"
     }
   ],
   "cuisine_titre_fr": "Du blé noir, du beurre et le temps qu'il faut",

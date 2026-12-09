@@ -10,5 +10,10 @@
     "sulfites"
   ],
   "menu_du_jour": false,
+  "photo": {
+    "image": "/images/galettes-lannion.jpg",
+    "alt_fr": "Des galettes de sarrasin garnies, servies à Lannion",
+    "alt_en": "Filled buckwheat galettes served in Lannion"
+  },
   "ordre": 3
 }

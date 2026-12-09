@@ -17,7 +17,7 @@ const variantSchema = z.strictObject({
     accroche_fr: z.string().min(1),
     accroche_en: z.string().min(1),
   }),
-  maison: maisonSchema.omit({ photos: true }),
+  maison: maisonSchema.omit({ photo_accueil: true, photos: true }),
   equipe: z.array(equipeSchema),
   carte: z.record(z.string(), carteSchema),
   paniers: z.record(z.string(), paniersSchema),

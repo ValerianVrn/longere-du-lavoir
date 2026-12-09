@@ -1,6 +1,6 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
-async function single<C extends 'site' | 'horaires' | 'maison' | 'avis'>(name: C) {
+async function single<C extends 'site' | 'horaires' | 'maison' | 'avis' | 'credits'>(name: C) {
   const entry = await getEntry(name, name);
   if (!entry) throw new Error(`Missing content file src/content/${name}.json`);
   return entry.data as CollectionEntry<C>['data'];
@@ -10,6 +10,7 @@ export const getSite = () => single('site');
 export const getHoraires = () => single('horaires');
 export const getMaison = () => single('maison');
 export const getAvis = async () => (await single('avis')).avis;
+export const getCredits = async () => (await single('credits')).photos;
 
 type Ordered = 'carte' | 'equipe' | 'chambres' | 'paniers' | 'evenements';
 

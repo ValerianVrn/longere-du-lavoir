@@ -22,9 +22,9 @@
   ],
   "delai_commande_h": 23,
   "photo": {
-    "image": "",
-    "alt_fr": "Pot de caramel",
-    "alt_en": "Jar of caramel"
+    "image": "/images/caramel-casserole.jpg",
+    "alt_fr": "Du caramel qui bouillonne dans une casserole",
+    "alt_en": "Caramel bubbling in a saucepan"
   },
   "ordre": 2
 }

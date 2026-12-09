@@ -10,5 +10,10 @@
     "lait"
   ],
   "menu_du_jour": false,
+  "photo": {
+    "image": "/images/galette-complete.jpg",
+    "alt_fr": "Une galette de sarrasin complète, jambon, œuf et fromage",
+    "alt_en": "A buckwheat galette with ham, egg and cheese"
+  },
   "ordre": 2
 }

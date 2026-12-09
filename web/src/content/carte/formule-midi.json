@@ -12,5 +12,10 @@
     "sulfites"
   ],
   "menu_du_jour": true,
+  "photo": {
+    "image": "",
+    "alt_fr": "",
+    "alt_en": ""
+  },
   "ordre": 1
 }
