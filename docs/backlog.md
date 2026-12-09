@@ -65,11 +65,11 @@ Starts after run 1 is merged (it builds on the same components). One stacked PR 
 
 ### Group H — New admin (`feature/backlog-h-admin`)
 
-- [ ] **F15/F16 API**: a range route, e.g. `GET /api/gestion/demandes?periode=jour|7j|30j&type=`, which returns the requests of every type (tables, room arrivals, baskets, event seats, quotes) sorted by date, plus counts per type and "à traiter", plus today's totals for the tiles (covers lunch / dinner, room arrivals, baskets to prepare). Targeted Cosmos queries (partition `tenantId`), tests first. Quote requests are returned whatever the period.
-- [ ] **F15/F16 Desktop admin** (`AdminBureau`): vertical tabs with counts (À traiter, Tout, Tables, Chambres, Paniers, Soirées, Devis), opens on **Tout**; period buttons Aujourd'hui / 7 jours / 30 jours; 4 summary tiles; one table (Quand, Type, Client + phone link, Détail, Suite à donner) with the inline accept/refuse confirmation; "N demandes à traiter" in `aria-live`.
-- [ ] **F15/F16 Mobile admin** (`AdminMobile`): 2-column grid of tab buttons with counts, cards grouped by day, opens on **À traiter**; targets 48–52 px.
-- [ ] **Quotes**: "Marquer comme traitée" acts at once, with a "Remettre à traiter" undo (status `traitee → nouvelle` allowed for quotes only).
-- [ ] Room blocks and iCal links (today in `/admin`, lot 6) keep working, in the Chambres tab.
+- [x] **F15/F16 API**: a range route, e.g. `GET /api/gestion/demandes?periode=jour|7j|30j&type=`, which returns the requests of every type (tables, room arrivals, baskets, event seats, quotes) sorted by date, plus counts per type and "à traiter", plus today's totals for the tiles (covers lunch / dinner, room arrivals, baskets to prepare). Targeted Cosmos queries (partition `tenantId`), tests first. Quote requests are returned whatever the period.
+- [x] **F15/F16 Desktop admin** (`AdminBureau`): vertical tabs with counts (À traiter, Tout, Tables, Chambres, Paniers, Soirées, Devis), opens on **Tout**; period buttons Aujourd'hui / 7 jours / 30 jours; 4 summary tiles; one table (Quand, Type, Client + phone link, Détail, Suite à donner) with the inline accept/refuse confirmation; "N demandes à traiter" in `aria-live`.
+- [x] **F15/F16 Mobile admin** (`AdminMobile`): 2-column grid of tab buttons with counts, cards grouped by day, opens on **À traiter**; targets 48–52 px.
+- [x] **Quotes**: "Marquer comme traitée" acts at once, with a "Remettre à traiter" undo (status `traitee → nouvelle` allowed for quotes only).
+- [x] Room blocks and iCal links (today in `/admin`, lot 6) keep working, in the Chambres tab.
 
 ## Decided, nothing to build
 
