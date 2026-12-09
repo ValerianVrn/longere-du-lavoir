@@ -40,7 +40,7 @@ az staticwebapp users invite -n swa-longere-dev -g rg-longere-dev --authenticati
 - every push to `develop` deploys;
 - **Actions → Deploy dev → Run workflow** deploys any branch, tag or commit (`ref` input). The button exists once the workflow is on `develop`.
 
-The workflow builds everything itself and uploads prebuilt output (no Oryx build): `dotnet publish api -c Release -o .deploy/api`, `npm run build` in `web/`, then `node scripts/prepare-swa-dev.mjs`, which copies `staticwebapp.config.json` into `web/dist` and adds an `X-Robots-Tag: noindex` header and a `robots.txt` that disallows everything.
+The workflow builds everything itself and uploads prebuilt output (no Oryx build): `dotnet publish api -c Release -o .deploy/api`, `npm run build` in `web/` (which also writes `web/dist/staticwebapp.config.json`: the repo-root config with the inline script and style hashes in the CSP header), then `node scripts/prepare-swa-dev.mjs`, which adds an `X-Robots-Tag: noindex` header and a `robots.txt` that disallows everything.
 
 Deploying from a machine (what was done for the first deploy):
 
