@@ -45,7 +45,7 @@ public class AdminServiceTests
         var b = await app.CreateTableAsync(TestApp.TableRequest(couverts: 10));
         await app.Admin.ChangeStatusAsync(b.Id, BookingStatus.Refusee, "admin:patron", CancellationToken.None);
 
-        var used = await app.Capacity.UsedAsync([TableSlots.CounterKey(Thursday, new TimeOnly(19, 30))], CancellationToken.None);
+        var used = await app.Capacity.UsedAsync([TableSlots.CounterKey(Thursday, "soir")], CancellationToken.None);
         Assert.Equal(0, used.Values.Single());
         Assert.StartsWith("Nous ne pouvons pas", app.Mail.Sent[^1].Subject);
     }

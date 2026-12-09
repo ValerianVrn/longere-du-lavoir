@@ -9,7 +9,8 @@ namespace Longere.Api.Tests;
 /// <summary>The new admin's overview (backlog H, F15/F16): every type over a period, counts, today's tiles.</summary>
 public class AdminOverviewTests
 {
-    private readonly TestApp app = new(); // Tuesday 8 Dec 2026, 10:00 in Paris.
+    // Tuesday 8 Dec 2026, 10:00 in Paris; 24 covers per service, as in the demo content.
+    private readonly TestApp app = new(capacity: 24);
     private static readonly CancellationToken Ct = CancellationToken.None;
 
     private async Task<Booking> Paid(Booking b) =>

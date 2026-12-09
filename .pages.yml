@@ -101,7 +101,7 @@ content:
               - { name: fin, label: Fermeture, component: heure }
               - { name: derniere_arrivee, label: Dernière réservation possible, component: heure }
               - { name: pas_minutes, label: Écart entre deux créneaux (15 ou 30 minutes), type: number, required: true, options: { min: 15, max: 30, step: 15 } }
-              - { name: capacite, label: Couverts par créneau, type: number, required: true, options: { min: 1, step: 1 } }
+              - { name: capacite, label: "Couverts pour tout le service (midi ou soir), tous créneaux confondus", type: number, required: true, options: { min: 1, step: 1 } }
       - name: fermetures
         label: Fermetures exceptionnelles
         type: object
@@ -137,6 +137,7 @@ content:
         fields:
           - { name: arrivee, label: Arrivée à partir de, component: heure }
           - { name: depart, label: Départ avant, component: heure }
+      - { name: couverts_max, label: "Personnes au maximum par réservation de table (au-delà : demande de devis)", type: number, required: true, options: { min: 1, step: 1 } }
 
   - name: carte
     label: La carte

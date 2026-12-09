@@ -5,7 +5,8 @@ namespace Longere.Api.Services.Content;
 
 public sealed record SiteInfo(string Nom, string Telephone, string Email, string Adresse, string CodePostal, string Ville);
 
-public sealed record Horaires(IReadOnlyList<JourHoraires> Jours, IReadOnlyList<Fermeture> Fermetures, Retrait Retrait, HorairesChambres Chambres);
+/// <param name="CouvertsMax">Most covers in one table booking; above, the customer asks for a quote (spec 15.1).</param>
+public sealed record Horaires(IReadOnlyList<JourHoraires> Jours, IReadOnlyList<Fermeture> Fermetures, Retrait Retrait, HorairesChambres Chambres, int CouvertsMax);
 
 /// <summary>Room check-in (from) and check-out (by) times in Paris, "HH:mm" (D7). Same for every room.</summary>
 public sealed record HorairesChambres(string Arrivee, string Depart);
@@ -15,6 +16,7 @@ public sealed record Retrait(IReadOnlyList<string> Jours, string Debut, string F
 
 public sealed record JourHoraires(string Jour, IReadOnlyList<ServiceHoraires> Services);
 
+/// <param name="Capacite">Covers for the whole service (lunch or dinner), not per arrival slot (spec 15.1).</param>
 public sealed record ServiceHoraires(string Service, string Debut, string Fin, string DerniereArrivee, int PasMinutes, int Capacite);
 
 public sealed record Fermeture(string Date, string MotifFr, string MotifEn);

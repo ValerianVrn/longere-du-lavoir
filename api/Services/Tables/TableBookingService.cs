@@ -1,6 +1,7 @@
 using System.Globalization;
 using Longere.Api.Infrastructure;
 using Longere.Api.Services.Bookings;
+using Longere.Api.Services.Content;
 using Longere.Api.Services.Mail;
 
 namespace Longere.Api.Services.Tables;
@@ -39,14 +40,17 @@ public abstract record TableBookingResult
 /// <summary>Table requests (P3): always validated by hand by the merchant (spec 13.3), capacity held while pending.</summary>
 public sealed class TableBookingService(
     TableSlots slots,
+    IContentCatalog content,
     CapacityService capacity,
     IBookingStore store,
     Notifier notifier,
     ITenantContext tenant,
     TimeProvider clock)
 {
-    public const int MaxCovers = 12;
     public const int MaxNote = 500;
+
+    /// <summary>Most covers in one booking (horaires.json <c>couverts_max</c>); larger groups ask for a quote.</summary>
+    public int MaxCovers => content.Horaires.CouvertsMax;
     public static readonly IReadOnlySet<string> SpecialRequests = new HashSet<string> { "chaise-haute", "poussette", "fauteuil-roulant" };
 
     /// <summary>Length of a table booking, used for its end time (and so its retention).</summary>
@@ -56,12 +60,13 @@ public sealed class TableBookingService(
     {
         var closure = slots.Closure(date);
         var bookable = slots.Bookable(date);
-        var used = await capacity.UsedAsync(bookable.Select(s => TableSlots.CounterKey(date, s.Heure)).ToList(), ct);
+        var used = await capacity.UsedAsync(bookable.Select(s => TableSlots.CounterKey(date, s.Service)).Distinct().ToList(), ct);
+        // Every slot of a service shows the service's remaining covers.
         var services = bookable
             .GroupBy(s => s.Service)
             .Select(g => new ServiceAvailability(
                 g.Key,
-                g.Select(s => new SlotAvailability(s.Label, Math.Max(0, s.Capacite - used[TableSlots.CounterKey(date, s.Heure)]))).ToList()))
+                g.Select(s => new SlotAvailability(s.Label, Math.Max(0, s.Capacite - used[TableSlots.CounterKey(date, s.Service)]))).ToList()))
             .ToList();
         return new TableAvailability(date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), closure is not null || slots.All(date).Count == 0, closure?.MotifFr, closure?.MotifEn, services);
     }
@@ -104,9 +109,9 @@ public sealed class TableBookingService(
         var date = DateOnly.ParseExact(r.Date!, "yyyy-MM-dd", CultureInfo.InvariantCulture);
         var heure = TimeOnly.ParseExact(r.Heure!, "HH:mm", CultureInfo.InvariantCulture);
         var slot = slots.All(date).Single(s => s.Heure == heure);
-        var booking = NewBooking(r, date, heure);
+        var booking = NewBooking(r, date, slot);
 
-        var key = TableSlots.CounterKey(date, heure);
+        var key = TableSlots.CounterKey(date, slot.Service);
         var expires = booking.Fin.AddDays(1);
         if (await capacity.TryApplyAsync([new CapacityChange(key, r.Couverts, slot.Capacite, expires)], ct) == CapacityResult.Full)
         {
@@ -131,10 +136,10 @@ public sealed class TableBookingService(
         return new TableBookingResult.Created(booking);
     }
 
-    private Booking NewBooking(TableBookingRequest r, DateOnly date, TimeOnly heure)
+    private Booking NewBooking(TableBookingRequest r, DateOnly date, TableSlot slot)
     {
         var now = clock.GetUtcNow();
-        var debut = ParisTime.ToUtc(date, heure);
+        var debut = ParisTime.ToUtc(date, slot.Heure);
         var fin = debut + Duration;
         return new Booking
         {
@@ -150,7 +155,7 @@ public sealed class TableBookingService(
             Note = string.IsNullOrWhiteSpace(r.Note) ? null : r.Note.Trim(),
             Client = new Client(r.Nom!.Trim(), r.Telephone!.Trim(), r.Email!.Trim(), r.Langue!),
             Historique = [new HistoryEntry(BookingStatus.Demandee, now, "client")],
-            Verrous = [new Verrou(TableSlots.CounterKey(date, heure), r.Couverts)],
+            Verrous = [new Verrou(TableSlots.CounterKey(date, slot.Service), r.Couverts)],
             CreeLe = now,
             Ttl = Retention.TtlSeconds(fin, now),
         };

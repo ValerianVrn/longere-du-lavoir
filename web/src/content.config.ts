@@ -51,6 +51,7 @@ const service = z
     fin: time,
     derniere_arrivee: time,
     pas_minutes: z.number().int().refine((n) => n === 15 || n === 30, 'Pas de 15 ou 30 minutes'),
+    /** Covers for the whole service (lunch or dinner), shared by all its arrival slots (spec 15.1). */
     capacite: z.number().int().positive(),
   })
   .refine((s) => s.debut <= s.derniere_arrivee && s.derniere_arrivee < s.fin, {
@@ -77,6 +78,8 @@ const horaires = defineCollection({
       .refine((r) => r.debut < r.fin, { message: 'Début avant fin' }),
     /** Room check-in (from) and check-out (by) times, the same for every room (D7). */
     chambres: z.strictObject({ arrivee: time, depart: time }),
+    /** Most covers in one table booking; larger groups ask for a quote (spec 15.1). */
+    couverts_max: z.number().int().positive(),
   }),
 });
 

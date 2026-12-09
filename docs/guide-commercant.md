@@ -20,6 +20,12 @@ Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
 
 Dans **Horaires et fermetures**, le bloc **Arrivée et départ des chambres** donne l'heure à partir de laquelle on arrive (16:00) et l'heure avant laquelle on part (11:00). Elles valent pour toutes les chambres et s'affichent sur la page de chaque chambre et dans l'e-mail de confirmation.
 
+## Couverts et taille des tables
+
+Dans **Horaires et fermetures**, chaque service (midi, soir) a un nombre de **couverts pour tout le service** : c'est le nombre de personnes que vous pouvez servir sur tout le midi ou tout le soir, tous créneaux d'arrivée confondus. Avec 24 couverts, une table de 6 à 19:00 laisse 18 places pour le reste de la soirée, quel que soit le créneau choisi.
+
+**Personnes au maximum par réservation de table** (12 au départ) : au-delà, le site propose une demande de devis au lieu de la réservation en ligne.
+
 ## Fermer une date
 
 1. Menu de gauche : **Horaires et fermetures**.
