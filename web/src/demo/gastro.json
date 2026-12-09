@@ -270,9 +270,9 @@
       ],
       "delai_commande_h": 47,
       "photo": {
-        "image": "",
-        "alt_fr": "Coffret dîner prêt à emporter",
-        "alt_en": "Dinner box ready to take away"
+        "image": "/images/table-dressee.jpg",
+        "alt_fr": "Une table dressée pour le dîner, verres et serviettes en place",
+        "alt_en": "A table laid for dinner, with glasses and napkins set out"
       },
       "ordre": 1
     },
