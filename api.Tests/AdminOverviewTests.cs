@@ -148,8 +148,52 @@ public class AdminOverviewTests
         Assert.Equal(0, tiles.CouvertsMidi);
     }
 
+    [Fact]
+    public async Task Tomorrow_lists_only_tomorrow_and_its_tiles_are_for_tomorrow()
+    {
+        await app.CreateTableAsync(TestApp.TableRequest(date: "2026-12-08", heure: "19:30", couverts: 3)); // Today.
+        await app.CreateTableAsync(TestApp.TableRequest(date: "2026-12-09", heure: "12:00", couverts: 4));
+        await app.CreateTableAsync(TestApp.TableRequest(date: "2026-12-09", heure: "20:00", couverts: 5));
+        await app.CreateTableAsync(TestApp.TableRequest(date: "2026-12-10", heure: "19:30", couverts: 2)); // After tomorrow.
+        await Paid(await app.CreateStayAsync(TestApp.RoomRequest(arrivee: "2026-12-09", depart: "2026-12-11")));
+        await Paid(await app.CreateStayAsync(TestApp.RoomRequest(chambre: "meunier", arrivee: "2026-12-08", depart: "2026-12-10"))); // Arrives today.
+        await Quote("2027-03-06");
+
+        var tomorrow = await Overview("demain");
+
+        Assert.Equal("demain", tomorrow.Periode);
+        Assert.Equal("2026-12-09", tomorrow.Du);
+        Assert.Equal("2026-12-09", tomorrow.Au);
+        Assert.Equal([BookingType.Table, BookingType.Chambre, BookingType.Table, BookingType.Devis], tomorrow.Demandes.Select(d => d.Type));
+        Assert.Equal(3, tomorrow.ATraiter); // Two tables and the quote.
+        Assert.Equal("2026-12-09", tomorrow.Tuiles.Date);
+        Assert.Equal(4, tomorrow.Tuiles.CouvertsMidi);
+        Assert.Equal(5, tomorrow.Tuiles.CouvertsSoir);
+        Assert.Equal(1, tomorrow.Tuiles.ArriveesChambres);
+
+        var today = (await Overview("jour")).Tuiles;
+        Assert.Equal(("2026-12-08", 0, 3, 1), (today.Date, today.CouvertsMidi, today.CouvertsSoir, today.ArriveesChambres));
+    }
+
+    [Fact]
+    public async Task Tomorrow_baskets_to_prepare_start_from_tomorrow()
+    {
+        app.SetParis(2026, 12, 10, 9, 0); // Thursday: baskets are picked up on Friday 11 and Saturday 12.
+        await Paid(await app.CreateBasketAsync(TestApp.BasketRequest(date: "2026-12-11", heure: "17:30")));
+        await Paid(await app.CreateBasketAsync(TestApp.BasketRequest(date: "2026-12-11", heure: "18:00")));
+        await Paid(await app.CreateBasketAsync(TestApp.BasketRequest(date: "2026-12-12", heure: "17:30")));
+
+        var friday = (await Overview("demain")).Tuiles;
+        Assert.Equal(("2026-12-11", 2), (friday.PaniersDate, friday.PaniersAPreparer));
+
+        app.SetParis(2026, 12, 11, 9, 0); // Friday: tomorrow is Saturday.
+        var saturday = (await Overview("demain")).Tuiles;
+        Assert.Equal(("2026-12-12", 1), (saturday.PaniersDate, saturday.PaniersAPreparer));
+    }
+
     [Theory]
     [InlineData("jour", 1)]
+    [InlineData("demain", 1)]
     [InlineData("7j", 7)]
     [InlineData("30j", 30)]
     public void Periods_parse_to_a_number_of_days(string value, int days) =>
