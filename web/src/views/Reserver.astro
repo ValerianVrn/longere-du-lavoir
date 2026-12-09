@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import TableBooking from '../components/islands/TableBooking.tsx';
+import { useTranslations, type Lang } from '../i18n';
+import { path, routes } from '../i18n/routes';
+import { getHoraires, getSite } from '../lib/content';
+import { phoneDisplay, telHref } from '../lib/format';
+import { stringsFor } from '../lib/strings';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const site = await getSite();
+const horaires = await getHoraires();
+const openWeekdays = horaires.jours.flatMap((d, i) => (d.services.length ? [i] : []));
+---
+
+<Base
+  title={`${t('reserver.title')} · ${site.nom}, ${site.ville}`}
+  description={t('reserver.metaDescription')}
+  alternates={routes.reserver}
+  pageName={t('reserver.title')}
+>
+  <TableBooking
+    client:visible
+    lang={lang}
+    t={stringsFor(lang, 'reserver.', 'form.', 'nav.home')}
+    openWeekdays={openWeekdays}
+    closures={horaires.fermetures.map((f) => f.date)}
+    phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
+    homeHref={path('home', lang)}
+    specialRequests={['chaise-haute', 'poussette', 'fauteuil-roulant']}
+  />
+</Base>

@@ -1,0 +1,33 @@
+{
+  "titre_fr": "Une longère de 1820, au bord du lavoir",
+  "titre_en": "An 1820 longhouse by the wash-house",
+  "paragraphes_fr": [
+    "Pendant un siècle, les lavandières du village rinçaient le linge à vingt pas d'ici. La longère, elle, abritait le four à pain. Nous l'avons restaurée pierre par pierre, en gardant la cheminée et la grande table de ferme.",
+    "Aujourd'hui, les billigs chauffent dès midi et la salle sent le beurre noisette. On vient en voisin, à pied ou à vélo, et on repart souvent avec une bouteille de cidre du producteur d'à côté."
+  ],
+  "paragraphes_en": [
+    "For a century, the village washerwomen rinsed their linen twenty steps from here. The longhouse sheltered the bread oven. We restored it stone by stone, keeping the fireplace and the big farmhouse table.",
+    "Today the griddles are hot from noon and the room smells of brown butter. Neighbours come on foot or by bike, and often leave with a bottle of cider from the farm next door."
+  ],
+  "photos": [
+    {
+      "image": "",
+      "alt_fr": "Le lavoir de 1820, à vingt pas de la porte",
+      "alt_en": "The 1820 wash-house, twenty steps from the door"
+    },
+    {
+      "image": "",
+      "alt_fr": "La cheminée de la salle",
+      "alt_en": "The dining-room fireplace"
+    },
+    {
+      "image": "",
+      "alt_fr": "Le jardin",
+      "alt_en": "The garden"
+    }
+  ],
+  "cuisine_titre_fr": "Du blé noir, du beurre et le temps qu'il faut",
+  "cuisine_titre_en": "Buckwheat, butter and all the time it takes",
+  "cuisine_texte_fr": "Une pâte reposée vingt-quatre heures, des œufs de la ferme voisine, et rien de surgelé.",
+  "cuisine_texte_en": "Batter rested for twenty-four hours, eggs from the neighbouring farm, and nothing frozen."
+}

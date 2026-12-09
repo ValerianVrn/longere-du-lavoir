@@ -1,0 +1,39 @@
+---
+import { getEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { bi, useTranslations, type Lang } from '../i18n';
+import { routes } from '../i18n/routes';
+import { getSite } from '../lib/content';
+import { longDate } from '../lib/format';
+
+interface Props {
+  lang: Lang;
+  page: 'mentions' | 'confidentialite' | 'cgv';
+}
+const { lang, page } = Astro.props;
+const t = useTranslations(lang);
+const site = await getSite();
+const entry = await getEntry('legal', page);
+if (!entry) throw new Error(`Missing legal page ${page}`);
+const d = entry.data;
+const titre = bi(lang, d.titre_fr, d.titre_en);
+const paragraphs = (text: string) => text.split('\n').filter((p) => p.trim());
+---
+
+<Base title={`${titre} · ${site.nom}`} description={bi(lang, d.intro_fr, d.intro_en) || titre} alternates={routes[page]} pageName={titre}>
+  <article class="flex flex-col gap-5 px-5 pt-6 pb-4">
+    <h1 class="m-0 text-[28px] leading-[34px]">{titre}</h1>
+    {bi(lang, d.intro_fr, d.intro_en) && <p class="text-base leading-[25px]">{bi(lang, d.intro_fr, d.intro_en)}</p>}
+    {
+      d.sections.map((s) => (
+        <section class="flex flex-col gap-2">
+          <h2 class="m-0 text-xl">{bi(lang, s.titre_fr, s.titre_en)}</h2>
+          {paragraphs(bi(lang, s.texte_fr, s.texte_en)).map((p) => (
+            <p class="text-[15px] leading-[23px]">{p}</p>
+          ))}
+        </section>
+      ))
+    }
+    <p class="text-sm text-muted">{t('legal.updated', { date: longDate(d.mis_a_jour, lang) })}</p>
+  </article>
+</Base>

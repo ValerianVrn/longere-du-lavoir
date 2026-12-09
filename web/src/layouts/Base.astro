@@ -1,28 +1,92 @@
 ---
 import '../styles/global.css';
-import { siteConfig } from '../../site.config';
+import DemoBar from '../components/DemoBar.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig, themes } from '../../site.config';
 import { themeCss } from '../lib/theme';
 import { langFromUrl } from '../i18n';
+import type { Alternates } from '../i18n/routes';
+import { getSite } from '../lib/content';
+import type { JsonLd } from '../lib/jsonld';
 
 interface Props {
   title: string;
-  description?: string;
+  description: string;
+  alternates: Alternates;
+  /** Shown in the compact header of inner pages; omit on the home page. */
+  pageName?: string;
+  noindex?: boolean;
+  /** schema.org nodes for this page (built in src/lib/jsonld.ts). */
+  jsonLd?: JsonLd | JsonLd[];
 }
 
-const { title, description } = Astro.props;
+const { title, description, alternates, pageName, noindex = false, jsonLd } = Astro.props;
 const lang = langFromUrl(Astro.url);
+const site = await getSite();
+const canonical = new URL(alternates[lang], siteConfig.url).href;
+// `<` escaped so content can never close the script element.
+const ldJson = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
+const themeKeys = JSON.stringify(Object.keys(themes));
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={lang} data-default-theme={siteConfig.theme}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="fr" href={new URL(alternates.fr, siteConfig.url).href} />
+          <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteConfig.url).href} />
+          <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, siteConfig.url).href} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={site.nom} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+          <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_GB' : 'fr_FR'} />
+          <meta name="twitter:card" content="summary" />
+        </>
+      )
+    }
+    <meta name="theme-color" content={themes[siteConfig.theme].bg} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={themeCss(siteConfig.theme)}></style>
+    {
+      siteConfig.demo && (
+        <script is:inline define:vars={{ themeKeys }}>
+          (function () {
+            var keys = JSON.parse(themeKeys);
+            var asked = new URLSearchParams(location.search).get('theme');
+            var saved = null;
+            try { saved = sessionStorage.getItem('theme'); } catch (e) {}
+            var key = keys.indexOf(asked) >= 0 ? asked : keys.indexOf(saved) >= 0 ? saved : null;
+            if (key) {
+              document.documentElement.dataset.theme = key;
+              try { sessionStorage.setItem('theme', key); } catch (e) {}
+            }
+          })();
+        </script>
+      )
+    }
+    {ldJson && <script type="application/ld+json" set:html={ldJson} />}
+    <slot name="head" />
   </head>
-  <body>
-    <slot />
+  <body class="min-h-dvh">
+    <div class="mx-auto flex min-h-dvh max-w-3xl flex-col bg-bg">
+      {siteConfig.demo && <DemoBar lang={lang} />}
+      <Header lang={lang} alternates={alternates} siteName={site.nom} pageName={pageName} />
+      <main id="contenu" class="flex-1">
+        <slot />
+      </main>
+      <Footer lang={lang} />
+    </div>
   </body>
 </html>

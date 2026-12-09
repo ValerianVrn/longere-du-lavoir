@@ -4,10 +4,15 @@
     <AzureFunctionsVersion>v4</AzureFunctionsVersion>
     <OutputType>Exe</OutputType>
     <RootNamespace>Longere.Api</RootNamespace>
+    <!-- ADR 0002: the Cosmos SDK needs Newtonsoft.Json at runtime; it comes transitively with Stripe.net (approved).
+         The build check only looks for a direct reference, so it stays disabled. -->
+    <AzureCosmosDisableNewtonsoftJsonCheck>true</AzureCosmosDisableNewtonsoftJsonCheck>
   </PropertyGroup>
 
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Azure.Cosmos" />
+    <PackageReference Include="Stripe.net" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Extensions.Http.AspNetCore" />
     <PackageReference Include="Microsoft.Azure.Functions.Worker.Sdk" />
@@ -16,6 +21,11 @@
   <ItemGroup>
     <None Update="host.json" CopyToOutputDirectory="PreserveNewest" />
     <None Update="local.settings.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <!-- Editorial content (Pages CMS) embedded at build time: the API is the authority for prices and capacities (ADR 0001). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\web\src\content\**\*.json" LogicalName="content/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

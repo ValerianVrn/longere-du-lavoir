@@ -1,0 +1,26 @@
+{
+  "titre_fr": "Galettes à réchauffer, lot de 6",
+  "titre_en": "Galettes to reheat, pack of 6",
+  "description_fr": "Six galettes de blé noir garnies, à réchauffer à la poêle.",
+  "description_en": "Six filled buckwheat galettes, to reheat in a pan.",
+  "prix": 21,
+  "options": [
+    {
+      "nom_fr": "Garniture : complète",
+      "nom_en": "Filling: ham, egg and cheese",
+      "supplement": 0
+    },
+    {
+      "nom_fr": "Garniture : andouille",
+      "nom_en": "Filling: andouille sausage",
+      "supplement": 2
+    }
+  ],
+  "delai_commande_h": 23,
+  "photo": {
+    "image": "",
+    "alt_fr": "Galettes emballées",
+    "alt_en": "Packed galettes"
+  },
+  "ordre": 1
+}

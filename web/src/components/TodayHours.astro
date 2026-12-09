@@ -1,0 +1,78 @@
+---
+import { useTranslations, type Lang } from '../i18n';
+import { getHoraires } from '../lib/content';
+import { hour, hourRange } from '../lib/format';
+import { weekSummary } from '../lib/hours';
+
+/** "Ouvert ce soir · 19 h – 21 h 30", computed in the browser for today (Europe/Paris). Falls back to the weekly summary. */
+interface Props {
+  lang: Lang;
+  class?: string;
+}
+const { lang, class: className } = Astro.props;
+const t = useTranslations(lang);
+const horaires = await getHoraires();
+
+const data = {
+  // Index 0 = Monday.
+  days: horaires.jours.map((d) =>
+    d.services.map((s) => ({ s: s.service, from: s.debut, to: s.fin, range: hourRange(s.debut, s.fin, lang), end: hour(s.fin, lang) })),
+  ),
+  closed: horaires.fermetures.map((f) => f.date),
+  text: {
+    soir: t('hours.openTonight'),
+    midi: t('hours.openLunch'),
+    now: t('hours.openNow'),
+    closed: t('hours.closedToday'),
+    done: t('hours.doneToday'),
+  },
+};
+---
+
+<p data-today-hours={JSON.stringify(data)} class={className}>{weekSummary(horaires, lang)}</p>
+
+<script>
+  type Service = { s: 'midi' | 'soir'; from: string; to: string; range: string; end: string };
+  type Data = { days: Service[][]; closed: string[]; text: Record<'soir' | 'midi' | 'now' | 'closed' | 'done', string> };
+
+  const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+  function parisNow() {
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Paris',
+        weekday: 'long',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23',
+      })
+        .formatToParts(new Date())
+        .map((p) => [p.type, p.value]),
+    );
+    return {
+      date: `${parts.year}-${parts.month}-${parts.day}`,
+      day: weekdays.indexOf(parts.weekday ?? ''),
+      time: `${parts.hour}:${parts.minute}`,
+    };
+  }
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-today-hours]')) {
+    const data = JSON.parse(el.dataset.todayHours ?? '{}') as Data;
+    const now = parisNow();
+    const services = data.days[now.day] ?? [];
+    let text: string;
+    if (data.closed.includes(now.date) || services.length === 0) {
+      text = data.text.closed;
+    } else {
+      const current = services.find((s) => s.from <= now.time && now.time < s.to);
+      const next = services.find((s) => now.time < s.from);
+      if (current) text = data.text.now.replace('{h}', current.end);
+      else if (next) text = data.text[next.s].replace('{h}', next.range);
+      else text = data.text.done;
+    }
+    el.textContent = text;
+  }
+</script>

@@ -1,0 +1,39 @@
+{
+  "titre_fr": "Conditions générales de vente",
+  "titre_en": "Terms and conditions",
+  "intro_fr": "Ces conditions s'appliquent aux paniers à emporter, aux places de soirée et aux acomptes de chambre payés sur ce site. Prix en euros, toutes taxes comprises.",
+  "intro_en": "These terms apply to takeaway baskets, evening seats and room deposits paid on this site. Prices in euros, all taxes included.",
+  "sections": [
+    {
+      "titre_fr": "Paiement",
+      "titre_en": "Payment",
+      "texte_fr": "Le paiement se fait par carte sur la page sécurisée de Stripe. La commande ou la réservation est confirmée par e-mail une fois le paiement reçu. Sans paiement dans les 30 minutes, la demande est annulée et rien n'est débité.",
+      "texte_en": "Payment is made by card on Stripe's secure page. Your order or booking is confirmed by email once payment is received. Without payment within 30 minutes, the request is cancelled and nothing is charged."
+    },
+    {
+      "titre_fr": "Paniers à emporter",
+      "titre_en": "Takeaway baskets",
+      "texte_fr": "Chaque produit indique son délai de commande avant le retrait. Le panier se retire à la longère au créneau choisi. Ce sont des denrées périssables : le droit de rétractation ne s'applique pas (article L221-28 du Code de la consommation). Un panier non retiré n'est pas remboursé ; appelez-nous en cas d'empêchement.",
+      "texte_en": "Each product shows how long before pickup it must be ordered. Collect your basket at the longère in the slot you chose. These are perishable goods: the right of withdrawal does not apply (French Consumer Code, article L221-28). Uncollected baskets are not refunded; call us if you can't make it."
+    },
+    {
+      "titre_fr": "Chambres d'hôtes",
+      "titre_en": "Guest rooms",
+      "texte_fr": "Un acompte de 30 % du séjour est payé en ligne ; le solde se règle sur place. Annulation 7 jours ou plus avant l'arrivée : l'acompte est remboursé. Moins de 7 jours avant : l'acompte reste acquis. Pour annuler, appelez-nous ou répondez à l'e-mail de confirmation. Hébergement à date déterminée : pas de droit de rétractation (article L221-28).",
+      "texte_en": "A 30% deposit is paid online; the balance is paid on site. Cancellation 7 days or more before arrival: the deposit is refunded. Less than 7 days before: the deposit is kept. To cancel, call us or reply to the confirmation email. Accommodation on a set date: no right of withdrawal (article L221-28)."
+    },
+    {
+      "titre_fr": "Soirées",
+      "titre_en": "Evenings",
+      "texte_fr": "Les places payées ne sont pas remboursées, sauf si la soirée est annulée par l'établissement. Les soirées gratuites sont confirmées par e-mail par le restaurant.",
+      "texte_en": "Paid seats are not refunded unless the establishment cancels the evening. Free evenings are confirmed by email by the restaurant."
+    },
+    {
+      "titre_fr": "Réclamation et médiation",
+      "titre_en": "Complaints and mediation",
+      "texte_fr": "Pour toute réclamation, écrivez à contact@longere-du-lavoir.example. En cas de désaccord, vous pouvez recourir gratuitement au médiateur de la consommation : [médiateur à désigner].",
+      "texte_en": "For any complaint, write to contact@longere-du-lavoir.example. If we disagree, you can use the consumer mediator free of charge: [mediator to be appointed]."
+    }
+  ],
+  "mis_a_jour": "2026-12-08"
+}

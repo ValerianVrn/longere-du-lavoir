@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import PageIntro from '../components/PageIntro.astro';
+import { useTranslations } from '../i18n';
+
+// Static Web Apps Free: GitHub and Microsoft Entra ID only (spec C3). 401 on /admin redirects here.
+const t = useTranslations('fr');
+const back = encodeURIComponent('/admin');
+---
+
+<Base title={t('login.title')} description={t('login.text')} alternates={{ fr: '/connexion', en: '/connexion' }} pageName={t('login.title')} noindex>
+  <PageIntro title={t('login.title')} intro={t('login.text')}>
+    <div class="flex flex-col gap-3 pt-5">
+      <a class="btn-primary" href={`/.auth/login/aad?post_login_redirect_uri=${back}`}>{t('login.microsoft')}</a>
+      <a class="btn-outline" href={`/.auth/login/github?post_login_redirect_uri=${back}`}>{t('login.github')}</a>
+    </div>
+  </PageIntro>
+</Base>

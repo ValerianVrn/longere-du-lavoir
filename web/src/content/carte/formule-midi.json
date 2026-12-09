@@ -1,0 +1,16 @@
+{
+  "titre_fr": "Formule du midi",
+  "titre_en": "Lunch set menu",
+  "description_fr": "Galette complète, bolée de cidre fermier et crêpe beurre-sucre.",
+  "description_en": "Ham, egg and cheese galette, a bowl of farm cider and a butter-sugar crêpe.",
+  "prix": 16.5,
+  "categorie": "menus",
+  "allergenes": [
+    "gluten",
+    "oeufs",
+    "lait",
+    "sulfites"
+  ],
+  "menu_du_jour": true,
+  "ordre": 1
+}

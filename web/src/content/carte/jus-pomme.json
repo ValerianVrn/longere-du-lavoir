@@ -1,0 +1,11 @@
+{
+  "titre_fr": "Jus de pomme pressé",
+  "titre_en": "Pressed apple juice",
+  "description_fr": "25 cl",
+  "description_en": "25 cl",
+  "prix": 3,
+  "categorie": "boissons",
+  "allergenes": [],
+  "menu_du_jour": false,
+  "ordre": 10
+}

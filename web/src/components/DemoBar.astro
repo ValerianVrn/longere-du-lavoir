@@ -1,0 +1,53 @@
+---
+import { themes, type ThemeKey } from '../../site.config';
+import { useTranslations, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const keys = Object.keys(themes) as ThemeKey[];
+---
+
+<div class="flex flex-col gap-1.5 bg-[#1D1D1B] px-3 py-2 text-white">
+  <p class="text-xs leading-4 font-semibold tracking-[0.02em]">{t('site.demoBanner')}</p>
+  <div role="group" aria-label={t('site.themeGroup')} class="flex gap-1.5">
+    {
+      keys.map((key) => (
+        <button
+          type="button"
+          data-theme-pick={key}
+          aria-pressed="false"
+          class="min-h-11 flex-1 cursor-pointer rounded-full border border-[#8C8C88] bg-transparent text-[13px] font-semibold text-white aria-pressed:bg-white aria-pressed:text-[#1D1D1B]"
+        >
+          {t(`theme.${key}`)}
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-theme-pick]');
+  const fallback = root.dataset.defaultTheme ?? 'creperie';
+  function sync() {
+    const current = root.dataset.theme ?? fallback;
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themePick === current)));
+  }
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      const key = b.dataset.themePick;
+      if (!key) return;
+      root.dataset.theme = key;
+      try {
+        sessionStorage.setItem('theme', key);
+      } catch {
+        // Storage unavailable (private mode): the theme still applies to this page.
+      }
+      sync();
+    }),
+  );
+  sync();
+</script>

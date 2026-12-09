@@ -1,0 +1,51 @@
+# Guide du commerçant
+
+Une page pour modifier votre site sans développeur. Le site se met à jour tout seul 1 à 3 minutes après chaque enregistrement.
+
+## Se connecter
+
+1. Ouvrez [app.pagescms.org](https://app.pagescms.org) et connectez-vous avec le lien reçu par e-mail.
+2. Choisissez votre site dans la liste.
+
+## Modifier un plat
+
+1. Menu de gauche : **La carte**.
+2. Cliquez sur le plat, changez le prix ou le texte. Les champs « (anglais) » sont la version anglaise du site : remplissez-les aussi.
+3. Cochez les allergènes présents dans le plat (liste officielle des 14).
+4. **Enregistrer**. Le plat est à jour en ligne en moins de 3 minutes.
+
+Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
+
+## Fermer une date
+
+1. Menu de gauche : **Horaires et fermetures**.
+2. En bas, **Fermetures exceptionnelles** → **Ajouter** : la date et le motif (« congés », « mariage privé »…).
+3. **Enregistrer**. Ce jour-là, le site affiche « Fermé aujourd'hui », la réservation de table et le retrait des paniers ne proposent plus de créneau.
+
+Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), pas ici : c'est immédiat.
+
+## Chambres : bloquer des dates et relier Booking ou Airbnb
+
+- Espace commerçant (`/admin`) → **Chambres** → **Bloquer des dates** : la chambre, la première nuit et le jour de reprise. Les nuits bloquées ne sont plus proposées sur le site. **Débloquer** les remet en vente.
+- **Copier le lien iCal** donne l'adresse du calendrier de la chambre. Collez-la dans Booking, Airbnb ou Google Agenda (« importer un calendrier ») : les nuits réservées sur votre site et les dates bloquées y apparaissent comme indisponibles, sans nom de client. Ne partagez ce lien qu'avec ces plateformes.
+- Le client paie 30 % d'acompte en ligne et le solde sur place. S'il annule 7 jours ou plus avant l'arrivée, remboursez l'acompte depuis votre tableau de bord Stripe (pas automatique).
+
+## Paniers à emporter
+
+- Les produits, prix et options se modifient dans **Paniers à emporter**. Le champ « Commander au moins … heures avant le retrait » fixe la date limite de commande.
+- Les jours et heures de retrait, et le nombre de commandes par créneau, se règlent dans **Horaires et fermetures** → **Retrait des paniers à emporter**.
+- Une commande n'arrive chez vous qu'une fois payée : vous recevez l'e-mail « Panier payé à préparer » et elle apparaît dans l'espace commerçant, le jour du retrait.
+- Le paiement passe par Stripe : l'argent arrive sur votre compte Stripe. Dès que vous encaissez en ligne, des conditions générales de vente (CGV) sont obligatoires sur le site.
+
+## Pages légales
+
+- **Pages légales** contient les mentions légales, la politique de confidentialité et les conditions de vente. Remplacez chaque `[à compléter]` (SIRET, directeur de la publication, médiateur de la consommation) avant la mise en ligne, et faites relire les textes : ce sont des modèles.
+- Changez la date « Mise à jour » quand vous modifiez un texte.
+
+## Accepter une réservation
+
+Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.
+
+## En cas de souci
+
+Le site refuse d'enregistrer ? Un champ obligatoire est vide ou mal rempli (heure au format 19:30, prix en chiffres). Sinon, appelez Valérian.

@@ -2,6 +2,18 @@
   "IsEncrypted": false,
   "Values": {
     "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
-    "TENANT_ID": "demo"
+    "TENANT_ID": "demo",
+    "BREVO_API_KEY": "",
+    "MAIL_FROM": "reservations@example.invalid",
+    "MAIL_FROM_NAME": "La Longère du Lavoir",
+    "MERCHANT_EMAIL": "patron@example.invalid",
+    "SITE_URL": "http://localhost:4280",
+    "DEMO_MODE": "true",
+    "STRIPE_SECRET_KEY": "",
+    "STRIPE_WEBHOOK_SECRET": "",
+    "ICAL_SECRET": "",
+    "COSMOS_CONNECTION_STRING": "",
+    "COSMOS_DATABASE": "longere",
+    "COSMOS_GATEWAY_MODE": "false"
   }
 }

@@ -15,7 +15,9 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lots 2–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 (legal pages, JSON-LD, sitemap, security headers) is done. Lot 8 (going live on Azure) is Valérian's call; don't start it.
+
+A **dev environment** runs on Azure (`docs/deployment.md`, ADR 0004): Static Web App `swa-longere-dev` (Free) and database `longere-dev` in the shared free-tier Cosmos account. `.github/workflows/deploy-dev.yml` deploys every push to `develop`, or any ref from the manual run. Creating, changing or deleting Azure resources and deploying still need Valérian; `az` and `swa deploy` are in the `ask` list of `.claude/settings.json`.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
@@ -119,11 +121,29 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 
 ## Gotchas
 
+- `web/scripts/check-pages-config.mjs` (run by `npm run build`) reads `.pages.yml` line by line: keep its shape (content entries at 2 spaces, top-level fields at 6 spaces as `- name:` or `- { name: … }`). Zod schemas are strict objects, so a field added to a content file must also be added to the schema.
+
+- Content files are JSON, not YAML (ADR 0001): the API reads them with System.Text.Json and no YAML parser is approved.
+- English pages use English slugs (`/en/menu`, `/en/book`, `/en/rooms`…): always build links with `path()` / `chambrePaths()` from `web/src/i18n/routes.ts`.
+
 - xUnit v3 4.x only runs on Microsoft.Testing.Platform with the .NET 10 SDK: `global.json` opts `dotnet test` in. Filters are `--filter-method` / `--filter-class`, not `--filter`.
 - `swa start` needs nothing else running on 4280, 4321 or 7071; a leftover `func` process makes the API answer 502.
 - `staticwebapp.config.json` sits at the repo root; `swa-cli.config.json` points the CLI at it (`swaConfigLocation`). The deploy workflow (lot 8) must make it reachable from the app location.
 
+- Azure CLI 2.88: `az cosmosdb create` has no `--total-throughput-limit` or `--no-wait`. The account cap is set afterwards with `az rest --method patch` on the account (`api-version=2024-11-15`, body `{"properties":{"capacity":{"totalThroughputLimit":1000}}}`).
+- Deploys upload prebuilt output: `staticwebapp.config.json` must be inside `web/dist` (`scripts/prepare-swa-dev.mjs` copies it), or SWA ignores the API runtime, routes and headers.
+- The subscription holds other projects: the cost budget filters on `rg-longere-dev` and `rg-longere-shared`, otherwise it would fire on their costs.
 - .NET 8/9 support on SWA managed APIs ended 10 Nov 2026: use `dotnet-isolated:10.0`.
 - Cloud sessions: Docker Hub refuses image pulls with 429 (rate limit). Pull from Microsoft's registry (`mcr.microsoft.com`) only, and don't base tests on Docker Hub images.
 - Cloud environment setup script runs before the repo is cloned: paste the contents of `scripts/cloud-setup.sh` into the environment settings; calling the file fails with "No such file or directory".
+- The Functions host reserves the `admin` route prefix ("conflicts with built in routes", the function silently 404s): admin APIs live under `/api/gestion/*`.
+- `Microsoft.Azure.Cosmos` loads `Newtonsoft.Json` at runtime even with a System.Text.Json serializer. It comes transitively with Stripe.net (ADR 0002): don't remove Stripe.net from the API without adding Newtonsoft.Json.
+- The Cosmos emulator (vnext-preview) never deletes expired documents: TTL deletion is only tested against a real account (`COSMOS_TEST_TTL=true`).
+- Without `STRIPE_SECRET_KEY`, checkout is offline: orders stay `en_attente_paiement`. To confirm one locally, post an event to `/api/stripe/webhook` signed with `STRIPE_WEBHOOK_SECRET` (HMAC-SHA256 of `timestamp.payload`, header `t=…,v1=…`), or use `stripe listen`.
+- An Astro island must not ship personal data to the browser cache: the admin island fetches with `cache: 'no-store'`, and the SWA login redirect shows up as `res.redirected`, not as a 401.
+- Room nights are counters `nuit:{room}:{date}` with capacity 1, shared by stays and merchant blocks (type `blocage`, no customer, never emailed or listed as a request). A stay or block writes all its nights in one transactional batch, so a partial overlap holds nothing.
+- iCal tokens are HMACs of `ICAL_SECRET` (per tenant and room), not stored anywhere: rotating the secret invalidates every feed URL given to Booking or Airbnb.
+- The SWA CLI ignores `trailingSlash` (it always redirects `/carte` → `/carte/`) and applies `globalHeaders` only when serving a built folder, not when proxying `astro dev`. Azure's documented behavior with `"trailingSlash": "never"` is 200 at `/carte` from `carte/index.html`.
+- `security.csp` in `astro.config.ts` hashes inline scripts and styles into a per-page `<meta>`; the header CSP keeps `'unsafe-inline'` as a floor (both policies apply). Inline `style="…"` attributes in server HTML would be blocked: use classes.
+- A legal page id added in Pages CMS gets no route: the three pages are fixed in `web/src/pages` and `web/src/i18n/routes.ts`.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).

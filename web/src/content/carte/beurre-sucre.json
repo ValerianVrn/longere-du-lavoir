@@ -1,0 +1,15 @@
+{
+  "titre_fr": "Beurre-sucre",
+  "titre_en": "Butter and sugar",
+  "description_fr": "La crêpe de froment, tout simplement",
+  "description_en": "The wheat crêpe, plain and simple",
+  "prix": 4,
+  "categorie": "crepes",
+  "allergenes": [
+    "gluten",
+    "lait",
+    "oeufs"
+  ],
+  "menu_du_jour": false,
+  "ordre": 5
+}

@@ -1,0 +1,148 @@
+{
+  "jours": [
+    {
+      "jour": "lundi",
+      "services": []
+    },
+    {
+      "jour": "mardi",
+      "services": [
+        {
+          "service": "midi",
+          "debut": "12:00",
+          "fin": "14:00",
+          "derniere_arrivee": "13:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        },
+        {
+          "service": "soir",
+          "debut": "19:00",
+          "fin": "21:30",
+          "derniere_arrivee": "20:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        }
+      ]
+    },
+    {
+      "jour": "mercredi",
+      "services": [
+        {
+          "service": "midi",
+          "debut": "12:00",
+          "fin": "14:00",
+          "derniere_arrivee": "13:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        },
+        {
+          "service": "soir",
+          "debut": "19:00",
+          "fin": "21:30",
+          "derniere_arrivee": "20:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        }
+      ]
+    },
+    {
+      "jour": "jeudi",
+      "services": [
+        {
+          "service": "midi",
+          "debut": "12:00",
+          "fin": "14:00",
+          "derniere_arrivee": "13:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        },
+        {
+          "service": "soir",
+          "debut": "19:00",
+          "fin": "21:30",
+          "derniere_arrivee": "20:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        }
+      ]
+    },
+    {
+      "jour": "vendredi",
+      "services": [
+        {
+          "service": "midi",
+          "debut": "12:00",
+          "fin": "14:00",
+          "derniere_arrivee": "13:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        },
+        {
+          "service": "soir",
+          "debut": "19:00",
+          "fin": "21:30",
+          "derniere_arrivee": "20:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        }
+      ]
+    },
+    {
+      "jour": "samedi",
+      "services": [
+        {
+          "service": "midi",
+          "debut": "12:00",
+          "fin": "14:00",
+          "derniere_arrivee": "13:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        },
+        {
+          "service": "soir",
+          "debut": "19:00",
+          "fin": "21:30",
+          "derniere_arrivee": "20:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        }
+      ]
+    },
+    {
+      "jour": "dimanche",
+      "services": [
+        {
+          "service": "midi",
+          "debut": "12:00",
+          "fin": "14:00",
+          "derniere_arrivee": "13:30",
+          "pas_minutes": 30,
+          "capacite": 24
+        }
+      ]
+    }
+  ],
+  "fermetures": [
+    {
+      "date": "2026-12-25",
+      "motif_fr": "Noël",
+      "motif_en": "Christmas"
+    },
+    {
+      "date": "2027-01-01",
+      "motif_fr": "Jour de l'an",
+      "motif_en": "New Year's Day"
+    }
+  ],
+  "retrait": {
+    "jours": [
+      "vendredi",
+      "samedi"
+    ],
+    "debut": "17:00",
+    "fin": "19:00",
+    "pas_minutes": 30,
+    "commandes_par_creneau": 4
+  }
+}

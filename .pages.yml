@@ -1,0 +1,322 @@
+# Pages CMS configuration (https://pagescms.org/docs/configuration/).
+# Keep aligned with web/src/content.config.ts and web/src/i18n (skill adding-content-collection):
+# same field names, same required fields, same closed lists.
+
+media:
+  input: web/public/images
+  output: /images
+  categories: [image]
+
+settings:
+  content:
+    merge: true
+
+components:
+  photo:
+    type: object
+    fields:
+      - { name: image, label: Photo, type: image }
+      - { name: alt_fr, label: Description de la photo (pour les malvoyants), type: string, required: true }
+      - { name: alt_en, label: Description de la photo (anglais), type: string, required: true }
+  heure:
+    type: string
+    required: true
+    pattern:
+      regex: "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      message: "Heure au format 19:30"
+  prix:
+    type: number
+    required: true
+    options: { min: 0, step: 0.01 }
+
+content:
+  - name: site
+    label: Informations de l'établissement
+    type: file
+    path: web/src/content/site.json
+    format: json
+    fields:
+      - { name: nom, label: Nom de l'établissement, type: string, required: true }
+      - { name: accroche_fr, label: Phrase d'accroche, type: text, required: true }
+      - { name: accroche_en, label: Phrase d'accroche (anglais), type: text, required: true }
+      - { name: activite_fr, label: "Activités (ex. : Crêperie · chambres d'hôtes)", type: string, required: true }
+      - { name: activite_en, label: Activités (anglais), type: string, required: true }
+      - { name: adresse, label: Adresse, type: string, required: true }
+      - { name: code_postal, label: Code postal, type: string, required: true }
+      - { name: ville, label: Ville, type: string, required: true }
+      - name: telephone
+        label: "Téléphone (format international : +33 2 97 00 00 00)"
+        type: string
+        required: true
+        pattern: { regex: "^\\+?[0-9 ]+$", message: "Chiffres et espaces seulement" }
+      - { name: email, label: E-mail de contact, type: string, required: true, pattern: { regex: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", message: "Adresse e-mail invalide" } }
+      - { name: latitude, label: Latitude (plan), type: number, required: true, options: { min: -90, max: 90, step: 0.000001 } }
+      - { name: longitude, label: Longitude (plan), type: number, required: true, options: { min: -180, max: 180, step: 0.000001 } }
+      - { name: cuisine, label: "Type de cuisine (ex. : Crêperie bretonne)", type: string, required: true }
+      - { name: gamme_prix, label: "Gamme de prix (€, €€, €€€)", type: string, required: true }
+      - name: reseaux
+        label: Réseaux sociaux
+        type: object
+        list: true
+        fields:
+          - { name: nom, label: Nom, type: string, required: true }
+          - { name: url, label: Adresse de la page, type: string, required: true }
+
+  - name: horaires
+    label: Horaires et fermetures
+    type: file
+    path: web/src/content/horaires.json
+    format: json
+    fields:
+      - name: jours
+        label: Semaine (du lundi au dimanche, ne pas changer l'ordre)
+        type: object
+        list: { min: 7, max: 7 }
+        fields:
+          - name: jour
+            label: Jour
+            type: select
+            required: true
+            options:
+              values:
+                - { value: lundi, label: Lundi }
+                - { value: mardi, label: Mardi }
+                - { value: mercredi, label: Mercredi }
+                - { value: jeudi, label: Jeudi }
+                - { value: vendredi, label: Vendredi }
+                - { value: samedi, label: Samedi }
+                - { value: dimanche, label: Dimanche }
+          - name: services
+            label: Services (laisser vide si fermé)
+            type: object
+            list: { max: 2 }
+            fields:
+              - name: service
+                label: Service
+                type: select
+                required: true
+                options: { values: [{ value: midi, label: Midi }, { value: soir, label: Soir }] }
+              - { name: debut, label: Ouverture, component: heure }
+              - { name: fin, label: Fermeture, component: heure }
+              - { name: derniere_arrivee, label: Dernière réservation possible, component: heure }
+              - { name: pas_minutes, label: Écart entre deux créneaux (15 ou 30 minutes), type: number, required: true, options: { min: 15, max: 30, step: 15 } }
+              - { name: capacite, label: Couverts par créneau, type: number, required: true, options: { min: 1, step: 1 } }
+      - name: fermetures
+        label: Fermetures exceptionnelles
+        type: object
+        list: true
+        fields:
+          - { name: date, label: Date, type: date, required: true, options: { format: "yyyy-MM-dd" } }
+          - { name: motif_fr, label: "Motif (ex. : congés)", type: string, required: true }
+          - { name: motif_en, label: Motif (anglais), type: string, required: true }
+      - name: retrait
+        label: Retrait des paniers à emporter
+        type: object
+        fields:
+          - name: jours
+            label: Jours de retrait
+            type: select
+            options:
+              multiple: true
+              values:
+                - { value: lundi, label: Lundi }
+                - { value: mardi, label: Mardi }
+                - { value: mercredi, label: Mercredi }
+                - { value: jeudi, label: Jeudi }
+                - { value: vendredi, label: Vendredi }
+                - { value: samedi, label: Samedi }
+                - { value: dimanche, label: Dimanche }
+          - { name: debut, label: Premier retrait, component: heure }
+          - { name: fin, label: Fin des retraits, component: heure }
+          - { name: pas_minutes, label: Durée d'un créneau (15, 30 ou 60 minutes), type: number, required: true, options: { min: 15, max: 60, step: 15 } }
+          - { name: commandes_par_creneau, label: Commandes par créneau, type: number, required: true, options: { min: 1, step: 1 } }
+
+  - name: carte
+    label: La carte
+    type: collection
+    path: web/src/content/carte
+    format: json
+    filename: "{primary}.json"
+    view:
+      fields: [titre_fr, categorie, prix]
+      primary: titre_fr
+      sort: [ordre, titre_fr]
+    fields:
+      - { name: titre_fr, label: Nom du plat, type: string, required: true }
+      - { name: titre_en, label: Nom du plat (anglais), type: string, required: true }
+      - { name: description_fr, label: Description, type: text }
+      - { name: description_en, label: Description (anglais), type: text }
+      - { name: prix, label: Prix (€), component: prix }
+      - name: categorie
+        label: Catégorie
+        type: select
+        required: true
+        options:
+          values:
+            - { value: menus, label: Menus et formules }
+            - { value: entrees, label: Entrées }
+            - { value: galettes, label: Galettes }
+            - { value: plats, label: Plats }
+            - { value: crepes, label: Crêpes }
+            - { value: desserts, label: Desserts }
+            - { value: fromages, label: Fromages }
+            - { value: boissons, label: Boissons }
+      - name: allergenes
+        label: Allergènes
+        type: select
+        options:
+          multiple: true
+          values:
+            - { value: gluten, label: Gluten }
+            - { value: crustaces, label: Crustacés }
+            - { value: oeufs, label: Œufs }
+            - { value: poissons, label: Poissons }
+            - { value: arachides, label: Arachides }
+            - { value: soja, label: Soja }
+            - { value: lait, label: Lait }
+            - { value: fruits-a-coque, label: Fruits à coque }
+            - { value: celeri, label: Céleri }
+            - { value: moutarde, label: Moutarde }
+            - { value: sesame, label: Sésame }
+            - { value: sulfites, label: Sulfites }
+            - { value: lupin, label: Lupin }
+            - { value: mollusques, label: Mollusques }
+      - { name: menu_du_jour, label: Menu du jour (mis en avant), type: boolean, default: false }
+      - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
+
+  - name: maison
+    label: La maison (textes de l'accueil)
+    type: file
+    path: web/src/content/maison.json
+    format: json
+    fields:
+      - { name: titre_fr, label: Titre, type: string, required: true }
+      - { name: titre_en, label: Titre (anglais), type: string, required: true }
+      - { name: paragraphes_fr, label: Paragraphes, type: text, list: { min: 1 }, required: true }
+      - { name: paragraphes_en, label: Paragraphes (anglais), type: text, list: { min: 1 }, required: true }
+      - { name: photos, label: Photos, component: photo, list: true }
+      - { name: cuisine_titre_fr, label: Titre « En cuisine », type: string, required: true }
+      - { name: cuisine_titre_en, label: Titre « En cuisine » (anglais), type: string, required: true }
+      - { name: cuisine_texte_fr, label: Texte « En cuisine », type: text, required: true }
+      - { name: cuisine_texte_en, label: Texte « En cuisine » (anglais), type: text, required: true }
+
+  - name: equipe
+    label: L'équipe
+    type: collection
+    path: web/src/content/equipe
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [nom, role_fr], primary: nom, sort: [ordre] }
+    fields:
+      - { name: nom, label: Prénom ou nom, type: string, required: true }
+      - { name: role_fr, label: Rôle, type: string, required: true }
+      - { name: role_en, label: Rôle (anglais), type: string, required: true }
+      - { name: texte_fr, label: Présentation, type: text, required: true }
+      - { name: texte_en, label: Présentation (anglais), type: text, required: true }
+      - { name: photo, label: Portrait, component: photo, required: true }
+      - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
+
+  - name: chambres
+    label: Chambres
+    type: collection
+    path: web/src/content/chambres
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [titre_fr, prix_nuit], primary: titre_fr, sort: [ordre] }
+    fields:
+      - { name: titre_fr, label: Nom de la chambre, type: string, required: true }
+      - { name: titre_en, label: Nom de la chambre (anglais), type: string, required: true }
+      - { name: description_fr, label: Description, type: text, required: true }
+      - { name: description_en, label: Description (anglais), type: text, required: true }
+      - { name: capacite, label: Nombre de personnes, type: number, required: true, options: { min: 1, step: 1 } }
+      - { name: prix_nuit, label: Prix de la nuit (€), component: prix }
+      - { name: acompte_pct, label: Acompte à la réservation (%), type: number, required: true, default: 30, options: { min: 0, max: 100, step: 1 } }
+      - { name: lit_fr, label: "Lit (ex. : Lit 160)", type: string, required: true }
+      - { name: lit_en, label: Lit (anglais), type: string, required: true }
+      - { name: equipements_fr, label: Équipements, type: string, list: true }
+      - { name: equipements_en, label: Équipements (anglais), type: string, list: true }
+      - { name: photos, label: Photos, component: photo, list: { min: 1 }, required: true }
+      - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
+
+  - name: paniers
+    label: Paniers à emporter
+    type: collection
+    path: web/src/content/paniers
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [titre_fr, prix], primary: titre_fr, sort: [ordre] }
+    fields:
+      - { name: titre_fr, label: Nom du produit, type: string, required: true }
+      - { name: titre_en, label: Nom du produit (anglais), type: string, required: true }
+      - { name: description_fr, label: Description, type: text }
+      - { name: description_en, label: Description (anglais), type: text }
+      - { name: prix, label: Prix (€), component: prix }
+      - name: options
+        label: Options au choix
+        type: object
+        list: true
+        fields:
+          - { name: nom_fr, label: Option, type: string, required: true }
+          - { name: nom_en, label: Option (anglais), type: string, required: true }
+          - { name: supplement, label: Supplément (€), component: prix }
+      - { name: delai_commande_h, label: Commander au moins … heures avant le retrait, type: number, required: true, default: 24, options: { min: 0, step: 1 } }
+      - { name: photo, label: Photo, component: photo, required: true }
+      - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
+
+  - name: evenements
+    label: Agenda des soirées
+    type: collection
+    path: web/src/content/evenements
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [titre_fr, date, places], primary: titre_fr, sort: [date] }
+    fields:
+      - { name: titre_fr, label: Nom de la soirée, type: string, required: true }
+      - { name: titre_en, label: Nom de la soirée (anglais), type: string, required: true }
+      - { name: description_fr, label: Description, type: text }
+      - { name: description_en, label: Description (anglais), type: text }
+      - { name: date, label: Date, type: date, required: true, options: { format: "yyyy-MM-dd" } }
+      - { name: heure, label: Heure de début, component: heure }
+      - { name: places, label: Nombre de places, type: number, required: true, options: { min: 1, step: 1 } }
+      - { name: prix, label: Prix par personne (€, 0 = gratuit), component: prix }
+      - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }
+
+  - name: avis
+    label: Avis mis en avant
+    type: file
+    path: web/src/content/avis.json
+    format: json
+    fields:
+      - name: avis
+        label: Avis
+        type: object
+        list: true
+        fields:
+          - { name: auteur, label: Auteur, type: string, required: true }
+          - { name: note, label: Note (1 à 5), type: number, required: true, options: { min: 1, max: 5, step: 1 } }
+          - { name: texte_fr, label: Texte, type: text, required: true }
+          - { name: texte_en, label: Texte (anglais), type: text, required: true }
+          - { name: source, label: "Source (ex. : Google)", type: string, required: true }
+
+  - name: legal
+    label: Pages légales
+    type: collection
+    path: web/src/content/legal
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [titre_fr, mis_a_jour], primary: titre_fr }
+    fields:
+      - { name: titre_fr, label: Titre, type: string, required: true }
+      - { name: titre_en, label: Titre (anglais), type: string, required: true }
+      - { name: intro_fr, label: Introduction, type: text }
+      - { name: intro_en, label: Introduction (anglais), type: text }
+      - name: sections
+        label: Rubriques
+        type: object
+        list: true
+        fields:
+          - { name: titre_fr, label: Titre de la rubrique, type: string, required: true }
+          - { name: titre_en, label: Titre de la rubrique (anglais), type: string, required: true }
+          - { name: texte_fr, label: Texte (un paragraphe par ligne), type: text, required: true }
+          - { name: texte_en, label: Texte (anglais), type: text, required: true }
+      - { name: mis_a_jour, label: Dernière mise à jour, type: date, required: true, options: { format: "yyyy-MM-dd" } }

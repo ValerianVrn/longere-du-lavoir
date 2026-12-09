@@ -1,0 +1,14 @@
+{
+  "titre_fr": "Chèvre, miel et noix",
+  "titre_en": "Goat's cheese, honey and walnuts",
+  "description_fr": "Chèvre frais, miel du pays, cerneaux de noix",
+  "description_en": "Fresh goat's cheese, local honey, walnuts",
+  "prix": 11.5,
+  "categorie": "galettes",
+  "allergenes": [
+    "lait",
+    "fruits-a-coque"
+  ],
+  "menu_du_jour": false,
+  "ordre": 4
+}

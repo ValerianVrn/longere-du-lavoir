@@ -1,12 +1,5 @@
 ---
-import Base from '../../layouts/Base.astro';
-import { useTranslations } from '../../i18n';
-const t = useTranslations('en');
+import Home from '../../views/Home.astro';
 ---
 
-<Base title="La Longère du Lavoir">
-  <main class="mx-auto max-w-xl px-5 py-12">
-    <h1 class="text-4xl">La Longère du Lavoir</h1>
-    <p class="mt-4 text-muted">{t('lot1.title')} · {t('lot1.text')}</p>
-  </main>
-</Base>
+<Home lang="en" />
