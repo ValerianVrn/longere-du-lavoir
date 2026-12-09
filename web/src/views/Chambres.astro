@@ -23,13 +23,13 @@ const chambres = await getOrdered('chambres');
   pageName={t('chambres.title')}
 >
   <PageIntro title={t('chambres.title')} intro={t('chambres.intro')} />
-  <ul class="flex flex-col gap-6 px-5 pt-5">
+  <ul class="flex flex-col gap-6 px-5 pt-5 lg:wrap lg:grid lg:grid-cols-3 lg:gap-8 lg:px-10 lg:pt-10">
     {
       chambres.map((c) => (
         <li>
-          <a href={chambrePaths(c.id)[lang]} class="flex flex-col gap-2 text-ink no-underline">
-            <Photo photo={c.data.photos[0]!} lang={lang} class="h-[220px]" />
-            <h2 class="m-0 text-2xl">{bi(lang, c.data.titre_fr, c.data.titre_en)}</h2>
+          <a href={chambrePaths(c.id)[lang]} class="flex flex-col gap-2 text-ink no-underline lg:gap-2.5">
+            <Photo photo={c.data.photos[0]!} lang={lang} class="h-[220px] lg:h-[280px]" />
+            <h2 class="m-0 text-2xl lg:text-[28px]">{bi(lang, c.data.titre_fr, c.data.titre_en)}</h2>
             <span class="text-[15px] text-muted">
               {t('chambres.parNuit', { prix: euros(c.data.prix_nuit, lang) })} · {t('chambres.personnes', { n: c.data.capacite })} ·{' '}
               {bi(lang, c.data.lit_fr, c.data.lit_en)}

@@ -17,15 +17,15 @@ const site = await getSite();
 ---
 
 <Base title={t('merci.metaTitle', { nom: site.nom })} description={t('merci.title')} alternates={routes.merci} pageName={t('merci.title')} noindex>
-  <div class="flex flex-col gap-4 px-5 py-8">
+  <div class="flex flex-col gap-4 px-5 py-8 lg:mx-auto lg:w-full lg:max-w-[640px] lg:gap-5 lg:pt-20">
     <div class="flex size-14 items-center justify-center rounded-full bg-accent text-on-accent" aria-hidden="true">
       <Icon name="check" size={28} />
     </div>
-    <h1 class="m-0 text-[28px] leading-[34px]">{t('merci.title')}</h1>
+    <h1 class="m-0 text-[28px] leading-[34px] lg:text-[44px] lg:leading-[50px]">{t('merci.title')}</h1>
     <PaymentStatus client:load t={stringsFor(lang, 'merci.', 'panier.title')} retryHref={path('panier', lang)} />
     <p class="text-[15px] leading-[22px]">
       {t('merci.questions')} <a href={telHref(site.telephone)} class="font-semibold text-accent">{phoneDisplay(site.telephone, lang)}</a>
     </p>
-    <a href={path('home', lang)} class="btn-outline">{t('nav.home')}</a>
+    <a href={path('home', lang)} class="btn-outline lg:self-start lg:px-10">{t('nav.home')}</a>
   </div>
 </Base>

@@ -30,18 +30,18 @@ const jsonLd = events(site, evenements, lang, path('agenda', lang));
   pageName={t('agenda.title')}
 >
   <PageIntro title={t('agenda.title')} intro={t('agenda.intro')} />
-  {evenements.length === 0 && <p class="px-5 pt-5 text-muted">{t('agenda.aucun')}</p>}
-  <ul class="flex flex-col gap-3.5 px-5 pt-5">
+  {evenements.length === 0 && <p class="px-5 pt-5 text-muted lg:wrap lg:px-10 lg:pt-10">{t('agenda.aucun')}</p>}
+  <ul class="flex flex-col gap-3.5 px-5 pt-5 lg:wrap lg:grid lg:grid-cols-2 lg:items-start lg:gap-8 lg:px-10 lg:pt-10">
     {
       evenements.map((e) => (
-        <li class="flex flex-col gap-1.5 overflow-hidden rounded-theme border border-line bg-surface p-4" id={e.id}>
+        <li class="flex flex-col gap-1.5 overflow-hidden rounded-theme border border-line bg-surface p-4 lg:gap-2 lg:p-6" id={e.id}>
           {e.data.image.image && (
-            <Photo photo={e.data.image} lang={lang} class="-mx-4 -mt-4 mb-2 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-none" sizes="(min-width: 600px) 560px, 100vw" />
+            <Photo photo={e.data.image} lang={lang} class="-mx-4 -mt-4 mb-2 aspect-[4/3] w-[calc(100%+2rem)] max-w-none rounded-none lg:-mx-6 lg:-mt-6 lg:w-[calc(100%+3rem)]" sizes="(min-width: 600px) 560px, 100vw" />
           )}
           <span class="text-xs font-bold tracking-[0.08em] text-accent uppercase">
             {longDate(e.data.date, lang)} · {hour(e.data.heure, lang)}
           </span>
-          <h2 class="m-0 text-2xl">{bi(lang, e.data.titre_fr, e.data.titre_en)}</h2>
+          <h2 class="m-0 text-2xl lg:text-[28px]">{bi(lang, e.data.titre_fr, e.data.titre_en)}</h2>
           <p class="text-[15px] leading-[22px] text-muted">{bi(lang, e.data.description_fr, e.data.description_en)}</p>
           <p class="text-sm font-semibold">
             {e.data.prix > 0 ? euros(e.data.prix, lang) : t('agenda.gratuit')} · {t('agenda.places', { n: e.data.places })}
@@ -58,7 +58,7 @@ const jsonLd = events(site, evenements, lang, path('agenda', lang));
       ))
     }
   </ul>
-  <p class="px-5 pt-5 text-[15px] text-muted">
+  <p class="px-5 pt-5 text-[15px] text-muted lg:wrap lg:px-10 lg:pt-8">
     {t('agenda.questions')} <a href={telHref(site.telephone)} class="font-semibold text-accent">{phoneDisplay(site.telephone, lang)}</a>
   </p>
 </Base>
