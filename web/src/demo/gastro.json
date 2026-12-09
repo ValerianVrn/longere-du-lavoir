@@ -29,9 +29,9 @@
       "texte_fr": "Dix ans dans des maisons étoilées avant de revenir au pays, pour cuisiner ce qu'on pêche et ce qu'on cultive ici.",
       "texte_en": "Ten years in Michelin-starred kitchens before coming home, to cook what is caught and grown here.",
       "photo": {
-        "image": "/images/mains-dressage.jpg",
-        "alt_fr": "Des mains qui dressent des assiettes en cuisine",
-        "alt_en": "Hands plating dishes in the kitchen"
+        "image": "/images/equipe-maelle.jpg",
+        "alt_fr": "Portrait de Maëlle en tablier de lin dans la cuisine, à côté d'une pile de crêpes",
+        "alt_en": "Portrait of Maëlle in a linen apron in the kitchen, next to a stack of crêpes"
       },
       "ordre": 1
     },
@@ -42,9 +42,9 @@
       "texte_fr": "Une cave de petits vignerons de Loire et des cidres de garde, à découvrir au verre.",
       "texte_en": "A cellar of small Loire winemakers and vintage ciders, to try by the glass.",
       "photo": {
-        "image": "/images/ardoise-dessert.jpg",
-        "alt_fr": "Une madeleine et une mignardise servies sur une ardoise",
-        "alt_en": "A madeleine and a petit four served on a slate"
+        "image": "/images/equipe-yann.jpg",
+        "alt_fr": "Portrait de Yann, bras croisés, dans la salle aux murs de pierre",
+        "alt_en": "Portrait of Yann, arms crossed, in the stone-walled dining room"
       },
       "ordre": 2
     }

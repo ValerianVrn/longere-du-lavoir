@@ -1,22 +1,6 @@
 {
   "photos": [
     {
-      "image": "/images/ardoise-dessert.jpg",
-      "titre": "Aldea dessert plating",
-      "auteur": "Edsel Little",
-      "licence": "CC BY-SA 2.0",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Aldea_dessert_plating.jpg"
-    },
-    {
-      "image": "/images/billig.jpg",
-      "titre": "Crepes dsc07086",
-      "auteur": "David Monniaux",
-      "licence": "CC BY-SA 3.0",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Crepes_dsc07086.jpg"
-    },
-    {
       "image": "/images/caramel-casserole.jpg",
       "titre": "Boiling caramel in a pot (15092657599)",
       "auteur": "Personal Creations",
@@ -63,6 +47,22 @@
       "licence": "CC0",
       "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
       "source_url": "https://commons.wikimedia.org/wiki/File:Cr%C3%AApe_caramel_au_beurre_sal%C3%A9_au_Bouchon_Breton_(La_Valbonne).jpg"
+    },
+    {
+      "image": "/images/equipe-maelle.jpg",
+      "titre": "Portrait de Maëlle",
+      "auteur": "Image générée par IA",
+      "licence": "personne fictive",
+      "licence_url": "",
+      "source_url": ""
+    },
+    {
+      "image": "/images/equipe-yann.jpg",
+      "titre": "Portrait de Yann",
+      "auteur": "Image générée par IA",
+      "licence": "personne fictive",
+      "licence_url": "",
+      "source_url": ""
     },
     {
       "image": "/images/fest-noz.jpg",
@@ -153,14 +153,6 @@
       "source_url": "https://commons.wikimedia.org/wiki/File:Long%C3%A9re_de_1646.jpg"
     },
     {
-      "image": "/images/mains-dressage.jpg",
-      "titre": "Eighth Army Chef of the Year competition (9182185)",
-      "auteur": "U.S. Army photo by Cpl. Hyung Ju Lee",
-      "licence": "Public domain",
-      "licence_url": "",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Eighth_Army_Chef_of_the_Year_competition_(9182185).jpg"
-    },
-    {
       "image": "/images/noel-bougies.jpg",
       "titre": "Christmas candles",
       "auteur": "Michael Henderson",
@@ -193,28 +185,12 @@
       "source_url": "https://commons.wikimedia.org/wiki/File:Apt_Le_chat_qui_p%C3%AAche_Pav%C3%A9_de_cabillaud_et_boh%C3%A9mienne.JPG"
     },
     {
-      "image": "/images/potager-tulipes.jpg",
-      "titre": "Chiswick House Kitchen Garden, row of tulips",
-      "auteur": "Chiswick Chap",
-      "licence": "CC BY-SA 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Chiswick_House_Kitchen_Garden,_row_of_tulips.jpg"
-    },
-    {
       "image": "/images/potee.jpg",
       "titre": "Potée bourguignonne",
       "auteur": "Arnaud 25",
       "licence": "CC BY-SA 4.0",
       "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "source_url": "https://commons.wikimedia.org/wiki/File:Pot%C3%A9e_bourguignonne.jpg"
-    },
-    {
-      "image": "/images/poule-rousse.jpg",
-      "titre": "Poules en bio à Bailleul-Neuville 16",
-      "auteur": "Amélie Tsaag Valren",
-      "licence": "CC BY-SA 4.0",
-      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-      "source_url": "https://commons.wikimedia.org/wiki/File:Poules_en_bio_%C3%A0_Bailleul-Neuville_16.jpg"
     },
     {
       "image": "/images/saint-jacques.jpg",

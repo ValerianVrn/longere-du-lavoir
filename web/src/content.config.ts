@@ -176,7 +176,8 @@ const credits = defineCollection({
         auteur: z.string().min(1),
         licence: z.string().min(1),
         licence_url: z.union([z.literal(''), z.url({ protocol: /^https$/ })]),
-        source_url: z.url({ protocol: /^https$/ }),
+        /** Empty for an image with no source page (an AI-generated portrait). */
+        source_url: z.union([z.literal(''), z.url({ protocol: /^https$/ })]),
       }),
     ),
   }),

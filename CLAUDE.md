@@ -22,7 +22,7 @@ A **dev environment** runs on Azure (`docs/deployment.md`, ADR 0004): Static Web
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request.
 
-**Next work:** once run 3 is merged, the team portraits follow-up (AI-generated images Valérian provides, `docs/backlog.md`), then lot 8 (going live) when Valérian decides.
+**Next work:** lot 8 (going live) when Valérian decides. The team portraits (#34) are merged; run 3 is in review.
 
 ### Lot 1 decisions
 
