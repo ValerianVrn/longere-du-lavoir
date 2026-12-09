@@ -228,7 +228,7 @@ Les trois thèmes (crêperie, gastro, ferme) et leurs jetons (couleurs, polices 
 ## 10. Plan de test
 
 **Unitaires (xUnit)**, un par règle :
-- capacité par créneau, dernière place disputée (conflit ETag → 409) ;
+- capacité par service de table (tous créneaux confondus), dernière place disputée (conflit ETag → 409) ;
 - nuits `[arrivée, départ[`, chevauchement, séjour à cheval sur deux mois ;
 - passage à l'heure d'été ou d'hiver (Europe/Paris ↔ UTC) ;
 - calcul d'acompte, prix des options recalculés ;
