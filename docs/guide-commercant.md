@@ -47,6 +47,12 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 - **Annonces (bandeau de l'accueil)** : un titre (en gras), un texte court, un lien facultatif (une page du site comme `/carte`, ou une adresse `https://…`) et deux dates. Le bandeau s'affiche du premier jour au dernier inclus, puis disparaît tout seul. S'il y a plusieurs annonces en même temps, seule celle qui commence le plus tôt s'affiche.
 - **Agenda des soirées** → **Affiche ou photo** : facultatif. Si vous ajoutez une image, décrivez-la en français et en anglais (pour les personnes malvoyantes). La prochaine soirée apparaît aussi sur l'accueil.
 
+## Photos et crédits
+
+- Les photos de démonstration viennent de Wikimedia Commons, sous licence libre (domaine public, CC0, CC BY ou CC BY-SA). Ces licences demandent de citer l'auteur : chaque photo est listée dans **Crédits photos**, affichés en bas des mentions légales.
+- Quand vous remplacez une photo par la vôtre, retirez sa ligne de **Crédits photos**. Une photo prise par vous ou pour vous n'a pas besoin d'y figurer. Si vous reprenez une photo d'un autre site, vérifiez sa licence et ajoutez-la avec son auteur, sa licence et l'adresse de sa page.
+- Décrivez toujours la photo en français et en anglais (pour les personnes malvoyantes).
+
 ## Avis clients
 
 Le site n'affiche que les avis que vous choisissez, recopiés à la main (aucune connexion à Google) :

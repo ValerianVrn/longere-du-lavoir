@@ -44,13 +44,13 @@ Design: `design/` (v1, mobile) and `design/v2/` (desktop, new admin, and mobile 
 
 ### Group F — Photos (`feature/backlog-f-photos`)
 
-- [ ] **F2 Free photos.** Replace every photo placeholder (home, house, team, dishes, rooms, baskets, events) with photos from Unsplash or Pexels (their free licence), saved in `web/src/assets/images` (ADR 0005). Rules:
+- [x] **F2 Free photos.** Replace every photo placeholder (home, house, team, dishes, rooms, baskets, events) with photos from Wikimedia Commons, searched through its public API (`commons.wikimedia.org/w/api.php`, no key, a descriptive User-Agent), saved in `web/src/assets/images` (ADR 0005). Rules:
+  - licences allowed: public domain, CC0, CC BY, CC BY-SA;
   - no identifiable brand or shop front, and no recognisable faces for "team" photos (hands, backs or details instead);
   - a Breton or French countryside look;
   - resized for the web (max 1600 px wide, modern format through Astro's image pipeline), with dimensions set;
   - `alt_fr`/`alt_en` describing the photo;
-  - source and author for each in `web/src/content/credits.json`, shown on the legal notice page.
-  If the network refuses the image hosts, stop this group and report it (Valérian adds `images.unsplash.com`, `images.pexels.com` and `plus.unsplash.com` to the environment).
+  - author, licence, licence URL and file page for each in `web/src/content/credits.json`, taken from the API's `extmetadata` (never guessed), shown on the legal notice page.
 
 ## Run 2 (design validated 9 Dec 2026: `design/v2/`)
 
