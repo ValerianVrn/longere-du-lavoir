@@ -239,6 +239,44 @@
       "ordre": 10
     }
   },
+  "menus_fetes": {
+    "menu-de-noel": {
+      "titre_fr": "Repas de Noël à la ferme",
+      "titre_en": "Christmas meal at the farm",
+      "description_fr": "Midi et soir du 18 au 31 décembre, sauf le 25. Tout vient de la ferme ou des voisins.",
+      "description_en": "Lunch and dinner from 18 to 31 December, except on the 25th. Everything comes from the farm or the neighbours.",
+      "prix": 38,
+      "plats": [
+        {
+          "nom_fr": "Velouté de potimarron et crème fraîche",
+          "nom_en": "Red kuri squash soup with crème fraîche",
+          "allergenes": [
+            "lait",
+            "celeri"
+          ]
+        },
+        {
+          "nom_fr": "Chapon de la ferme, pommes de terre rôties et marrons",
+          "nom_en": "Farm capon, roast potatoes and chestnuts",
+          "allergenes": [
+            "lait"
+          ]
+        },
+        {
+          "nom_fr": "Bûche maison aux noisettes",
+          "nom_en": "Homemade hazelnut yule log",
+          "allergenes": [
+            "gluten",
+            "oeufs",
+            "lait",
+            "fruits-a-coque"
+          ]
+        }
+      ],
+      "debut": "2026-12-01",
+      "fin": "2026-12-31"
+    }
+  },
   "paniers": {
     "ferme-legumes": {
       "titre_fr": "Panier de légumes, taille M",

@@ -19,7 +19,10 @@ Aucune ligne de code ne doit changer pour un nouveau client. Si c'est nécessair
 - [ ] 5. Pages légales (`web/src/content/legal/`, en français et en anglais) : mentions (hébergeur Microsoft Azure), confidentialité, CGV si paiement. Remplacer chaque `[à compléter]` / `[to be completed]` des mentions (SIRET, directeur de la publication) et `[médiateur à désigner]` / `[mediator to be appointed]` des CGV : le médiateur de la consommation est obligatoire pour toute vente aux particuliers (le client adhère à un médiateur et donne son nom et son site). Vérifier qu'il n'en reste aucun (`grep -rnE '\[(à compléter|to be completed|médiateur à désigner|mediator to be appointed)\]' web/src/content/legal` ne doit rien trouver), puis faire relire les textes par le client ou un juriste avant la mise en ligne : ce sont des modèles
 - [ ] 6. Skill checking-local-seo, puis skill verifying-changes
 - [ ] 7. DEMANDER à Valérian avant toute création de ressource Azure ou de dépôt
-- [ ] 8. Static Web App (offre Free) liée au dépôt ; paramètres : Cosmos, Brevo, Stripe live, TENANT_ID
+- [ ] 8. Static Web App (offre Free) liée au dépôt ; paramètres : Cosmos, Brevo, Stripe live, TENANT_ID, ICAL_SECRET
+- [ ] 8a. Brevo : un compte gratuit par client (300 mails par jour chacun, spec 15.7), créé avec l'adresse du client ; clé API dans `BREVO_API_KEY`, expéditeur vérifié dans `MAIL_FROM`
+- [ ] 8b. Stripe : dans le compte Stripe du client (mode live), une clé restreinte avec seulement **Checkout Sessions : écriture** dans `STRIPE_SECRET_KEY`, un webhook vers `https://<domaine>/api/stripe/webhook` sur `checkout.session.completed` et `checkout.session.expired`, son secret dans `STRIPE_WEBHOOK_SECRET` (détails dans `docs/deployment.md`). Clés tapées par Valérian dans les paramètres de la SWA, jamais dans le dépôt
+- [ ] 8c. `ICAL_SECRET` : `openssl rand -base64 32`, une fois pour toutes ; le changer casse les liens iCal donnés à Booking et Airbnb
 - [ ] 9. Domaine personnalisé + vérification du HTTPS
 - [ ] 10. Inviter le commerçant dans Pages CMS et lui donner le rôle admin (invitation SWA)
 - [ ] 11. Test de bout en bout en production : réservation réelle, annulation, mail reçu

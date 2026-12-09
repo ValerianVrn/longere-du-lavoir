@@ -1,6 +1,8 @@
 using Longere.Api.Infrastructure;
 using Longere.Api.Services.Bookings;
+using Longere.Api.Services.Chambres;
 using Longere.Api.Services.Content;
+using Longere.Api.Services.Evenements;
 using Longere.Api.Services.Paniers;
 using Longere.Api.Services.Tables;
 
@@ -9,7 +11,11 @@ namespace Longere.Api.Services.Admin;
 /// <summary>Demo settings: DEMO_MODE=true allows the reset route (A6). Never true for a real client.</summary>
 public sealed record DemoOptions(bool Enabled);
 
-/// <summary>Purges the tenant's data and loads a sample day, close to the mockup (A6).</summary>
+/// <summary>
+/// Purges the tenant's data and loads a sample day, close to the mockup (A6), plus a paid stay, event seat and basket so every
+/// admin tab has content (I6). Paid items are stored as if the Stripe webhook had confirmed them: no Stripe call, no email,
+/// capacity held like real ones.
+/// </summary>
 public sealed class DemoService(
     DemoOptions options,
     IBookingStore bookings,
@@ -17,6 +23,8 @@ public sealed class DemoService(
     TableSlots slots,
     TableBookingService tables,
     PickupSlots pickup,
+    RoomNights rooms,
+    EventBookingService events,
     CapacityService capacity,
     IContentCatalog content,
     ITenantContext tenant,
@@ -44,6 +52,8 @@ public sealed class DemoService(
         await SeedTableAsync(day, soir, 1, 6, "Julie Tanguy", "06 00 00 05 90", ["chaise-haute"], "Anniversaire de notre fille", accept: false, ct);
         await SeedTableAsync(day, soir, 2, 2, "Paul Jégou", "06 00 00 06 21", [], null, accept: false, ct);
         await SeedPaidBasketAsync(ct);
+        await SeedPaidStayAsync(ParisTime.Today(clock).AddDays(1), ct);
+        await SeedPaidSeatAsync(ct);
         await SeedQuoteAsync(ct);
         return day;
     }
@@ -122,10 +132,99 @@ public sealed class DemoService(
             CreeLe = now,
             Ttl = Retention.TtlSeconds(fin, now),
         };
-        if (await capacity.TryApplyAsync([new CapacityChange(key, 1, pickup.Capacity, fin.AddDays(1))], ct) == CapacityResult.Ok)
+        await SeedPaidAsync(booking, [new CapacityChange(key, 1, pickup.Capacity, fin.AddDays(1))], ct);
+    }
+
+    /// <summary>A two-night stay arriving on <paramref name="arrival"/>, deposit paid, in the first room free those nights.</summary>
+    private async Task SeedPaidStayAsync(DateOnly arrival, CancellationToken ct)
+    {
+        var departure = arrival.AddDays(2);
+        var nights = RoomNights.Nights(arrival, departure);
+        var now = clock.GetUtcNow();
+        var fin = rooms.End(departure);
+        foreach (var room in rooms.All)
         {
-            await bookings.CreateAsync(booking, ct);
+            var price = RoomBookingService.Price(room, nights.Count);
+            var verrous = nights.Select(n => new Verrou(RoomNights.CounterKey(room.Id, n), 1)).ToList();
+            var booking = Paid(new Booking
+            {
+                Id = Ids.New(),
+                TenantId = tenant.Id,
+                Type = BookingType.Chambre,
+                Statut = BookingStatus.Confirmee,
+                RessourceId = room.Id,
+                Debut = rooms.Start(arrival),
+                Fin = fin,
+                Quantite = Math.Min(2, room.Capacite),
+                Options = [new BookingLine(room.Id, $"Chambre {room.TitreFr}", price.Nuits, null, BasketOrderService.Cents(room.PrixNuit))],
+                MontantCentimes = price.AcompteCentimes,
+                Client = new Client("Hélène Guillou", "06 00 00 08 63", "helene@example.test", "fr"),
+                Verrous = verrous,
+                CreeLe = now,
+                Ttl = Retention.TtlSeconds(fin, now),
+            });
+            if (await SeedPaidAsync(booking, verrous.Select(v => new CapacityChange(v.Cle, 1, 1, fin.AddDays(1))).ToList(), ct))
+            {
+                return;
+            }
         }
+    }
+
+    /// <summary>Two seats paid for the next paid event (the next event when none is paid).</summary>
+    private async Task SeedPaidSeatAsync(CancellationToken ct)
+    {
+        var upcoming = events.Upcoming();
+        var ev = upcoming.FirstOrDefault(e => e.Prix > 0) ?? upcoming.FirstOrDefault();
+        if (ev is null)
+        {
+            return;
+        }
+
+        const int seats = 2;
+        var debut = EventBookingService.Start(ev);
+        var fin = debut + EventBookingService.Duration;
+        var key = EventBookingService.CounterKey(ev.Id);
+        var booking = Paid(new Booking
+        {
+            Id = Ids.New(),
+            TenantId = tenant.Id,
+            Type = BookingType.Evenement,
+            Statut = BookingStatus.Confirmee,
+            RessourceId = ev.Id,
+            Debut = debut,
+            Fin = fin,
+            Quantite = seats,
+            MontantCentimes = BasketOrderService.Cents(ev.Prix) * seats,
+            Client = new Client("Erwan Le Floch", "06 00 00 09 17", "erwan@example.test", "fr"),
+            Verrous = [new Verrou(key, seats)],
+            CreeLe = clock.GetUtcNow(),
+            Ttl = Retention.TtlSeconds(fin, clock.GetUtcNow()),
+        });
+        await SeedPaidAsync(booking, [new CapacityChange(key, seats, ev.Places, fin.AddDays(1))], ct);
+    }
+
+    /// <summary>Confirmed as by the Stripe webhook (paid items) or accepted by the merchant (free event).</summary>
+    private Booking Paid(Booking b)
+    {
+        var now = clock.GetUtcNow();
+        var first = b.MontantCentimes > 0 ? BookingStatus.EnAttentePaiement : BookingStatus.Demandee;
+        return b with
+        {
+            StripeSessionId = b.MontantCentimes > 0 ? "cs_demo" : null,
+            Historique = [new HistoryEntry(first, now, "client"), new HistoryEntry(BookingStatus.Confirmee, now, "demo")],
+        };
+    }
+
+    /// <summary>Holds the capacity, then stores the booking; nothing is stored when the capacity is taken.</summary>
+    private async Task<bool> SeedPaidAsync(Booking booking, IReadOnlyList<CapacityChange> changes, CancellationToken ct)
+    {
+        if (await capacity.TryApplyAsync(changes, ct) != CapacityResult.Ok)
+        {
+            return false;
+        }
+
+        await bookings.CreateAsync(booking, ct);
+        return true;
     }
 
     private async Task SeedTableAsync(

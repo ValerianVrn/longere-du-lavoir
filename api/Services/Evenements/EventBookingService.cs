@@ -48,7 +48,7 @@ public sealed class EventBookingService(
     public const int MaxPlaces = 10;
 
     /// <summary>Used for the end time, so for retention.</summary>
-    private static readonly TimeSpan Duration = TimeSpan.FromHours(3);
+    public static readonly TimeSpan Duration = TimeSpan.FromHours(3);
 
     public static string CounterKey(string eventId) => $"evenement:{eventId}";
 
@@ -115,7 +115,7 @@ public sealed class EventBookingService(
         return url is null ? new EventBookingResult.PaymentFailed() : new EventBookingResult.Created(booking, url);
     }
 
-    private static DateTimeOffset Start(Evenement e) =>
+    public static DateTimeOffset Start(Evenement e) =>
         ParisTime.ToUtc(
             DateOnly.ParseExact(e.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture),
             TimeOnly.ParseExact(e.Heure, "HH:mm", CultureInfo.InvariantCulture));

@@ -3,6 +3,7 @@ using Longere.Api.Services.Content;
 
 namespace Longere.Api.Services.Tables;
 
+/// <param name="Capacite">Covers for the whole service, shared by all its arrival slots.</param>
 public sealed record TableSlot(string Service, TimeOnly Heure, int Capacite)
 {
     public string Label => Heure.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -59,8 +60,9 @@ public sealed class TableSlots(IContentCatalog content, TimeProvider clock)
         return date == today ? slots.Where(s => s.Heure > TimeOnly.FromDateTime(now)).ToList() : slots;
     }
 
-    public static string CounterKey(DateOnly date, TimeOnly time) =>
-        $"table:{date:yyyy-MM-dd}:{time:HH\\:mm}";
+    /// <summary>One covers counter per date and service (spec 15.1): <c>capacite</c> is for the whole lunch or dinner.</summary>
+    public static string CounterKey(DateOnly date, string service) =>
+        $"table:{date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}:{service}";
 
     private static TimeOnly Time(string hhmm) => TimeOnly.ParseExact(hhmm, "HH:mm", CultureInfo.InvariantCulture);
 }

@@ -21,7 +21,7 @@ public sealed class AdminFunctions(AdminService admin, DemoService demo, TimePro
             return denied;
         }
 
-        // New admin (backlog H): ?periode=jour|7j|30j&type=table|chambre|panier|evenement|devis. Without periode: one day (?date=).
+        // New admin (backlog H): ?periode=jour|demain|7j|30j&type=table|chambre|panier|evenement|devis. Without periode: one day (?date=).
         if (req.Query.ContainsKey("periode") || req.Query.ContainsKey("type"))
         {
             var period = AdminPeriod.Parse(req.Query["periode"].FirstOrDefault() ?? "jour");
@@ -29,7 +29,7 @@ public sealed class AdminFunctions(AdminService admin, DemoService demo, TimePro
             var errors = new Dictionary<string, string[]>();
             if (period is null)
             {
-                errors["periode"] = ["jour, 7j ou 30j."];
+                errors["periode"] = ["jour, demain, 7j ou 30j."];
             }
 
             if (!AdminService.IsRequestType(type))

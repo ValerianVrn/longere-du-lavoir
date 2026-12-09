@@ -1,5 +1,7 @@
+using Longere.Api.Services;
 using Longere.Api.Services.Admin;
 using Longere.Api.Services.Bookings;
+using Longere.Api.Services.Evenements;
 using Longere.Api.Services.Tables;
 using Longere.Api.Tests.Fakes;
 
@@ -45,7 +47,7 @@ public class AdminServiceTests
         var b = await app.CreateTableAsync(TestApp.TableRequest(couverts: 10));
         await app.Admin.ChangeStatusAsync(b.Id, BookingStatus.Refusee, "admin:patron", CancellationToken.None);
 
-        var used = await app.Capacity.UsedAsync([TableSlots.CounterKey(Thursday, new TimeOnly(19, 30))], CancellationToken.None);
+        var used = await app.Capacity.UsedAsync([TableSlots.CounterKey(Thursday, "soir")], CancellationToken.None);
         Assert.Equal(0, used.Values.Single());
         Assert.StartsWith("Nous ne pouvons pas", app.Mail.Sent[^1].Subject);
     }
@@ -152,6 +154,41 @@ public class AdminServiceTests
         Assert.Equal(("panier", "confirmee", "17:00"), (basket.Type, basket.Statut, basket.Heure));
         Assert.Equal(2100, basket.MontantCentimes); // galettes, first option (no supplement)
         Assert.Empty(app.Gateway.Requests); // no Stripe call
+    }
+
+    [Fact]
+    public async Task Demo_reset_also_loads_a_paid_stay_event_seat_and_basket_holding_their_capacity()
+    {
+        await app.Demo.ResetAsync(CancellationToken.None);
+
+        var all = await app.Bookings.ListStartingAsync(DateTimeOffset.MinValue, DateTimeOffset.MaxValue, CancellationToken.None);
+        var stay = Assert.Single(all, b => b.Type == BookingType.Chambre);
+        var seat = Assert.Single(all, b => b.Type == BookingType.Evenement);
+        var basket = Assert.Single(all, b => b.Type == BookingType.Panier);
+        Assert.All(new[] { stay, seat, basket }, b =>
+        {
+            Assert.Equal(BookingStatus.Confirmee, b.Statut);
+            Assert.Equal([BookingStatus.EnAttentePaiement, BookingStatus.Confirmee], b.Historique.Select(h => h.Statut));
+            Assert.True(b.MontantCentimes > 0);
+        });
+
+        // The stay arrives within 7 days (tomorrow) and holds each of its nights.
+        var arrival = DateOnly.FromDateTime(ParisTime.ToParis(stay.Debut));
+        Assert.Equal(new DateOnly(2026, 12, 9), arrival);
+        Assert.NotEmpty(stay.Verrous);
+        var nights = await app.Capacity.UsedAsync(stay.Verrous.Select(v => v.Cle).ToList(), CancellationToken.None);
+        Assert.All(nights.Values, n => Assert.Equal(1, n));
+        Assert.All(stay.Verrous, v => Assert.StartsWith($"nuit:{stay.RessourceId}:", v.Cle));
+        Assert.Equal(5700, stay.MontantCentimes); // Lavandière, 2 nights at 95 €, 30 % deposit.
+
+        // The seat is for the next paid event and holds its places.
+        Assert.Equal("contes", seat.RessourceId);
+        var places = await app.Capacity.UsedAsync([EventBookingService.CounterKey("contes")], CancellationToken.None);
+        Assert.Equal(seat.Quantite, places.Values.Single());
+        Assert.Equal(1800 * seat.Quantite, seat.MontantCentimes);
+
+        Assert.Empty(app.Mail.Sent);
+        Assert.Empty(app.Gateway.Requests);
     }
 
     [Fact]

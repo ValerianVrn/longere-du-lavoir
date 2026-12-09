@@ -15,6 +15,7 @@ public class ContentCatalogTests
         var catalog = new ContentCatalog(files);
 
         Assert.Equal(7, catalog.Horaires.Jours.Count);
+        Assert.True(catalog.Horaires.CouvertsMax > 0);
         Assert.Equal(new TimeOnly(16, 0), new RoomNights(catalog, TimeProvider.System).CheckIn);
         Assert.Equal(new TimeOnly(11, 0), new RoomNights(catalog, TimeProvider.System).CheckOut);
         Assert.NotEmpty(catalog.Chambres);

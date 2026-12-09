@@ -1,0 +1,16 @@
+{
+  "titre_fr": "Veillée de Noël : chants et crêpes",
+  "titre_en": "Christmas evening: carols and crêpes",
+  "description_fr": "Chants de Noël bretons au coin du feu, galettes, crêpes et vin chaud.",
+  "description_en": "Breton Christmas carols by the fire, galettes, crêpes and mulled wine.",
+  "date": "2026-12-19",
+  "heure": "19:00",
+  "places": 30,
+  "prix": 18,
+  "image": {
+    "image": "/images/noel-bougies.jpg",
+    "alt_fr": "Des bougies rouges allumées sur une table en bois, avec des branches de sapin et des noix",
+    "alt_en": "Lit red candles on a wooden table, with fir branches and walnuts"
+  },
+  "ordre": 1
+}

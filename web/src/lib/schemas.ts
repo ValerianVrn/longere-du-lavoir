@@ -85,3 +85,31 @@ export const paniersSchema = z.strictObject({
     message: 'options_titre_fr and options_titre_en are required when the product has options',
     path: ['options_titre_fr'],
   });
+
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ');
+
+/**
+ * Festive menu (I7: Christmas, Valentine's Day…), shown as a section of the menu page from `debut` to `fin` included,
+ * filtered in the browser too. Its anchor on the menu page is the file name (`/carte#menu-de-noel`).
+ */
+export const menuFeteSchema = z
+  .strictObject({
+    titre_fr: z.string().min(1),
+    titre_en: z.string().min(1),
+    /** Short text, e.g. the days it is served. */
+    description_fr: z.string(),
+    description_en: z.string(),
+    prix: price.positive(),
+    plats: z
+      .array(
+        z.strictObject({
+          nom_fr: z.string().min(1),
+          nom_en: z.string().min(1),
+          allergenes: z.array(z.enum(allergenes)),
+        }),
+      )
+      .min(1),
+    debut: isoDate,
+    fin: isoDate,
+  })
+  .refine((m) => m.fin >= m.debut, { message: 'La date de fin doit suivre la date de début', path: ['fin'] });

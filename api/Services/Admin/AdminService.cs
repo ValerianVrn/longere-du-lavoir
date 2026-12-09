@@ -36,12 +36,13 @@ public sealed record AdminQuote(
 
 public sealed record AdminDay(string Date, int ATraiter, IReadOnlyList<AdminItem> Demandes);
 
-/// <summary>Admin period (backlog H): today, 7 days or 30 days, always starting today.</summary>
-public readonly record struct AdminPeriod(string Name, int Days)
+/// <summary>Admin period (backlog H, I4): today, tomorrow, 7 days or 30 days. <see cref="Offset"/> is its first day after today.</summary>
+public readonly record struct AdminPeriod(string Name, int Days, int Offset = 0)
 {
     public static AdminPeriod? Parse(string? value) => value switch
     {
         "jour" => new AdminPeriod("jour", 1),
+        "demain" => new AdminPeriod("demain", 1, 1),
         "7j" => new AdminPeriod("7j", 7),
         "30j" => new AdminPeriod("30j", 30),
         _ => null,
@@ -49,8 +50,9 @@ public readonly record struct AdminPeriod(string Name, int Days)
 }
 
 /// <summary>
-/// Today's summary tiles: covers per service (requested or confirmed tables, lunch before 16:00), paid room arrivals,
-/// and the paid baskets of the next pickup day that has some (today when there are none).
+/// Summary tiles for the period's first day (today, or tomorrow with "demain"): covers per service (requested or confirmed
+/// tables, lunch before 16:00), paid room arrivals, and the paid baskets of the next pickup day from that day that has some
+/// (that day when there are none).
 /// </summary>
 public sealed record AdminTiles(string Date, int CouvertsMidi, int CouvertsSoir, int ArriveesChambres, string PaniersDate, int PaniersAPreparer);
 
@@ -98,11 +100,11 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
     public async Task<AdminOverview> OverviewAsync(AdminPeriod period, string? type, CancellationToken ct)
     {
         await PurgeOldNotesAsync(ct);
-        var today = ParisTime.Today(clock);
-        var from = ParisTime.ToUtc(today, TimeOnly.MinValue);
-        var to = ParisTime.ToUtc(today.AddDays(period.Days), TimeOnly.MinValue);
+        var first = ParisTime.Today(clock).AddDays(period.Offset);
+        var from = ParisTime.ToUtc(first, TimeOnly.MinValue);
+        var to = ParisTime.ToUtc(first.AddDays(period.Days), TimeOnly.MinValue);
         // One query over the period (and the basket look-ahead), one for quotes: both on the tenant's partition.
-        var horizon = ParisTime.ToUtc(today.AddDays(Math.Max(period.Days, BasketLookAheadDays)), TimeOnly.MinValue);
+        var horizon = ParisTime.ToUtc(first.AddDays(Math.Max(period.Days, BasketLookAheadDays)), TimeOnly.MinValue);
         var dated = (await store.ListStartingAsync(from, horizon, ct))
             .Where(b => Visible.Contains(b.Statut) && b.Type is not (BookingType.Blocage or BookingType.Devis))
             .ToList();
@@ -116,19 +118,19 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
 
         return new AdminOverview(
             period.Name,
-            today.ToString("yyyy-MM-dd"),
-            today.AddDays(period.Days - 1).ToString("yyyy-MM-dd"),
+            first.ToString("yyyy-MM-dd"),
+            first.AddDays(period.Days - 1).ToString("yyyy-MM-dd"),
             type,
             all.Count(b => b.Statut is BookingStatus.Demandee or BookingStatus.Nouvelle),
             RequestTypes.ToDictionary(t => t, t => all.Count(b => b.Type == t)),
-            Tiles(today, dated),
+            Tiles(first, dated),
             [.. all.Where(b => type is null || b.Type == type).Select(ToItem)]);
     }
 
-    private static AdminTiles Tiles(DateOnly today, IReadOnlyList<Booking> dated)
+    private static AdminTiles Tiles(DateOnly day, IReadOnlyList<Booking> dated)
     {
         DateOnly Day(Booking b) => DateOnly.FromDateTime(ParisTime.ToParis(b.Debut));
-        var tables = dated.Where(b => b.Type == BookingType.Table && Day(b) == today
+        var tables = dated.Where(b => b.Type == BookingType.Table && Day(b) == day
             && b.Statut is BookingStatus.Demandee or BookingStatus.Confirmee).ToList();
         bool Lunch(Booking b) => TimeOnly.FromDateTime(ParisTime.ToParis(b.Debut)) < LunchEnds;
         var baskets = dated.Where(b => b.Type == BookingType.Panier && b.Statut == BookingStatus.Confirmee)
@@ -136,11 +138,11 @@ public sealed class AdminService(IBookingStore store, CapacityService capacity, 
             .OrderBy(g => g.Key)
             .FirstOrDefault();
         return new AdminTiles(
-            today.ToString("yyyy-MM-dd"),
+            day.ToString("yyyy-MM-dd"),
             tables.Where(Lunch).Sum(b => b.Quantite),
             tables.Where(b => !Lunch(b)).Sum(b => b.Quantite),
-            dated.Count(b => b.Type == BookingType.Chambre && b.Statut == BookingStatus.Confirmee && Day(b) == today),
-            (baskets?.Key ?? today).ToString("yyyy-MM-dd"),
+            dated.Count(b => b.Type == BookingType.Chambre && b.Statut == BookingStatus.Confirmee && Day(b) == day),
+            (baskets?.Key ?? day).ToString("yyyy-MM-dd"),
             baskets?.Count() ?? 0);
     }
 

@@ -1,0 +1,22 @@
+---
+interface Props {
+  siteName: string;
+}
+const { siteName } = Astro.props;
+// Merchant space bar (I3, design/v2 AdminBureau and AdminMobile): French only, no site menu, basket or language switch.
+---
+
+<header class="border-b border-line bg-surface">
+  <div class="wrap flex items-center justify-between gap-2 py-2 pr-2 pl-5 lg:gap-4 lg:px-10 lg:py-2.5">
+    <div class="flex min-w-0 flex-col lg:flex-row lg:items-baseline lg:gap-3">
+      <span class="truncate text-xs leading-4 text-muted lg:font-head lg:text-[22px] lg:leading-normal lg:text-ink">{siteName}</span>
+      <span class="text-[17px] leading-[22px] font-bold lg:text-base lg:font-semibold lg:text-muted">Espace commerçant</span>
+    </div>
+    <nav aria-label="Espace commerçant" class="flex shrink-0 items-center lg:gap-2">
+      <a href="/" class="flex min-h-11 items-center px-2.5 text-[15px] font-semibold whitespace-nowrap text-ink lg:px-3.5">Voir le site</a>
+      <a href="/.auth/logout?post_logout_redirect_uri=/" class="flex min-h-11 items-center px-2.5 text-[15px] font-semibold whitespace-nowrap text-ink lg:px-3.5">
+        Se déconnecter
+      </a>
+    </nav>
+  </div>
+</header>
