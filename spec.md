@@ -178,8 +178,8 @@ Toutes les routes sont sous `/api`. Erreurs au format `ProblemDetails`. Le tenan
 | GET | `/suivi/{id}` | anonyme, id non devinable | | statut et type, sans donnée personnelle | 404 |
 | POST | `/stripe/webhook` | anonyme, signature Stripe | évènement Stripe | 200 | 400 signature, 409 écriture concurrente (Stripe réessaie) |
 | GET | `/chambres/{id}/calendar.ics?token=` | anonyme, jeton HMAC dans l'URL | | text/calendar (RFC 5545) | 404 |
-| GET | `/gestion/demandes?date=` | `admin` | date (défaut : aujourd'hui) | demandes du jour, nombre à traiter | 400, 401, 403 |
-| POST | `/gestion/demandes/{id}/statut` | `admin` | nouveau statut (`confirmee`, `refusee`, `annulee`, `traitee` pour un devis) | 200 | 400 transition invalide, 404, 409 |
+| GET | `/gestion/demandes?periode=&type=` | `admin` | `periode` `jour`, `7j` ou `30j` (à partir d'aujourd'hui), `type` facultatif (`table`, `chambre`, `panier`, `evenement`, `devis`) | demandes de tous types de la période triées par date (devis quelle que soit la période), nombre par type, nombre à traiter, cases du jour (couverts midi et soir, arrivées en chambre, paniers à préparer) ; sans `periode` : `?date=`, demandes d'un jour | 400, 401, 403 |
+| POST | `/gestion/demandes/{id}/statut` | `admin` | nouveau statut (`confirmee`, `refusee`, `annulee` ; pour un devis `traitee`, et `nouvelle` pour le remettre à traiter) | 200 | 400 transition invalide, 404, 409 |
 | GET | `/gestion/devis` | `admin` | | demandes de devis, nouvelles d'abord | 401, 403 |
 | GET | `/gestion/chambres` | `admin` | | chambres, blocages à venir, lien iCal | 401, 403 |
 | POST | `/gestion/chambres/{id}/blocages` | `admin` | début, fin | 201 + id (débloquer : statut `annulee`) | 400, 404, 409 |

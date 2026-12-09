@@ -30,7 +30,7 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 
 ## Chambres : bloquer des dates et relier Booking ou Airbnb
 
-- Espace commerçant (`/admin`) → **Chambres** → **Bloquer des dates** : la chambre, la première nuit et le jour de reprise. Les nuits bloquées ne sont plus proposées sur le site. **Débloquer** les remet en vente.
+- Espace commerçant (`/admin`) → onglet **Chambres** → **Bloquer des dates** : la chambre, la première nuit et le jour de reprise. Les nuits bloquées ne sont plus proposées sur le site. **Débloquer** les remet en vente.
 - **Copier le lien iCal** donne l'adresse du calendrier de la chambre. Collez-la dans Booking, Airbnb ou Google Agenda (« importer un calendrier ») : les nuits réservées sur votre site et les dates bloquées y apparaissent comme indisponibles, sans nom de client. Ne partagez ce lien qu'avec ces plateformes.
 - Le client paie 30 % d'acompte en ligne et le solde sur place. S'il annule 7 jours ou plus avant l'arrivée, remboursez l'acompte depuis votre tableau de bord Stripe (pas automatique).
 
@@ -68,11 +68,17 @@ Le site n'affiche que les avis que vous choisissez, recopiés à la main (aucune
 
 ## Accepter une réservation
 
-Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.
+Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. La page **Réservations et commandes** montre toutes les demandes : tables, arrivées en chambre, paniers, soirées et devis.
+
+- Les onglets trient par type, avec leur nombre : **À traiter**, **Tout**, **Tables**, **Chambres**, **Paniers**, **Soirées**, **Devis**. Sur téléphone la page s'ouvre sur **À traiter**, sur ordinateur sur **Tout**.
+- Les boutons **Aujourd'hui**, **7 jours** et **30 jours** choisissent la période (les devis s'affichent toujours).
+- Sur ordinateur, quatre cases résument la journée : couverts du midi et du soir, arrivées en chambre, paniers à préparer pour le prochain jour de retrait.
+
+Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.
 
 ## Demandes de devis
 
-Les demandes de devis pour un groupe (formulaire de la page Contact) arrivent par e-mail et dans l'espace commerçant, rubrique **Demandes de devis**, les nouvelles en premier. Répondez au client par e-mail (répondre à l'e-mail suffit) ou par téléphone, puis touchez **Marquer comme traitée**. Le message du client est effacé le lendemain de la date demandée (données personnelles) ; la demande disparaît 90 jours après.
+Les demandes de devis pour un groupe (formulaire de la page Contact) arrivent par e-mail et dans l'espace commerçant, onglet **Devis**. Répondez au client par e-mail (répondre à l'e-mail suffit) ou par téléphone, puis touchez **Marquer comme traitée**. Une erreur ? **Remettre à traiter** la fait revenir. Le message du client est effacé le lendemain de la date demandée (données personnelles) ; la demande disparaît 90 jours après.
 
 ## Ajouter l'espace commerçant à l'écran d'accueil
 

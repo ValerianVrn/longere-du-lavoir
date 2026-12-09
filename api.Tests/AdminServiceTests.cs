@@ -58,6 +58,9 @@ public class AdminServiceTests
     [InlineData(BookingStatus.Refusee, BookingStatus.Confirmee, false)]
     [InlineData(BookingStatus.Confirmee, BookingStatus.Refusee, false)]
     [InlineData(BookingStatus.Annulee, BookingStatus.Confirmee, false)]
+    [InlineData(BookingStatus.Nouvelle, BookingStatus.Traitee, true)]
+    [InlineData(BookingStatus.Traitee, BookingStatus.Nouvelle, true)]
+    [InlineData(BookingStatus.Confirmee, BookingStatus.Demandee, false)]
     [InlineData(BookingStatus.EnAttentePaiement, BookingStatus.Confirmee, false)] // only the Stripe webhook
     public void Merchant_transitions(string from, string to, bool allowed)
     {
