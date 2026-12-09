@@ -8,9 +8,9 @@
   "places": 30,
   "prix": 18,
   "image": {
-    "image": "",
-    "alt_fr": "",
-    "alt_en": ""
+    "image": "/images/veillee-bougie.jpg",
+    "alt_fr": "Peinture d'une veillée à la bougie : une femme coud près d'un enfant endormi",
+    "alt_en": "Painting of a candlelit evening: a woman sewing next to a sleeping child"
   },
   "ordre": 1
 }

@@ -12,9 +12,9 @@
   ],
   "menu_du_jour": false,
   "photo": {
-    "image": "",
-    "alt_fr": "",
-    "alt_en": ""
+    "image": "/images/crepe-caramel.jpg",
+    "alt_fr": "Une crêpe nappée de caramel au beurre salé",
+    "alt_en": "A crêpe topped with salted butter caramel"
   },
   "ordre": 6
 }

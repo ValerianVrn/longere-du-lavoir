@@ -8,9 +8,9 @@
   "places": 40,
   "prix": 0,
   "image": {
-    "image": "",
-    "alt_fr": "",
-    "alt_en": ""
+    "image": "/images/fest-noz.jpg",
+    "alt_fr": "Des danseurs en ronde pendant un fest-noz, vus de dos",
+    "alt_en": "Dancers in a circle at a fest-noz, seen from behind"
   },
   "ordre": 2
 }

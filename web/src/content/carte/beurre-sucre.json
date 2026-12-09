@@ -12,9 +12,9 @@
   ],
   "menu_du_jour": false,
   "photo": {
-    "image": "",
-    "alt_fr": "",
-    "alt_en": ""
+    "image": "/images/crepe-froment.jpg",
+    "alt_fr": "Une crêpe de froment pliée, toute simple",
+    "alt_en": "A plain folded wheat crêpe"
   },
   "ordre": 5
 }

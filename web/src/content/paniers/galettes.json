@@ -34,9 +34,9 @@
   ],
   "delai_commande_h": 23,
   "photo": {
-    "image": "",
-    "alt_fr": "Galettes emballées",
-    "alt_en": "Packed galettes"
+    "image": "/images/galette-cidre.jpg",
+    "alt_fr": "Une galette complète pliée et une tasse de cidre",
+    "alt_en": "A folded galette complète and a cup of cider"
   },
   "ordre": 1
 }

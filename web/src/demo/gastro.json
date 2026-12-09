@@ -29,9 +29,9 @@
       "texte_fr": "Dix ans dans des maisons étoilées avant de revenir au pays, pour cuisiner ce qu'on pêche et ce qu'on cultive ici.",
       "texte_en": "Ten years in Michelin-starred kitchens before coming home, to cook what is caught and grown here.",
       "photo": {
-        "image": "",
-        "alt_fr": "Portrait de Maëlle, en cuisine",
-        "alt_en": "Portrait of Maëlle in the kitchen"
+        "image": "/images/mains-dressage.jpg",
+        "alt_fr": "Des mains qui dressent des assiettes en cuisine",
+        "alt_en": "Hands plating dishes in the kitchen"
       },
       "ordre": 1
     },
@@ -42,9 +42,9 @@
       "texte_fr": "Une cave de petits vignerons de Loire et des cidres de garde, à découvrir au verre.",
       "texte_en": "A cellar of small Loire winemakers and vintage ciders, to try by the glass.",
       "photo": {
-        "image": "",
-        "alt_fr": "Portrait de Yann, en salle",
-        "alt_en": "Portrait of Yann in the dining room"
+        "image": "/images/ardoise-dessert.jpg",
+        "alt_fr": "Une madeleine et une mignardise servies sur une ardoise",
+        "alt_en": "A madeleine and a petit four served on a slate"
       },
       "ordre": 2
     }
@@ -87,9 +87,9 @@
       ],
       "menu_du_jour": false,
       "photo": {
-        "image": "",
-        "alt_fr": "",
-        "alt_en": ""
+        "image": "/images/saint-jacques.jpg",
+        "alt_fr": "Des noix de Saint-Jacques snackées, fleurs de capucine",
+        "alt_en": "Seared scallops with nasturtium flowers"
       },
       "ordre": 2
     },
@@ -125,9 +125,9 @@
       ],
       "menu_du_jour": false,
       "photo": {
-        "image": "",
-        "alt_fr": "",
-        "alt_en": ""
+        "image": "/images/huitres.jpg",
+        "alt_fr": "Huîtres, bulots et crevettes servis en barquettes sur une table en bois",
+        "alt_en": "Oysters, whelks and prawns served in wooden trays on a table"
       },
       "ordre": 4
     },
@@ -220,9 +220,9 @@
       ],
       "menu_du_jour": false,
       "photo": {
-        "image": "",
-        "alt_fr": "",
-        "alt_en": ""
+        "image": "/images/kouign-amann.jpg",
+        "alt_fr": "Des kouign-amann dorés et caramélisés",
+        "alt_en": "Golden, caramelised kouign-amann"
       },
       "ordre": 9
     },
@@ -287,9 +287,9 @@
       "options": [],
       "delai_commande_h": 23,
       "photo": {
-        "image": "",
-        "alt_fr": "Kouign-amann doré",
-        "alt_en": "Golden kouign-amann"
+        "image": "/images/kouign-amann.jpg",
+        "alt_fr": "Des kouign-amann dorés et caramélisés",
+        "alt_en": "Golden, caramelised kouign-amann"
       },
       "ordre": 2
     }

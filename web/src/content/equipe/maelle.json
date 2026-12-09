@@ -5,9 +5,9 @@
   "texte_fr": "Formée à la crêperie de sa grand-mère, elle tourne la galette au blé noir moulu à la meule de pierre.",
   "texte_en": "Trained in her grandmother's crêperie, she makes galettes with stone-ground buckwheat.",
   "photo": {
-    "image": "",
-    "alt_fr": "Portrait de Maëlle, devant les billigs",
-    "alt_en": "Portrait of Maëlle at the griddles"
+    "image": "/images/billig.jpg",
+    "alt_fr": "Un billig, la plaque ronde où cuisent les crêpes et les galettes",
+    "alt_en": "A bilig, the round griddle crêpes and galettes are cooked on"
   },
   "ordre": 1
 }
