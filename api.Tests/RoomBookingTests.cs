@@ -126,6 +126,38 @@ public sealed class RoomBookingTests
         Assert.Contains(field, app.RoomBookings.Validate(TestApp.RoomRequest(chambre, arrivee, depart)).Errors.Keys);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(3)] // Lavandière sleeps 2
+    public void Guests_outside_one_to_capacity_are_rejected(int personnes)
+    {
+        var app = new TestApp();
+        Assert.Contains("personnes", app.RoomBookings.Validate(TestApp.RoomRequest(personnes: personnes)).Errors.Keys);
+    }
+
+    [Fact]
+    public async Task Guests_are_stored_and_shown_to_the_merchant_and_customer()
+    {
+        var app = new TestApp();
+        var stay = await app.CreateStayAsync(TestApp.RoomRequest(personnes: 1));
+        Assert.Equal(1, stay.Quantite);
+        Assert.Contains("1 personne", app.Notifier.Summary(stay, english: false), StringComparison.Ordinal);
+        Assert.Contains("1 guest", app.Notifier.Summary(stay, english: true), StringComparison.Ordinal);
+
+        var two = await app.CreateStayAsync(TestApp.RoomRequest(arrivee: "2026-12-20", depart: "2026-12-21"));
+        Assert.Equal(2, two.Quantite);
+        Assert.Contains("2 personnes", app.Notifier.Summary(two, english: false), StringComparison.Ordinal);
+
+        var paid = new PaymentEvent("evt_g", PaymentEventTypes.Completed, stay.StripeSessionId!, "demo", stay.Id, "paid", stay.MontantCentimes);
+        Assert.Equal(WebhookOutcome.Confirmed, await app.Payments.HandleAsync(paid, CancellationToken.None));
+        var item = Assert.Single((await app.Admin.DayAsync(new DateOnly(2026, 12, 16), CancellationToken.None)).Demandes);
+        Assert.Equal(1, item.Quantite);
+        Assert.Contains("1 personne", item.Detail, StringComparison.Ordinal);
+        Assert.Contains(app.Mail.Sent, m => m.To.Email == "claire@example.test" && m.Text.Contains("1 personne", StringComparison.Ordinal));
+        Assert.Contains(app.Mail.Sent, m => m.To.Email == "patron@example.test" && m.Text.Contains("1 personne", StringComparison.Ordinal));
+    }
+
     [Fact]
     public async Task Paid_deposit_confirms_and_tells_the_balance()
     {

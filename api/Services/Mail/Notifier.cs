@@ -64,9 +64,12 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
                 var name = room is null ? b.RessourceId : (english ? room.TitreEn : room.TitreFr);
                 var end = ParisTime.ToParis(b.Fin).ToString("dddd d MMMM", culture);
                 var nights = (DateOnly.FromDateTime(ParisTime.ToParis(b.Fin)).DayNumber - DateOnly.FromDateTime(start).DayNumber);
+                var guests = english
+                    ? (b.Quantite > 1 ? $"{b.Quantite} guests" : "1 guest")
+                    : (b.Quantite > 1 ? $"{b.Quantite} personnes" : "1 personne");
                 return english
-                    ? $"{name} room, {nights} night(s), from {day} to {end}"
-                    : $"Chambre {name}, {nights} nuit(s), du {day} au {end}";
+                    ? $"{name} room, {guests}, {nights} night(s), from {day} to {end}"
+                    : $"Chambre {name}, {guests}, {nights} nuit(s), du {day} au {end}";
             case BookingType.Evenement:
                 var ev = content.Evenements.FirstOrDefault(e => e.Id == b.RessourceId);
                 var title = ev is null ? b.RessourceId : (english ? ev.TitreEn : ev.TitreFr);

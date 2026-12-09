@@ -115,11 +115,12 @@ public sealed class TestApp
         Langue = langue,
     };
 
-    public static RoomBookingRequest RoomRequest(string chambre = "lavandiere", string arrivee = "2026-12-16", string depart = "2026-12-18", string langue = "fr") => new()
+    public static RoomBookingRequest RoomRequest(string chambre = "lavandiere", string arrivee = "2026-12-16", string depart = "2026-12-18", string langue = "fr", int personnes = 2) => new()
     {
         Chambre = chambre,
         Arrivee = arrivee,
         Depart = depart,
+        Personnes = personnes,
         Nom = "Claire Martin",
         Telephone = "06 00 00 00 00",
         Email = "claire@example.test",
