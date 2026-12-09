@@ -21,7 +21,6 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
 const maison = await getMaison();
-const paniers = await getOrdered('paniers');
 const variants = await getVariants();
 const chambres = await getOrdered('chambres');
 const avis = await getAvis();
@@ -221,9 +220,12 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
     m.paniers && (
       <section class="flex flex-col gap-3.5 px-5 pt-12 lg:px-0 lg:pt-0">
         <a href={path('paniers', lang)} class="flex items-center gap-3.5 rounded-theme border border-line bg-surface p-3 text-ink no-underline lg:flex-col lg:items-stretch lg:gap-3 lg:p-4">
-          <div class="w-24 shrink-0 lg:w-full">
-            <Photo photo={paniers[0]?.data.photo ?? { image: '', alt_fr: 'Un panier prêt', alt_en: 'A basket ready to go' }} lang={lang} class="h-24 lg:h-[200px]" sizes="(min-width: 1024px) 360px, 96px" />
-          </div>
+          {/* One photo per demo theme (I9): the gastro home shows a gastro basket. */}
+          {variants.map((v) => (
+            <div {...variantAttr(variants, v)} class="w-24 shrink-0 lg:w-full">
+              <Photo photo={v.paniers[0]?.data.photo ?? { image: '', alt_fr: 'Un panier prêt', alt_en: 'A basket ready to go' }} lang={lang} class="h-24 lg:h-[200px]" sizes="(min-width: 1024px) 360px, 96px" />
+            </div>
+          ))}
           <div class="flex flex-1 flex-col gap-1 lg:gap-3">
             <span class="font-head text-xl lg:text-[26px]">{t('nav.paniers')}</span>
             <span class="text-sm leading-5 text-muted lg:text-[15px] lg:leading-[22px]">{t('home.paniersText')}</span>

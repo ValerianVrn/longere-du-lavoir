@@ -1,4 +1,6 @@
 ---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import BasketOrder, { type Product } from '../components/islands/BasketOrder.tsx';
 import { bi, useTranslations, type Lang } from '../i18n';
@@ -15,10 +17,21 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
+// Product photos for the desktop basket lines (I9, design/v2 BureauPanier): 120 px, WebP at 1x and 2x.
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/images/*.{jpg,jpeg,png,webp,avif}', { eager: true });
+const byPath = new Map(Object.entries(files).map(([file, mod]) => [`/images/${file.split('/').pop()}`, mod.default]));
+async function thumb(photo: { image: string; alt_fr: string; alt_en: string }): Promise<Product['photo']> {
+  const src = byPath.get(photo.image);
+  if (!src) return null;
+  const img = await getImage({ src, width: 120, height: 120, densities: [1, 2], format: 'webp', fit: 'cover' });
+  return { src: img.src, srcset: img.srcSet.attribute, alt: bi(lang, photo.alt_fr, photo.alt_en) };
+}
 // Demo: every theme's baskets, each tagged with its theme; the island keeps the current theme's (D1).
-const products: Product[] = (await getVariants()).flatMap((v) =>
-  v.paniers.map(({ id, data: p }) => ({
+const variants = await getVariants();
+const products: Product[] = await Promise.all(variants.flatMap((v) =>
+  v.paniers.map(async ({ id, data: p }) => ({
     id,
+    photo: await thumb(p.photo),
     theme: v.theme,
     titre: bi(lang, p.titre_fr, p.titre_en),
     prix: p.prix,
@@ -26,7 +39,7 @@ const products: Product[] = (await getVariants()).flatMap((v) =>
     options: p.options.map((o) => ({ nom: bi(lang, o.nom_fr, o.nom_en), supplement: o.supplement, epuise: o.epuise })),
     delai: p.delai_commande_h,
   })),
-);
+));
 ---
 
 <Base
