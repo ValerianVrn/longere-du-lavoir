@@ -106,9 +106,9 @@
       ],
       "menu_du_jour": false,
       "photo": {
-        "image": "",
-        "alt_fr": "",
-        "alt_en": ""
+        "image": "/images/veloute-orange.jpg",
+        "alt_fr": "Un velouté orangé, un trait de crème et une feuille de persil",
+        "alt_en": "A bright orange velouté with a swirl of cream and a parsley leaf"
       },
       "ordre": 3
     },
