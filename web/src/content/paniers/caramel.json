@@ -1,10 +1,25 @@
 {
-  "titre_fr": "Caramel au beurre salé, pot de 220 g",
-  "titre_en": "Salted butter caramel, 220 g jar",
+  "titre_fr": "Caramel au beurre salé",
+  "titre_en": "Salted butter caramel",
   "description_fr": "Fait maison, à tartiner ou sur une crêpe.",
   "description_en": "Home-made, to spread or pour over a crêpe.",
   "prix": 6.5,
-  "options": [],
+  "options_titre_fr": "Taille",
+  "options_titre_en": "Size",
+  "options": [
+    {
+      "nom_fr": "Pot de 220 g",
+      "nom_en": "220 g jar",
+      "supplement": 0,
+      "epuise": false
+    },
+    {
+      "nom_fr": "Pot de 400 g",
+      "nom_en": "400 g jar",
+      "supplement": 5,
+      "epuise": false
+    }
+  ],
   "delai_commande_h": 23,
   "photo": {
     "image": "",

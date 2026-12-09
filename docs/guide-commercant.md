@@ -33,6 +33,7 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 ## Paniers à emporter
 
 - Les produits, prix et options se modifient dans **Paniers à emporter**. Le champ « Commander au moins … heures avant le retrait » fixe la date limite de commande.
+- Options : donnez un nom au choix (« Garniture », « Taille ») puis une ligne par option, avec son supplément éventuel. Le client en choisit une. Une option en rupture : cochez **Épuisé pour le moment**, elle reste visible mais barrée et ne peut plus être commandée.
 - Les jours et heures de retrait, et le nombre de commandes par créneau, se règlent dans **Horaires et fermetures** → **Retrait des paniers à emporter**.
 - Une commande n'arrive chez vous qu'une fois payée : vous recevez l'e-mail « Panier payé à préparer » et elle apparaît dans l'espace commerçant, le jour du retrait.
 - Le paiement passe par Stripe : l'argent arrive sur votre compte Stripe. Dès que vous encaissez en ligne, des conditions générales de vente (CGV) sont obligatoires sur le site.

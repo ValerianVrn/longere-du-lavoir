@@ -60,6 +60,27 @@ const links: { key: RouteKey; label: string }[] = [
     >
       {t('nav.otherLang')}
     </a>
+    {
+      m.paniers && (
+        <a
+          href={path('panier', lang)}
+          data-basket
+          data-label-empty={t('nav.basketEmpty')}
+          data-label-one={t('nav.basketItem1')}
+          data-label-many={t('nav.basketItems')}
+          aria-label={t('nav.basket')}
+          class="relative flex size-11 items-center justify-center text-ink no-underline"
+        >
+          <Icon name="basket" size={24} />
+          <span
+            data-basket-count
+            hidden
+            aria-hidden="true"
+            class="absolute top-0.5 right-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[11px] font-bold text-on-accent"
+          ></span>
+        </a>
+      )
+    }
     <details class="group">
       <summary
         aria-label={t('nav.menuLabel')}
@@ -90,3 +111,26 @@ const links: { key: RouteKey; label: string }[] = [
     </details>
   </div>
 </header>
+
+<script>
+  // Item count of the basket kept in this tab by the basket page (BasketOrder.tsx, key "panier").
+  function showBasket() {
+    const link = document.querySelector<HTMLAnchorElement>('[data-basket]');
+    const badge = link?.querySelector<HTMLElement>('[data-basket-count]');
+    if (!link || !badge) return;
+    let count = 0;
+    try {
+      const lines = JSON.parse(sessionStorage.getItem('panier') ?? '[]') as { quantite?: number }[];
+      count = lines.reduce((n, l) => n + (Number(l.quantite) || 0), 0);
+    } catch {
+      count = 0;
+    }
+    const d = link.dataset;
+    link.setAttribute('aria-label', count === 0 ? d.labelEmpty! : count === 1 ? d.labelOne! : d.labelMany!.replace('{n}', String(count)));
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
+  showBasket();
+  window.addEventListener('panier:change', showBasket);
+  window.addEventListener('pageshow', showBasket);
+</script>

@@ -17,9 +17,9 @@ Design: `design/` (v1, mobile) and `design/v2/` (desktop, new admin, and mobile 
 
 ### Group B — Baskets (`feature/backlog-b-baskets`)
 
-- [ ] **F10 Basket in the header.** A basket icon with the item count (`aria-label` "Panier, 2 articles") is always in the header when the `paniers` module is on, and links to `/paniers/panier`. The count follows the basket stored in the browser. The basket page has an empty state with a link to the catalog.
-- [ ] **F11 Pickup day and time separated.** In `BasketOrder.tsx`, "Jour de retrait" and "Heure de retrait" are two titled blocks (`fieldset` + `legend`), visually separated.
-- [ ] **F12 Options as chips.** Product options (size, garnish…) are chips with `aria-pressed` (one choice per option group, with the extra price on the chip), not a dropdown. Same rules as the mockup's chips (48 px, unavailable = struck through and disabled).
+- [x] **F10 Basket in the header.** A basket icon with the item count (`aria-label` "Panier, 2 articles") is always in the header when the `paniers` module is on, and links to `/paniers/panier`. The count follows the basket stored in the browser. The basket page has an empty state with a link to the catalog.
+- [x] **F11 Pickup day and time separated.** In `BasketOrder.tsx`, "Jour de retrait" and "Heure de retrait" are two titled blocks (`fieldset` + `legend`), visually separated.
+- [x] **F12 Options as chips.** Product options (size, garnish…) are chips with `aria-pressed` (one choice per option group, with the extra price on the chip), not a dropdown. Same rules as the mockup's chips (48 px, unavailable = struck through and disabled).
 
 ### Group C — Home page and content (`feature/backlog-c-home`)
 

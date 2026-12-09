@@ -251,14 +251,17 @@ content:
       - { name: description_fr, label: Description, type: text }
       - { name: description_en, label: Description (anglais), type: text }
       - { name: prix, label: Prix (€), component: prix }
+      - { name: options_titre_fr, label: "Nom du choix, s'il y a des options (ex. Garniture, Taille)", type: string }
+      - { name: options_titre_en, label: Nom du choix (anglais), type: string }
       - name: options
-        label: Options au choix
+        label: Options au choix (le client en choisit une)
         type: object
         list: true
         fields:
           - { name: nom_fr, label: Option, type: string, required: true }
           - { name: nom_en, label: Option (anglais), type: string, required: true }
           - { name: supplement, label: Supplément (€), component: prix }
+          - { name: epuise, label: Épuisé pour le moment, type: boolean, default: false }
       - { name: delai_commande_h, label: Commander au moins … heures avant le retrait, type: number, required: true, default: 24, options: { min: 0, step: 1 } }
       - { name: photo, label: Photo, component: photo, required: true }
       - { name: ordre, label: Ordre d'affichage, type: number, required: true, default: 100, options: { step: 1 } }

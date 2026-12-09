@@ -42,9 +42,14 @@ const jsonLd = products(site, paniers, lang, path('paniers', lang));
             <p class="text-sm leading-5 text-muted">{bi(lang, p.description_fr, p.description_en)}</p>
             {p.options.length > 0 && (
               <p class="text-[13px] leading-[18px] text-muted">
-                {t('paniers.options')} :{' '}
+                {bi(lang, p.options_titre_fr, p.options_titre_en)} :{' '}
                 {p.options
-                  .map((o) => bi(lang, o.nom_fr, o.nom_en) + (o.supplement ? ` (+${euros(o.supplement, lang)})` : ''))
+                  .map(
+                    (o) =>
+                      bi(lang, o.nom_fr, o.nom_en) +
+                      (o.supplement ? ` (+${euros(o.supplement, lang)})` : '') +
+                      (o.epuise ? ` (${t('panier.soldOut')})` : ''),
+                  )
                   .join(', ')}
               </p>
             )}
