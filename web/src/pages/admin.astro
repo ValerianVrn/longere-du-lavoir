@@ -11,6 +11,12 @@ const t = useTranslations('fr');
 ---
 
 <Base title={`${t('nav.admin')} · ${t('login.title')}`} description={t('nav.admin')} alternates={{ fr: '/admin', en: '/admin' }} pageName={t('nav.admin')} noindex>
+  <Fragment slot="head">
+    <link rel="manifest" href="/espace-commercant.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Espace commerçant" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </Fragment>
   <AdminDay client:load demo={siteConfig.demo} />
   <AdminQuotes client:visible />
   {siteConfig.modules.chambres && <AdminRooms client:visible />}

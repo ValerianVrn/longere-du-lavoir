@@ -68,6 +68,15 @@ Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte M
 
 Les demandes de devis pour un groupe (formulaire de la page Contact) arrivent par e-mail et dans l'espace commerçant, rubrique **Demandes de devis**, les nouvelles en premier. Répondez au client par e-mail (répondre à l'e-mail suffit) ou par téléphone, puis touchez **Marquer comme traitée**. Le message du client est effacé le lendemain de la date demandée (données personnelles) ; la demande disparaît 90 jours après.
 
+## Ajouter l'espace commerçant à l'écran d'accueil
+
+Pour ouvrir l'espace commerçant d'un geste, comme une application :
+
+- **iPhone (Safari)** : ouvrez `/admin` et connectez-vous, touchez le bouton Partager (le carré avec une flèche vers le haut), puis **Sur l'écran d'accueil**, et **Ajouter**. L'icône « Espace commerçant » apparaît sur l'écran d'accueil.
+- **Android (Chrome)** : ouvrez `/admin` et connectez-vous, touchez le menu ⋮ en haut à droite, puis **Ajouter à l'écran d'accueil** (ou **Installer l'application**), et confirmez.
+
+Si la connexion a expiré, l'icône vous ramène à la page de connexion, puis à vos demandes.
+
 ## En cas de souci
 
 Le site refuse d'enregistrer ? Un champ obligatoire est vide ou mal rempli (heure au format 19:30, prix en chiffres). Sinon, appelez Valérian.
