@@ -23,6 +23,7 @@ interface Props {
   products: Product[];
   phone: { href: string; label: string };
   demo: boolean;
+  cgvHref: string;
 }
 
 const STORAGE_KEY = 'panier';
@@ -46,9 +47,12 @@ function writeCart(lines: Line[]) {
   }
 }
 
-export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
+export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }: Props) {
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const [lines, setLines] = useState<Line[]>([]);
+  // False in the server HTML: the basket lives in this tab's storage, so space is reserved
+  // for one line and the "add" select until it is read (no layout shift, Lighthouse CLS).
+  const [ready, setReady] = useState(false);
   const [days, setDays] = useState<Day[] | null>(null);
   const [loadError, setLoadError] = useState(false);
   const [day, setDay] = useState<string | null>(null);
@@ -71,6 +75,7 @@ export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
       history.replaceState(null, '', location.pathname);
     }
     setLines(cart);
+    setReady(true);
   }, [byId]);
 
   useEffect(() => writeCart(lines), [lines]);
@@ -179,11 +184,11 @@ export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
     <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit}>
       <div class="flex flex-col gap-1">
         <h1 class="m-0 text-[28px] leading-[34px]">{t['panier.title']}</h1>
-        {chosen && <p class="text-sm leading-5 text-muted">{fill(t['panier.deadline'], { date: deadlineText(chosen) })}</p>}
+        {!loadError && <p class="min-h-10 text-sm leading-5 text-muted">{chosen && fill(t['panier.deadline'], { date: deadlineText(chosen) })}</p>}
       </div>
 
-      <section class="flex flex-col gap-3" aria-label={t['panier.title']}>
-        {lines.length === 0 && <p class="text-[15px] text-muted">{t['panier.empty']}</p>}
+      <section class={`flex flex-col gap-3 ${ready ? '' : 'min-h-70'}`} aria-label={t['panier.title']}>
+        {ready && lines.length === 0 && <p class="text-[15px] text-muted">{t['panier.empty']}</p>}
         {lines.map((l, i) => {
           const p = byId.get(l.produit)!;
           return (
@@ -248,7 +253,7 @@ export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
         )}
       </section>
 
-      <fieldset class="flex flex-col gap-2" aria-busy={!days && !loadError}>
+      <fieldset class={`flex flex-col gap-2 ${!days && !loadError ? 'min-h-68' : ''}`} aria-busy={!days && !loadError}>
         <legend class="mb-2 text-sm font-semibold">{t['panier.pickup']}</legend>
         {loadError && <p class="text-sm text-muted">{t['panier.loadError']}</p>}
         {!days && !loadError && <p class="text-sm text-muted">{t['panier.loading']}</p>}
@@ -348,7 +353,12 @@ export default function BasketOrder({ lang, t, products, phone, demo }: Props) {
         <p class="text-center text-[13px] leading-[18px] text-muted">
           {chosen && day ? fill(t['panier.pickupSummary'], { day: longDay(day), range: hourRange(chosen.heure, chosen.fin, lang) }) : t['panier.payNoSlot']} ·{' '}
           {t['panier.stripeInfo']}
-          {demo ? ` ${t['panier.testMode']}` : ''}.
+          {demo ? ` ${t['panier.testMode']}` : ''}.{' '}
+          {t['cgv.accept']}{' '}
+          <a href={cgvHref} class="font-semibold text-accent underline">
+            {t['cgv.link']}
+          </a>
+          .
         </p>
       </div>
     </form>

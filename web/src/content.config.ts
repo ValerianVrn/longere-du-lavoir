@@ -192,4 +192,24 @@ const avis = defineCollection({
   }),
 });
 
-export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, avis };
+/** Legal pages (P8): one file per page, ids fixed (mentions, confidentialite, cgv). Paragraphs separated by line breaks. */
+const legal = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/legal` }),
+  schema: z.strictObject({
+    titre_fr: z.string().min(1),
+    titre_en: z.string().min(1),
+    intro_fr: z.string(),
+    intro_en: z.string(),
+    sections: z.array(
+      z.strictObject({
+        titre_fr: z.string().min(1),
+        titre_en: z.string().min(1),
+        texte_fr: z.string().min(1),
+        texte_en: z.string().min(1),
+      }),
+    ),
+    mis_a_jour: isoDate,
+  }),
+});
+
+export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, avis, legal };

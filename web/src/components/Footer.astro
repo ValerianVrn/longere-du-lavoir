@@ -30,4 +30,9 @@ const horaires = await getHoraires();
     <a href={path('contact', lang)} class="flex min-h-11 items-center">{t('nav.contact')}</a>
     <a href="/admin" hreflang="fr" class="flex min-h-11 items-center">{t('nav.admin')}</a>
   </nav>
+  <nav aria-label={t('legal.nav')} class="flex flex-wrap gap-x-4">
+    <a href={path('mentions', lang)} class="flex min-h-11 items-center">{t('nav.mentions')}</a>
+    <a href={path('confidentialite', lang)} class="flex min-h-11 items-center">{t('nav.confidentialite')}</a>
+    <a href={path('cgv', lang)} class="flex min-h-11 items-center">{t('nav.cgv')}</a>
+  </nav>
 </footer>

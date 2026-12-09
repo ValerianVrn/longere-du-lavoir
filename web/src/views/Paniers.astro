@@ -6,6 +6,7 @@ import Photo from '../components/Photo.astro';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { path, routes } from '../i18n/routes';
 import { getOrdered, getSite } from '../lib/content';
+import { products } from '../lib/jsonld';
 import { euros } from '../lib/format';
 
 interface Props {
@@ -15,9 +16,11 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
 const paniers = await getOrdered('paniers');
+const jsonLd = products(site, paniers, lang, path('paniers', lang));
 ---
 
 <Base
+  jsonLd={jsonLd}
   title={t('paniers.metaTitle', { nom: site.nom, ville: site.ville })}
   description={t('paniers.intro')}
   alternates={routes.paniers}

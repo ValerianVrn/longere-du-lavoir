@@ -11,6 +11,9 @@ export const routes = {
   agenda: { fr: '/agenda', en: '/en/events' },
   contact: { fr: '/contact', en: '/en/contact' },
   merci: { fr: '/merci', en: '/en/thank-you' },
+  mentions: { fr: '/mentions-legales', en: '/en/legal-notice' },
+  confidentialite: { fr: '/confidentialite', en: '/en/privacy' },
+  cgv: { fr: '/cgv', en: '/en/terms' },
 } as const satisfies Record<string, Record<Lang, string>>;
 
 export type RouteKey = keyof typeof routes;

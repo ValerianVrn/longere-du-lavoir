@@ -297,3 +297,26 @@ content:
           - { name: texte_fr, label: Texte, type: text, required: true }
           - { name: texte_en, label: Texte (anglais), type: text, required: true }
           - { name: source, label: "Source (ex. : Google)", type: string, required: true }
+
+  - name: legal
+    label: Pages légales
+    type: collection
+    path: web/src/content/legal
+    format: json
+    filename: "{primary}.json"
+    view: { fields: [titre_fr, mis_a_jour], primary: titre_fr }
+    fields:
+      - { name: titre_fr, label: Titre, type: string, required: true }
+      - { name: titre_en, label: Titre (anglais), type: string, required: true }
+      - { name: intro_fr, label: Introduction, type: text }
+      - { name: intro_en, label: Introduction (anglais), type: text }
+      - name: sections
+        label: Rubriques
+        type: object
+        list: true
+        fields:
+          - { name: titre_fr, label: Titre de la rubrique, type: string, required: true }
+          - { name: titre_en, label: Titre de la rubrique (anglais), type: string, required: true }
+          - { name: texte_fr, label: Texte (un paragraphe par ligne), type: text, required: true }
+          - { name: texte_en, label: Texte (anglais), type: text, required: true }
+      - { name: mis_a_jour, label: Dernière mise à jour, type: date, required: true, options: { format: "yyyy-MM-dd" } }

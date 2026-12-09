@@ -11,6 +11,7 @@ interface Props {
   t: Strings;
   event: { id: string; prix: number; places: number };
   demo: boolean;
+  cgvHref: string;
 }
 
 const MAX_PLACES = 10;
@@ -24,7 +25,7 @@ function loadAvailability(refresh = false): Promise<Availability> {
   return availability;
 }
 
-export default function EventBooking({ lang, t, event, demo }: Props) {
+export default function EventBooking({ lang, t, event, demo, cgvHref }: Props) {
   const [left, setLeft] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [places, setPlaces] = useState(2);
@@ -168,6 +169,16 @@ export default function EventBooking({ lang, t, event, demo }: Props) {
           </button>
           <p class="text-center text-[13px] leading-[18px] text-muted">
             {paid ? `${t['agenda.paidInfo']}${demo ? ` ${t['panier.testMode']}` : ''}.` : t['agenda.freeInfo']}
+            {paid && (
+              <>
+                {' '}
+                {t['cgv.accept']}{' '}
+                <a href={cgvHref} class="font-semibold text-accent underline">
+                  {t['cgv.link']}
+                </a>
+                .
+              </>
+            )}
           </p>
           <button type="button" class="min-h-11 cursor-pointer text-sm font-semibold text-muted underline" onClick={() => setOpen(false)}>
             {t['agenda.cancel']}

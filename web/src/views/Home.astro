@@ -7,7 +7,8 @@ import TodayHours from '../components/TodayHours.astro';
 import { siteConfig } from '../../site.config';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { chambrePaths, path, routes } from '../i18n/routes';
-import { getAvis, getMaison, getOrdered, getSite } from '../lib/content';
+import { getAvis, getHoraires, getMaison, getOrdered, getSite } from '../lib/content';
+import { restaurant } from '../lib/jsonld';
 import { directionsUrl, euros, telHref } from '../lib/format';
 
 interface Props {
@@ -28,9 +29,11 @@ const [photoMain, ...photosSide] = maison.photos;
 const activite = bi(lang, site.activite_fr, site.activite_en);
 const m = siteConfig.modules;
 const h2 = 'm-0 text-[30px] leading-9 text-balance';
+const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), path('reserver', lang));
 ---
 
 <Base
+  jsonLd={jsonLd}
   title={t('home.title', { nom: site.nom, activite, ville: site.ville })}
   description={bi(lang, site.accroche_fr, site.accroche_en)}
   alternates={routes.home}

@@ -18,7 +18,7 @@
   "nav.contact": "Contact and groups",
   "nav.mentions": "Legal notice",
   "nav.confidentialite": "Privacy",
-  "nav.cgv": "Terms of sale",
+  "nav.cgv": "Terms",
   "nav.admin": "Staff area",
   "home.title": "{nom} · {activite} in {ville}",
   "home.call": "Call",
@@ -260,5 +260,9 @@
   "chambre.error409": "One of these nights has just been booked. Please choose other dates.",
   "chambre.loading": "Loading the calendar…",
   "chambre.loadError": "The calendar could not be loaded. Try again or call us.",
-  "chambre.departOk": "departure possible"
+  "chambre.departOk": "departure possible",
+  "legal.updated": "Last updated: {date}",
+  "legal.nav": "Legal information",
+  "cgv.accept": "By paying, you accept our",
+  "cgv.link": "terms and conditions"
 }

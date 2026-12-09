@@ -8,6 +8,7 @@ import { themeCss } from '../lib/theme';
 import { langFromUrl } from '../i18n';
 import type { Alternates } from '../i18n/routes';
 import { getSite } from '../lib/content';
+import type { JsonLd } from '../lib/jsonld';
 
 interface Props {
   title: string;
@@ -16,12 +17,16 @@ interface Props {
   /** Shown in the compact header of inner pages; omit on the home page. */
   pageName?: string;
   noindex?: boolean;
+  /** schema.org nodes for this page (built in src/lib/jsonld.ts). */
+  jsonLd?: JsonLd | JsonLd[];
 }
 
-const { title, description, alternates, pageName, noindex = false } = Astro.props;
+const { title, description, alternates, pageName, noindex = false, jsonLd } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const site = await getSite();
 const canonical = new URL(alternates[lang], siteConfig.url).href;
+// `<` escaped so content can never close the script element.
+const ldJson = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 const themeKeys = JSON.stringify(Object.keys(themes));
 ---
 
@@ -40,6 +45,14 @@ const themeKeys = JSON.stringify(Object.keys(themes));
           <link rel="alternate" hreflang="fr" href={new URL(alternates.fr, siteConfig.url).href} />
           <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteConfig.url).href} />
           <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, siteConfig.url).href} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={site.nom} />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={description} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
+          <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_GB' : 'fr_FR'} />
+          <meta name="twitter:card" content="summary" />
         </>
       )
     }
@@ -63,6 +76,7 @@ const themeKeys = JSON.stringify(Object.keys(themes));
         </script>
       )
     }
+    {ldJson && <script type="application/ld+json" set:html={ldJson} />}
     <slot name="head" />
   </head>
   <body class="min-h-dvh">
