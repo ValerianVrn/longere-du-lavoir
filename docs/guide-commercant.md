@@ -16,6 +16,10 @@ Une page pour modifier votre site sans développeur. Le site se met à jour tout
 
 Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
 
+## Heures d'arrivée et de départ des chambres
+
+Dans **Horaires et fermetures**, le bloc **Arrivée et départ des chambres** donne l'heure à partir de laquelle on arrive (16:00) et l'heure avant laquelle on part (11:00). Elles valent pour toutes les chambres et s'affichent sur la page de chaque chambre et dans l'e-mail de confirmation.
+
 ## Fermer une date
 
 1. Menu de gauche : **Horaires et fermetures**.
@@ -33,9 +37,23 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 ## Paniers à emporter
 
 - Les produits, prix et options se modifient dans **Paniers à emporter**. Le champ « Commander au moins … heures avant le retrait » fixe la date limite de commande.
+- Options : donnez un nom au choix (« Garniture », « Taille ») puis une ligne par option, avec son supplément éventuel. Le client en choisit une. Une option en rupture : cochez **Épuisé pour le moment**, elle reste visible mais barrée et ne peut plus être commandée.
 - Les jours et heures de retrait, et le nombre de commandes par créneau, se règlent dans **Horaires et fermetures** → **Retrait des paniers à emporter**.
 - Une commande n'arrive chez vous qu'une fois payée : vous recevez l'e-mail « Panier payé à préparer » et elle apparaît dans l'espace commerçant, le jour du retrait.
 - Le paiement passe par Stripe : l'argent arrive sur votre compte Stripe. Dès que vous encaissez en ligne, des conditions générales de vente (CGV) sont obligatoires sur le site.
+
+## Annonces et soirées
+
+- **Annonces (bandeau de l'accueil)** : un titre (en gras), un texte court, un lien facultatif (une page du site comme `/carte`, ou une adresse `https://…`) et deux dates. Le bandeau s'affiche du premier jour au dernier inclus, puis disparaît tout seul. S'il y a plusieurs annonces en même temps, seule celle qui commence le plus tôt s'affiche.
+- **Agenda des soirées** → **Affiche ou photo** : facultatif. Si vous ajoutez une image, décrivez-la en français et en anglais (pour les personnes malvoyantes). La prochaine soirée apparaît aussi sur l'accueil.
+
+## Avis clients
+
+Le site n'affiche que les avis que vous choisissez, recopiés à la main (aucune connexion à Google) :
+
+1. Ouvrez votre page Google, choisissez deux ou trois avis récents.
+2. **Avis mis en avant** → ajoutez l'avis : auteur (prénom, ou prénom et initiale), note, texte, traduction anglaise, source **Avis Google**. Recopiez le texte sans le modifier.
+3. Dans **Informations de l'établissement**, collez le lien de votre page d'avis Google : le site affiche « Tous nos avis sur Google » sous les avis.
 
 ## Pages légales
 
@@ -45,6 +63,19 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 ## Accepter une réservation
 
 Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table ou de soirée gratuite a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement. Les paniers et les places de soirée payantes sont confirmés par le paiement : rien à accepter.
+
+## Demandes de devis
+
+Les demandes de devis pour un groupe (formulaire de la page Contact) arrivent par e-mail et dans l'espace commerçant, rubrique **Demandes de devis**, les nouvelles en premier. Répondez au client par e-mail (répondre à l'e-mail suffit) ou par téléphone, puis touchez **Marquer comme traitée**. Le message du client est effacé le lendemain de la date demandée (données personnelles) ; la demande disparaît 90 jours après.
+
+## Ajouter l'espace commerçant à l'écran d'accueil
+
+Pour ouvrir l'espace commerçant d'un geste, comme une application :
+
+- **iPhone (Safari)** : ouvrez `/admin` et connectez-vous, touchez le bouton Partager (le carré avec une flèche vers le haut), puis **Sur l'écran d'accueil**, et **Ajouter**. L'icône « Espace commerçant » apparaît sur l'écran d'accueil.
+- **Android (Chrome)** : ouvrez `/admin` et connectez-vous, touchez le menu ⋮ en haut à droite, puis **Ajouter à l'écran d'accueil** (ou **Installer l'application**), et confirmez.
+
+Si la connexion a expiré, l'icône vous ramène à la page de connexion, puis à vos demandes.
 
 ## En cas de souci
 

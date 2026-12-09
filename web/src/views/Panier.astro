@@ -3,7 +3,8 @@ import Base from '../layouts/Base.astro';
 import BasketOrder, { type Product } from '../components/islands/BasketOrder.tsx';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { path, routes } from '../i18n/routes';
-import { getOrdered, getSite } from '../lib/content';
+import { getSite } from '../lib/content';
+import { getVariants } from '../lib/demo';
 import { phoneDisplay, telHref } from '../lib/format';
 import { stringsFor } from '../lib/strings';
 import { siteConfig } from '../../site.config';
@@ -14,13 +15,18 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
-const products: Product[] = (await getOrdered('paniers')).map(({ id, data: p }) => ({
-  id,
-  titre: bi(lang, p.titre_fr, p.titre_en),
-  prix: p.prix,
-  options: p.options.map((o) => ({ nom: bi(lang, o.nom_fr, o.nom_en), supplement: o.supplement })),
-  delai: p.delai_commande_h,
-}));
+// Demo: every theme's baskets, each tagged with its theme; the island keeps the current theme's (D1).
+const products: Product[] = (await getVariants()).flatMap((v) =>
+  v.paniers.map(({ id, data: p }) => ({
+    id,
+    theme: v.theme,
+    titre: bi(lang, p.titre_fr, p.titre_en),
+    prix: p.prix,
+    choix: bi(lang, p.options_titre_fr, p.options_titre_en),
+    options: p.options.map((o) => ({ nom: bi(lang, o.nom_fr, o.nom_en), supplement: o.supplement, epuise: o.epuise })),
+    delai: p.delai_commande_h,
+  })),
+);
 ---
 
 <Base
@@ -37,5 +43,7 @@ const products: Product[] = (await getOrdered('paniers')).map(({ id, data: p }) 
     phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
     demo={siteConfig.demo}
     cgvHref={path('cgv', lang)}
+    catalogHref={path('paniers', lang)}
+    defaultTheme={siteConfig.theme}
   />
 </Base>

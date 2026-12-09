@@ -28,12 +28,13 @@ public sealed class ContentCatalog : IContentCatalog
     }
 
     /// <param name="files">Content files by path relative to web/src/content, e.g. "chambres/meunier.json".</param>
-    public ContentCatalog(IReadOnlyDictionary<string, string> files)
+    /// <param name="includeDemo">DEMO_MODE: also load the baskets of the other demo themes (demo/*.json, ADR 0006).</param>
+    public ContentCatalog(IReadOnlyDictionary<string, string> files, bool includeDemo = false)
     {
         Site = Read<SiteInfo>(files, "site.json");
         Horaires = Read<Horaires>(files, "horaires.json");
         Chambres = ReadCollection<Chambre>(files, "chambres");
-        Paniers = ReadCollection<Panier>(files, "paniers");
+        Paniers = includeDemo ? [.. ReadCollection<Panier>(files, "paniers"), .. ReadDemoBaskets(files)] : ReadCollection<Panier>(files, "paniers");
         Evenements = ReadCollection<Evenement>(files, "evenements");
     }
 
@@ -66,6 +67,20 @@ public sealed class ContentCatalog : IContentCatalog
 
         return JsonSerializer.Deserialize<T>(json, Json) ?? throw new InvalidOperationException($"Empty content file {path}.");
     }
+
+    /// <summary>Baskets of each demo theme file, keyed by id under "paniers".</summary>
+    private static IEnumerable<Panier> ReadDemoBaskets(IReadOnlyDictionary<string, string> files) =>
+        files
+            .Where(f => f.Key.StartsWith("demo/", StringComparison.Ordinal) && f.Key.EndsWith(".json", StringComparison.Ordinal))
+            .OrderBy(f => f.Key, StringComparer.Ordinal)
+            .SelectMany(f => JsonNode.Parse(f.Value)!["paniers"]?.AsObject() ?? [])
+            .Select(p =>
+            {
+                var node = p.Value!.DeepClone().AsObject();
+                node["id"] = p.Key;
+                return node.Deserialize<Panier>(Json) ?? throw new InvalidOperationException($"Empty demo basket {p.Key}.");
+            })
+            .ToList();
 
     /// <summary>One entry per file; the entry id is the file name, as in Astro's glob loader.</summary>
     private static List<T> ReadCollection<T>(IReadOnlyDictionary<string, string> files, string folder)

@@ -30,6 +30,19 @@ public sealed class AdminFunctions(AdminService admin, DemoService demo, TimePro
         return new OkObjectResult(await admin.DayAsync(date.Value, ct));
     }
 
+    [Function("AdminDevis")]
+    public async Task<IActionResult> Devis(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "gestion/devis")] HttpRequest req,
+        CancellationToken ct)
+    {
+        if (Http.RequireAdmin(req, out _) is { } denied)
+        {
+            return denied;
+        }
+
+        return new OkObjectResult(await admin.QuotesAsync(ct));
+    }
+
     [Function("AdminStatut")]
     public async Task<IActionResult> Statut(
         [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "gestion/demandes/{id}/statut")] HttpRequest req,

@@ -159,6 +159,32 @@ public sealed class RoomBookingTests
     }
 
     [Fact]
+    public async Task Check_in_and_check_out_times_come_from_the_content()
+    {
+        var app = new TestApp(checkIn: "15:30", checkOut: "10:00");
+        var stay = await app.CreateStayAsync(TestApp.RoomRequest(arrivee: "2026-12-16", depart: "2026-12-18"));
+        Assert.Equal(new DateTimeOffset(2026, 12, 16, 14, 30, 0, TimeSpan.Zero), stay.Debut); // 15:30, UTC+1
+        Assert.Equal(new DateTimeOffset(2026, 12, 18, 9, 0, 0, TimeSpan.Zero), stay.Fin);
+        Assert.Equal((new DateOnly(2026, 12, 16), new DateOnly(2026, 12, 18)), RoomNights.Dates(stay));
+
+        var e = new PaymentEvent("evt_1", PaymentEventTypes.Completed, stay.StripeSessionId!, "demo", stay.Id, "paid", stay.MontantCentimes);
+        Assert.Equal(WebhookOutcome.Confirmed, await app.Payments.HandleAsync(e, CancellationToken.None));
+        var customer = app.Mail.Sent.Single(m => m.To.Email == "claire@example.test");
+        Assert.Contains("Arrivée à partir de 15 h 30, départ avant 10 h.", customer.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task English_confirmation_gives_the_times_too()
+    {
+        var app = new TestApp();
+        var stay = await app.CreateStayAsync(TestApp.RoomRequest(langue: "en"));
+        var e = new PaymentEvent("evt_1", PaymentEventTypes.Completed, stay.StripeSessionId!, "demo", stay.Id, "paid", stay.MontantCentimes);
+        await app.Payments.HandleAsync(e, CancellationToken.None);
+        var customer = app.Mail.Sent.Single(m => m.To.Email == "claire@example.test");
+        Assert.Contains("Check-in from 16:00, check-out by 11:00.", customer.Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Paid_deposit_confirms_and_tells_the_balance()
     {
         var app = new TestApp();

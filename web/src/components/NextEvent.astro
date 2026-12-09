@@ -1,0 +1,57 @@
+---
+import Photo from './Photo.astro';
+import { bi, useTranslations, type Lang } from '../i18n';
+import { path } from '../i18n/routes';
+import { getUpcomingEvents } from '../lib/content';
+import { euros, hour, longDate } from '../lib/format';
+
+/**
+ * Next event teaser on the home page (F3, F13). The next three events at build time are in the HTML,
+ * the first one shown; in the browser, past ones are hidden so the teaser moves on without a rebuild.
+ */
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const today = new Date().toISOString().slice(0, 10);
+const events = (await getUpcomingEvents(today)).slice(0, 3);
+---
+
+{
+  events.length > 0 && (
+    <section data-next-event aria-labelledby="next-event-title" class="flex flex-col gap-3.5 px-5 pt-10">
+      <span id="next-event-title" class="text-xs font-bold tracking-[0.08em] text-accent uppercase">
+        {t('home.nextEvent')}
+      </span>
+      {events.map(({ id, data: e }, i) => (
+        <article data-date={e.date} hidden={i > 0} class="flex flex-col overflow-hidden rounded-theme border border-line bg-surface">
+          {e.image.image && <Photo photo={e.image} lang={lang} class="aspect-[4/3] rounded-none" sizes="(min-width: 600px) 560px, 100vw" />}
+          <div class="flex flex-col gap-2 p-4">
+            <h2 class="m-0 text-2xl leading-[30px]">{bi(lang, e.titre_fr, e.titre_en)}</h2>
+            <span class="text-base font-semibold first-letter:uppercase">
+              {longDate(e.date, lang)} · {hour(e.heure, lang)} · {e.prix > 0 ? euros(e.prix, lang) : t('agenda.gratuit')}
+            </span>
+            {bi(lang, e.description_fr, e.description_en) && (
+              <p class="text-[15px] leading-[22px] text-muted">{bi(lang, e.description_fr, e.description_en)}</p>
+            )}
+            <a href={`${path('agenda', lang)}#${id}`} class="flex min-h-11 items-center text-[15px] font-semibold text-accent">
+              {t('home.nextEventLink')}
+            </a>
+          </div>
+        </article>
+      ))}
+    </section>
+  )
+}
+
+<script>
+  import { parisParts } from '../lib/open-now';
+
+  const today = parisParts(new Date()).date;
+  for (const section of document.querySelectorAll<HTMLElement>('[data-next-event]')) {
+    const upcoming = [...section.querySelectorAll<HTMLElement>('[data-date]')].filter((el) => el.dataset.date! >= today);
+    section.querySelectorAll<HTMLElement>('[data-date]').forEach((el) => (el.hidden = el !== upcoming[0]));
+    section.hidden = upcoming.length === 0;
+  }
+</script>

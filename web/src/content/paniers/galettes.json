@@ -4,16 +4,32 @@
   "description_fr": "Six galettes de blé noir garnies, à réchauffer à la poêle.",
   "description_en": "Six filled buckwheat galettes, to reheat in a pan.",
   "prix": 21,
+  "options_titre_fr": "Garniture",
+  "options_titre_en": "Filling",
   "options": [
     {
-      "nom_fr": "Garniture : complète",
-      "nom_en": "Filling: ham, egg and cheese",
-      "supplement": 0
+      "nom_fr": "Complète",
+      "nom_en": "Ham, egg and cheese",
+      "supplement": 0,
+      "epuise": false
     },
     {
-      "nom_fr": "Garniture : andouille",
-      "nom_en": "Filling: andouille sausage",
-      "supplement": 2
+      "nom_fr": "Jambon-fromage",
+      "nom_en": "Ham and cheese",
+      "supplement": 0,
+      "epuise": false
+    },
+    {
+      "nom_fr": "Champignons",
+      "nom_en": "Mushrooms",
+      "supplement": 1,
+      "epuise": false
+    },
+    {
+      "nom_fr": "Andouille",
+      "nom_en": "Andouille sausage",
+      "supplement": 2,
+      "epuise": true
     }
   ],
   "delai_commande_h": 23,

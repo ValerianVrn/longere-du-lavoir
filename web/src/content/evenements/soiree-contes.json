@@ -7,5 +7,10 @@
   "heure": "19:30",
   "places": 30,
   "prix": 18,
+  "image": {
+    "image": "",
+    "alt_fr": "",
+    "alt_en": ""
+  },
   "ordre": 1
 }

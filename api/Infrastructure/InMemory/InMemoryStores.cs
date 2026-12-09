@@ -64,8 +64,11 @@ public sealed class InMemoryBookingStore(InMemoryDatabase db, ITenantContext ten
     public Task<IReadOnlyList<Booking>> ListOverlappingAsync(string type, string ressourceId, DateTimeOffset from, DateTimeOffset to, CancellationToken ct) =>
         Where(b => b.Type == type && b.RessourceId == ressourceId && b.Debut < to && b.Fin > from);
 
+    public Task<IReadOnlyList<Booking>> ListByTypeAsync(string type, CancellationToken ct) =>
+        Where(b => b.Type == type);
+
     public Task<IReadOnlyList<Booking>> ListWithNoteBeforeAsync(DateTimeOffset before, CancellationToken ct) =>
-        Where(b => b.Type == BookingType.Table && b.Debut < before && b.Note is not null);
+        Where(b => (b.Type is BookingType.Table or BookingType.Devis) && b.Debut < before && b.Note is not null);
 
     public async Task<Booking?> FindByStripeSessionAsync(string sessionId, CancellationToken ct) =>
         (await Where(b => b.StripeSessionId == sessionId)).FirstOrDefault();

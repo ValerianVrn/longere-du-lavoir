@@ -1,6 +1,9 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, paniersSchema, photo, price } from './lib/schemas';
+
+export { allergenes, categories };
 
 /**
  * Content edited by the merchant in Pages CMS. Keep aligned with .pages.yml and the i18n files
@@ -11,24 +14,19 @@ import { z } from 'astro/zod';
 
 const base = './src/content';
 
-export const allergenes = [
-  'gluten', 'crustaces', 'oeufs', 'poissons', 'arachides', 'soja', 'lait',
-  'fruits-a-coque', 'celeri', 'moutarde', 'sesame', 'sulfites', 'lupin', 'mollusques',
-] as const;
-
-export const categories = ['menus', 'entrees', 'galettes', 'plats', 'crepes', 'desserts', 'fromages', 'boissons'] as const;
-
 export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure au format HH:MM');
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ');
-const price = z.number().nonnegative().multipleOf(0.01);
 
-const photo = z.strictObject({
-  image: z.string(),
-  alt_fr: z.string().min(1),
-  alt_en: z.string().min(1),
-});
+const optionalImage = z
+  .strictObject({ image: z.string(), alt_fr: z.string(), alt_en: z.string() })
+  .refine((p) => !p.image || (p.alt_fr.trim() !== '' && p.alt_en.trim() !== ''), {
+    message: "Décrivez l'image en français et en anglais",
+    path: ['alt_fr'],
+  });
+
+const link = z.union([z.literal(''), z.string().regex(/^(\/|https:\/\/)\S*$/, 'Lien commençant par / ou https://')]);
 
 const site = defineCollection({
   loader: glob({ pattern: 'site.json', base }),
@@ -48,6 +46,8 @@ const site = defineCollection({
     cuisine: z.string().min(1),
     gamme_prix: z.string().min(1),
     reseaux: z.array(z.strictObject({ nom: z.string().min(1), url: z.url() })),
+    /** Optional link to the Google page with all reviews (F4), shown under the reviews. */
+    avis_google_url: z.union([z.literal(''), z.url({ protocol: /^https$/ })]),
   }),
 });
 
@@ -82,50 +82,24 @@ const horaires = defineCollection({
         commandes_par_creneau: z.number().int().positive(),
       })
       .refine((r) => r.debut < r.fin, { message: 'Début avant fin' }),
+    /** Room check-in (from) and check-out (by) times, the same for every room (D7). */
+    chambres: z.strictObject({ arrivee: time, depart: time }),
   }),
 });
 
 const carte = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/carte` }),
-  schema: z.strictObject({
-    titre_fr: z.string().min(1),
-    titre_en: z.string().min(1),
-    description_fr: z.string(),
-    description_en: z.string(),
-    prix: price,
-    categorie: z.enum(categories),
-    allergenes: z.array(z.enum(allergenes)),
-    menu_du_jour: z.boolean(),
-    ordre: z.number().int(),
-  }),
+  schema: carteSchema,
 });
 
 const maison = defineCollection({
   loader: glob({ pattern: 'maison.json', base }),
-  schema: z.strictObject({
-    titre_fr: z.string().min(1),
-    titre_en: z.string().min(1),
-    paragraphes_fr: z.array(z.string().min(1)).min(1),
-    paragraphes_en: z.array(z.string().min(1)).min(1),
-    photos: z.array(photo),
-    cuisine_titre_fr: z.string().min(1),
-    cuisine_titre_en: z.string().min(1),
-    cuisine_texte_fr: z.string().min(1),
-    cuisine_texte_en: z.string().min(1),
-  }),
+  schema: maisonSchema,
 });
 
 const equipe = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/equipe` }),
-  schema: z.strictObject({
-    nom: z.string().min(1),
-    role_fr: z.string().min(1),
-    role_en: z.string().min(1),
-    texte_fr: z.string().min(1),
-    texte_en: z.string().min(1),
-    photo,
-    ordre: z.number().int(),
-  }),
+  schema: equipeSchema,
 });
 
 const chambres = defineCollection({
@@ -149,17 +123,7 @@ const chambres = defineCollection({
 
 const paniers = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/paniers` }),
-  schema: z.strictObject({
-    titre_fr: z.string().min(1),
-    titre_en: z.string().min(1),
-    description_fr: z.string(),
-    description_en: z.string(),
-    prix: price.positive(),
-    options: z.array(z.strictObject({ nom_fr: z.string().min(1), nom_en: z.string().min(1), supplement: price })),
-    delai_commande_h: z.number().int().nonnegative(),
-    photo,
-    ordre: z.number().int(),
-  }),
+  schema: paniersSchema,
 });
 
 const evenements = defineCollection({
@@ -173,8 +137,28 @@ const evenements = defineCollection({
     heure: time,
     places: z.number().int().positive(),
     prix: price,
+    /** Optional photo or flyer (F13); the descriptions are required once there is an image. */
+    image: optionalImage,
     ordre: z.number().int(),
   }),
+});
+
+/** Home page banner (F3), shown from `debut` to `fin` included, filtered in the browser too. */
+const annonces = defineCollection({
+  loader: glob({ pattern: '*.json', base: `${base}/annonces` }),
+  schema: z
+    .strictObject({
+      titre_fr: z.string().min(1),
+      titre_en: z.string().min(1),
+      texte_fr: z.string(),
+      texte_en: z.string(),
+      /** Optional link, a page of the site ("/carte") or a full address ("https://…"). */
+      lien_fr: link,
+      lien_en: link,
+      debut: isoDate,
+      fin: isoDate,
+    })
+    .refine((a) => a.fin >= a.debut, { message: 'La date de fin doit suivre la date de début', path: ['fin'] }),
 });
 
 const avis = defineCollection({
@@ -186,7 +170,8 @@ const avis = defineCollection({
         note: z.number().int().min(1).max(5),
         texte_fr: z.string().min(1),
         texte_en: z.string().min(1),
-        source: z.string().min(1),
+        /** Where the review comes from (F4): "google" for a review copied by hand from the Google page, "fictif" for the demo. */
+        source: z.enum(['google', 'fictif']),
       }),
     ),
   }),
@@ -212,4 +197,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, avis, legal };
+export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, annonces, avis, legal };

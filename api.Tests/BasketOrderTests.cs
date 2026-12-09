@@ -96,7 +96,8 @@ public sealed class BasketOrderTests
     [Theory]
     [InlineData("inconnu", 1, null, "lignes[0].produit")]
     [InlineData("galettes", 1, null, "lignes[0].option")] // option required
-    [InlineData("galettes", 1, 2, "lignes[0].option")] // out of range
+    [InlineData("galettes", 1, 3, "lignes[0].option")] // out of range
+    [InlineData("galettes", 1, 2, "lignes[0].option")] // sold out (epuise)
     [InlineData("caramel", 1, 0, "lignes[0].option")] // no option on this product
     [InlineData("caramel", 0, null, "lignes[0].quantite")]
     [InlineData("caramel", 10, null, "lignes[0].quantite")]

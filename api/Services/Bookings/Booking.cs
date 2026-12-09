@@ -10,6 +10,8 @@ public static class BookingType
     public const string Evenement = "evenement";
     /// <summary>Room nights blocked by the merchant (A4). No customer: never emailed, never shown as a request.</summary>
     public const string Blocage = "blocage";
+    /// <summary>Group quote request (P7, D2): no capacity, never confirmed, only marked as done by the merchant.</summary>
+    public const string Devis = "devis";
 }
 
 public static class BookingStatus
@@ -20,6 +22,10 @@ public static class BookingStatus
     public const string Refusee = "refusee";
     public const string Annulee = "annulee";
     public const string Expiree = "expiree";
+    /// <summary>Quote request not handled yet.</summary>
+    public const string Nouvelle = "nouvelle";
+    /// <summary>Quote request handled by the merchant (final).</summary>
+    public const string Traitee = "traitee";
 }
 
 public sealed record Client(string Nom, string Telephone, string Email, string Langue);

@@ -1,0 +1,65 @@
+---
+import { bi, type Lang } from '../i18n';
+import { getAnnonces } from '../lib/content';
+
+/**
+ * Home page banner (F3). Announcements not over at build time are all in the HTML; the one current at
+ * build time is shown. In the browser, a script shows the first one current today (Europe/Paris), so an
+ * announcement disappears on its end date without a rebuild.
+ */
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const today = new Date().toISOString().slice(0, 10);
+const annonces = await getAnnonces(today);
+const shown = annonces.find((a) => a.data.debut <= today);
+---
+
+{
+  annonces.length > 0 && (
+    <div data-annonces>
+      {annonces.map(({ id, data: a }) => {
+        const href = bi(lang, a.lien_fr, a.lien_en);
+        const texte = bi(lang, a.texte_fr, a.texte_en);
+        const Tag = href ? 'a' : 'p';
+        return (
+          <Tag
+            href={href || undefined}
+            data-debut={a.debut}
+            data-fin={a.fin}
+            hidden={shown?.id !== id}
+            class="flex min-h-11 items-center gap-2.5 bg-soft px-4 py-2.5 text-sm leading-5 text-ink no-underline"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
+              <path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z" />
+            </svg>
+            <span class="flex-1">
+              <strong>{bi(lang, a.titre_fr, a.titre_en)}</strong>
+              {texte && ` · ${texte}`}
+            </span>
+            {href && (
+              <span aria-hidden="true" class="font-bold text-accent">
+                ›
+              </span>
+            )}
+          </Tag>
+        );
+      })}
+    </div>
+  )
+}
+
+<script>
+  import { parisParts } from '../lib/open-now';
+
+  const today = parisParts(new Date()).date;
+  for (const group of document.querySelectorAll<HTMLElement>('[data-annonces]')) {
+    let found = false;
+    for (const el of group.querySelectorAll<HTMLElement>('[data-debut]')) {
+      const current: boolean = !found && el.dataset.debut! <= today && today <= el.dataset.fin!;
+      el.hidden = !current;
+      found ||= current;
+    }
+  }
+</script>

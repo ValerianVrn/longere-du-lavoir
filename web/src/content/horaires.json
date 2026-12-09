@@ -144,5 +144,9 @@
     "fin": "19:00",
     "pas_minutes": 30,
     "commandes_par_creneau": 4
+  },
+  "chambres": {
+    "arrivee": "16:00",
+    "depart": "11:00"
   }
 }

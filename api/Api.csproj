@@ -26,6 +26,8 @@
   <!-- Editorial content (Pages CMS) embedded at build time: the API is the authority for prices and capacities (ADR 0001). -->
   <ItemGroup>
     <EmbeddedResource Include="..\web\src\content\**\*.json" LogicalName="content/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Demo content of the other themes (D1, ADR 0006): its baskets are orderable when DEMO_MODE=true. -->
+    <EmbeddedResource Include="..\web\src\demo\*.json" LogicalName="content/demo/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

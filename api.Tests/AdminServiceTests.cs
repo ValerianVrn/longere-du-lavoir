@@ -138,6 +138,9 @@ public class AdminServiceTests
         var list = await app.Admin.DayAsync(day, CancellationToken.None);
         Assert.Equal(4, list.Demandes.Count);
         Assert.Equal(3, list.ATraiter);
+        var quote = Assert.Single(await app.Admin.QuotesAsync(CancellationToken.None));
+        Assert.Equal("nouvelle", quote.Statut);
+        Assert.Equal("2026-12-22", quote.Date);
         Assert.Empty(await app.Bookings.ListStartingAsync(ParisTimeHelpers.Start(2026, 12, 12), ParisTimeHelpers.Start(2026, 12, 13), CancellationToken.None));
         Assert.Empty(app.Mail.Sent); // sample data never sends emails
 
