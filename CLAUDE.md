@@ -16,13 +16,13 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 (legal pages, JSON-LD, sitemap, security headers) is done. Lot 8 (going live on Azure) is Valérian's call; don't start it. Backlog run 1 (groups A–F) is merged. Run 2 is done in two stacked PRs: group G (desktop layout, `14:00` times) and group H (new admin: `Admin.tsx`, `GET /api/gestion/demandes?periode=`).
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 (legal pages, JSON-LD, sitemap, security headers) is done. Lot 8 (going live on Azure) is Valérian's call; don't start it. Backlog run 1 (groups A–F) is merged. Run 2 is merged: group G (desktop layout, `14:00` times) and group H (new admin: `Admin.tsx`, `GET /api/gestion/demandes?periode=`).
 
 A **dev environment** runs on Azure (`docs/deployment.md`, ADR 0004): Static Web App `swa-longere-dev` (Free) and database `longere-dev` in the shared free-tier Cosmos account. `.github/workflows/deploy-dev.yml` deploys every push to `develop`, or any ref from the manual run. Creating, changing or deleting Azure resources and deploying still need Valérian; `az` and `swa deploy` are in the `ask` list of `.claude/settings.json`.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request.
 
-**Next work:** every item of `docs/backlog.md` (decisions of 9 Dec 2026, spec section 14) is done once the run-2 PRs (G, then H) are merged. Next: Valérian's review of run 2, the open points in those PRs' "Blocked / to decide", then lot 8 (going live) when he decides.
+**Next work:** run 3 of `docs/backlog.md` (group I, decisions in spec section 15): table capacity per service, admin bar and "Demain" period, Christmas menu and event, demo data. Then lot 8 (going live) when Valérian decides.
 
 ### Lot 1 decisions
 
