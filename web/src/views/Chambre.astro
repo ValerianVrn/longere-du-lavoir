@@ -49,7 +49,7 @@ const jsonLd = lodging(site, c, lang, chambrePaths(chambre.id)[lang]);
     client:visible
     lang={lang}
     t={stringsFor(lang, 'chambre.', 'form.', 'panier.testMode', 'panier.error502', 'panier.redirecting', 'reserver.error429', 'cgv.')}
-    room={{ id: chambre.id, prixNuit: c.prix_nuit, acomptePct: c.acompte_pct }}
+    room={{ id: chambre.id, prixNuit: c.prix_nuit, acomptePct: c.acompte_pct, capacite: c.capacite }}
     phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
     demo={siteConfig.demo}
     cgvHref={path('cgv', lang)}

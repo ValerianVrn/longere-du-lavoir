@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { euros, hour, hourRange } from '../../lib/format';
 import { fill } from '../../lib/fill';
 import { formatDay, parisDateTime } from '../../lib/paris';
+import { ContactFields, FieldError, Required, Star, contactErrors, focusFirst, serverErrors, without, type Errors } from './form';
 
 type Lang = 'fr' | 'en';
 type Strings = Record<string, string>;
@@ -59,6 +60,7 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
   const [slot, setSlot] = useState<string | null>(null);
   const [status, setStatus] = useState<'idle' | 'sending'>('idle');
   const [error, setError] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
   const [now, setNow] = useState(() => Date.now());
 
   // Basket from this tab's session, plus the product picked on the catalogue (?ajout=id).
@@ -137,13 +139,23 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
     const product = byId.get(id);
     if (!product) return;
     setLines((list) => [...list, { produit: id, quantite: 1, option: product.options.length ? 0 : null }]);
+    setErrors((e) => without(e, 'lines'));
   }
 
   async function submit(event: Event) {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
-    if (!chosen || !day || lines.length === 0 || !form.reportValidity()) return;
     const data = new FormData(form);
+    const found: Errors = {
+      ...(lines.length ? {} : { lines: t['panier.errEmpty']! }),
+      ...(chosen ? {} : { slot: t['panier.errSlot']! }),
+      ...contactErrors(data, t),
+    };
+    setErrors(found);
+    if (!chosen || !day || lines.length === 0 || Object.keys(found).length) {
+      focusFirst(form, found, ['lines', 'slot', 'nom', 'telephone', 'email']);
+      return;
+    }
     setStatus('sending');
     setError('');
     try {
@@ -167,6 +179,13 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
         location.assign(url);
         return;
       }
+      const fields = res.status === 400 ? await serverErrors(res, t) : {};
+      if (Object.keys(fields).length) {
+        setErrors(fields);
+        setStatus('idle');
+        focusFirst(form, fields, ['nom', 'telephone', 'email']);
+        return;
+      }
       setError(res.status === 409 ? t['panier.error409']! : res.status === 429 ? t['reserver.error429']! : res.status === 502 ? t['panier.error502']! : t['form.error']!);
       if (res.status === 409) await loadSlots();
     } catch {
@@ -181,13 +200,19 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
   const notInCart = products.filter((p) => !lines.some((l) => l.produit === p.id));
 
   return (
-    <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit}>
+    <form class="flex flex-col gap-[22px] px-5 pt-[18px] pb-7" onSubmit={submit} noValidate>
       <div class="flex flex-col gap-1">
         <h1 class="m-0 text-[28px] leading-[34px]">{t['panier.title']}</h1>
         {!loadError && <p class="min-h-10 text-sm leading-5 text-muted">{chosen && fill(t['panier.deadline'], { date: deadlineText(chosen) })}</p>}
+        <Required t={t} />
       </div>
 
-      <section class={`flex flex-col gap-3 ${ready ? '' : 'min-h-70'}`} aria-label={t['panier.title']}>
+      <section
+        class={`flex flex-col gap-3 ${ready ? '' : 'min-h-70'}`}
+        aria-label={t['panier.title']}
+        aria-describedby={errors.lines ? 'err-lines' : undefined}
+        data-field="lines"
+      >
         {ready && lines.length === 0 && <p class="text-[15px] text-muted">{t['panier.empty']}</p>}
         {lines.map((l, i) => {
           const p = byId.get(l.produit)!;
@@ -251,10 +276,19 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
             </select>
           </label>
         )}
+        <FieldError name="lines" text={errors.lines} />
       </section>
 
-      <fieldset class={`flex flex-col gap-2 ${!days && !loadError ? 'min-h-68' : ''}`} aria-busy={!days && !loadError}>
-        <legend class="mb-2 text-sm font-semibold">{t['panier.pickup']}</legend>
+      <fieldset
+        class={`flex flex-col gap-2 ${!days && !loadError ? 'min-h-68' : ''}`}
+        aria-busy={!days && !loadError}
+        aria-describedby={errors.slot ? 'err-slot' : undefined}
+        data-field="slot"
+      >
+        <legend class="mb-2 text-sm font-semibold">
+          {t['panier.pickup']}
+          <Star />
+        </legend>
         {loadError && <p class="text-sm text-muted">{t['panier.loadError']}</p>}
         {!days && !loadError && <p class="text-sm text-muted">{t['panier.loading']}</p>}
         {days && shownDays.length === 0 && (
@@ -296,7 +330,10 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
                   disabled={disabled}
                   aria-pressed={!disabled && s.heure === slot}
                   aria-label={full ? fill(t['panier.fullAria'], { h: label }) : disabled ? fill(t['panier.lateAria'], { h: label }) : label}
-                  onClick={() => setSlot(s.heure)}
+                  onClick={() => {
+                    setSlot(s.heure);
+                    setErrors((e) => without(e, 'slot'));
+                  }}
                   class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold ${disabled ? offChip : chip(s.heure === slot)}`}
                 >
                   {label}
@@ -306,22 +343,12 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
           </div>
         )}
         {currentDay && <span class="text-[13px] text-muted">{t['panier.fullLegend']}</span>}
+        <FieldError name="slot" text={errors.slot} />
       </fieldset>
 
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-2 text-sm font-semibold">{t['panier.contact']}</legend>
-        <label class="label">
-          {t['form.name']}
-          <input class="field" type="text" name="nom" autocomplete="name" required maxLength={100} placeholder={t['form.placeholderName']} />
-        </label>
-        <label class="label">
-          {t['form.phone']}
-          <input class="field" type="tel" name="telephone" autocomplete="tel" required maxLength={30} placeholder={t['form.placeholderPhone']} />
-        </label>
-        <label class="label">
-          {t['form.emailConfirm']}
-          <input class="field" type="email" name="email" autocomplete="email" required maxLength={200} placeholder={t['form.placeholderEmail']} />
-        </label>
+        <ContactFields t={t} errors={errors} onEdit={(name) => setErrors((e) => without(e, name))} />
       </fieldset>
 
       <div class="hp" aria-hidden="true">
@@ -341,7 +368,7 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
             {error}
           </p>
         )}
-        <button type="submit" class="btn-primary" disabled={!chosen || lines.length === 0 || status === 'sending'}>
+        <button type="submit" class="btn-primary" disabled={status === 'sending'}>
           {status === 'sending'
             ? t['panier.redirecting']
             : lines.length === 0

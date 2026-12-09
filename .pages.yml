@@ -228,7 +228,7 @@ content:
       - { name: titre_en, label: Nom de la chambre (anglais), type: string, required: true }
       - { name: description_fr, label: Description, type: text, required: true }
       - { name: description_en, label: Description (anglais), type: text, required: true }
-      - { name: capacite, label: Nombre de personnes, type: number, required: true, options: { min: 1, step: 1 } }
+      - { name: capacite, label: Nombre de personnes au maximum (limite la réservation en ligne), type: number, required: true, options: { min: 1, step: 1 } }
       - { name: prix_nuit, label: Prix de la nuit (€), component: prix }
       - { name: acompte_pct, label: Acompte à la réservation (%), type: number, required: true, default: 30, options: { min: 0, max: 100, step: 1 } }
       - { name: lit_fr, label: "Lit (ex. : Lit 160)", type: string, required: true }

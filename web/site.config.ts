@@ -16,6 +16,8 @@ export interface ThemeTokens {
   soft: string;
   line: string;
   fieldLine: string;
+  /** Inline form errors (design/v2), WCAG AA on bg and surface. */
+  error: string;
   photo: string;
   headFont: string;
   headWeight: number;
@@ -37,6 +39,7 @@ export const themes: Record<ThemeKey, ThemeTokens> = {
     soft: '#E3ECF5',
     line: '#E4DACB',
     fieldLine: '#8A8175',
+    error: '#A3221B',
     photo: '#E2D5C0',
     headFont: "'Bricolage Grotesque', Inter, system-ui, sans-serif",
     headWeight: 700,
@@ -54,6 +57,7 @@ export const themes: Record<ThemeKey, ThemeTokens> = {
     soft: '#2A2925',
     line: '#38372F',
     fieldLine: '#8A8478',
+    error: '#F2A097',
     photo: '#2E2C28',
     headFont: "'Cormorant Garamond', Georgia, serif",
     headWeight: 600,
@@ -71,6 +75,7 @@ export const themes: Record<ThemeKey, ThemeTokens> = {
     soft: '#E1E8D6',
     line: '#D8D5C4',
     fieldLine: '#7D8573',
+    error: '#A3221B',
     photo: '#D6CEB2',
     headFont: "'Young Serif', Georgia, serif",
     headWeight: 400,

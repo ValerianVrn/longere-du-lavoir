@@ -20,6 +20,7 @@
   --color-soft: var(--t-soft);
   --color-line: var(--t-line);
   --color-field-line: var(--t-field-line);
+  --color-error: var(--t-error);
   --color-photo: var(--t-photo);
   --radius-theme: var(--t-radius);
   --font-head: var(--t-head);

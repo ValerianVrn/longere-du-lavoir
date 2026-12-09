@@ -11,6 +11,7 @@ function vars(t: ThemeTokens): string {
     `--t-soft:${t.soft}`,
     `--t-line:${t.line}`,
     `--t-field-line:${t.fieldLine}`,
+    `--t-error:${t.error}`,
     `--t-photo:${t.photo}`,
     `--t-head:${t.headFont}`,
     `--t-head-weight:${t.headWeight}`,
