@@ -11,11 +11,10 @@ export function euros(amount: number, lang: Lang): string {
   }).format(amount);
 }
 
-/** "19:30" → "19 h 30" (fr) or "19:30" (en); "12:00" → "12 h". */
-export function hour(hhmm: string, lang: Lang): string {
-  if (lang === 'en') return hhmm;
-  const [h, m] = hhmm.split(':');
-  return m === '00' ? `${Number(h)} h` : `${Number(h)} h ${m}`;
+/** Every displayed time reads "14:00", in French and English (backlog G). */
+export function hour(hhmm: string, _lang?: Lang): string {
+  const [h = '0', m = '00'] = hhmm.split(':');
+  return `${h.padStart(2, '0')}:${m}`;
 }
 
 export function hourRange(from: string, to: string, lang: Lang): string {

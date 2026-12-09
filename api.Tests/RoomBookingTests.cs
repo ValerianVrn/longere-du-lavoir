@@ -170,7 +170,7 @@ public sealed class RoomBookingTests
         var e = new PaymentEvent("evt_1", PaymentEventTypes.Completed, stay.StripeSessionId!, "demo", stay.Id, "paid", stay.MontantCentimes);
         Assert.Equal(WebhookOutcome.Confirmed, await app.Payments.HandleAsync(e, CancellationToken.None));
         var customer = app.Mail.Sent.Single(m => m.To.Email == "claire@example.test");
-        Assert.Contains("Arrivée à partir de 15 h 30, départ avant 10 h.", customer.Text, StringComparison.Ordinal);
+        Assert.Contains("Arrivée à partir de 15:30, départ avant 10:00.", customer.Text, StringComparison.Ordinal);
     }
 
     [Fact]
