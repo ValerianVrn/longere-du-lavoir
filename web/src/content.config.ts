@@ -1,6 +1,9 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, paniersSchema, photo, price } from './lib/schemas';
+
+export { allergenes, categories };
 
 /**
  * Content edited by the merchant in Pages CMS. Keep aligned with .pages.yml and the i18n files
@@ -11,24 +14,10 @@ import { z } from 'astro/zod';
 
 const base = './src/content';
 
-export const allergenes = [
-  'gluten', 'crustaces', 'oeufs', 'poissons', 'arachides', 'soja', 'lait',
-  'fruits-a-coque', 'celeri', 'moutarde', 'sesame', 'sulfites', 'lupin', 'mollusques',
-] as const;
-
-export const categories = ['menus', 'entrees', 'galettes', 'plats', 'crepes', 'desserts', 'fromages', 'boissons'] as const;
-
 export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'] as const;
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure au format HH:MM');
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ');
-const price = z.number().nonnegative().multipleOf(0.01);
-
-const photo = z.strictObject({
-  image: z.string(),
-  alt_fr: z.string().min(1),
-  alt_en: z.string().min(1),
-});
 
 const optionalImage = z
   .strictObject({ image: z.string(), alt_fr: z.string(), alt_en: z.string() })
@@ -98,45 +87,17 @@ const horaires = defineCollection({
 
 const carte = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/carte` }),
-  schema: z.strictObject({
-    titre_fr: z.string().min(1),
-    titre_en: z.string().min(1),
-    description_fr: z.string(),
-    description_en: z.string(),
-    prix: price,
-    categorie: z.enum(categories),
-    allergenes: z.array(z.enum(allergenes)),
-    menu_du_jour: z.boolean(),
-    ordre: z.number().int(),
-  }),
+  schema: carteSchema,
 });
 
 const maison = defineCollection({
   loader: glob({ pattern: 'maison.json', base }),
-  schema: z.strictObject({
-    titre_fr: z.string().min(1),
-    titre_en: z.string().min(1),
-    paragraphes_fr: z.array(z.string().min(1)).min(1),
-    paragraphes_en: z.array(z.string().min(1)).min(1),
-    photos: z.array(photo),
-    cuisine_titre_fr: z.string().min(1),
-    cuisine_titre_en: z.string().min(1),
-    cuisine_texte_fr: z.string().min(1),
-    cuisine_texte_en: z.string().min(1),
-  }),
+  schema: maisonSchema,
 });
 
 const equipe = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/equipe` }),
-  schema: z.strictObject({
-    nom: z.string().min(1),
-    role_fr: z.string().min(1),
-    role_en: z.string().min(1),
-    texte_fr: z.string().min(1),
-    texte_en: z.string().min(1),
-    photo,
-    ordre: z.number().int(),
-  }),
+  schema: equipeSchema,
 });
 
 const chambres = defineCollection({
@@ -160,25 +121,7 @@ const chambres = defineCollection({
 
 const paniers = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/paniers` }),
-  schema: z.strictObject({
-    titre_fr: z.string().min(1),
-    titre_en: z.string().min(1),
-    description_fr: z.string(),
-    description_en: z.string(),
-    prix: price.positive(),
-    /** Name of the choice shown above the option chips (e.g. "Garniture"); empty when there is no option. */
-    options_titre_fr: z.string(),
-    options_titre_en: z.string(),
-    options: z.array(
-      z.strictObject({ nom_fr: z.string().min(1), nom_en: z.string().min(1), supplement: price, epuise: z.boolean().default(false) }),
-    ),
-    delai_commande_h: z.number().int().nonnegative(),
-    photo,
-    ordre: z.number().int(),
-  }).refine((p) => p.options.length === 0 || (p.options_titre_fr.trim() !== '' && p.options_titre_en.trim() !== ''), {
-    message: 'options_titre_fr and options_titre_en are required when the product has options',
-    path: ['options_titre_fr'],
-  }),
+  schema: paniersSchema,
 });
 
 const evenements = defineCollection({

@@ -27,7 +27,9 @@ public static class ServiceCollectionExtensions
         // Built eagerly so a missing TENANT_ID stops the host at startup, not on the first request.
         services.AddSingleton<ITenantContext>(new TenantContext(configuration));
         services.AddSingleton(TimeProvider.System);
-        services.AddSingleton<IContentCatalog>(new ContentCatalog());
+        services.AddSingleton<IContentCatalog>(new ContentCatalog(
+            ContentCatalog.LoadEmbedded(),
+            includeDemo: string.Equals(configuration["DEMO_MODE"], "true", StringComparison.OrdinalIgnoreCase)));
 
         AddMail(services, configuration);
         AddStores(services, configuration);

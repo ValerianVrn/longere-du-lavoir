@@ -1,0 +1,241 @@
+{
+  "site": {
+    "activite_fr": "Ferme-auberge · chambres · paniers",
+    "activite_en": "Farm inn · rooms · baskets",
+    "accroche_fr": "Les légumes du jardin et les œufs de nos poules, à table ou à emporter.",
+    "accroche_en": "Vegetables from the garden and eggs from our hens, at the table or to take away."
+  },
+  "maison": {
+    "titre_fr": "Une ferme qui nourrit sa table",
+    "titre_en": "A farm that feeds its table",
+    "paragraphes_fr": [
+      "La longère est le cœur d'une petite ferme de six hectares : un potager, un verger, des poules en plein air et quelques cochons. Le lavoir du village coule au bout du pré.",
+      "Ce que nous servons vient d'abord de chez nous, puis des voisins. Le vendredi et le samedi, le surplus du jardin part en paniers, à emporter au coin de la grange."
+    ],
+    "paragraphes_en": [
+      "The longhouse is the heart of a small six-hectare farm: a kitchen garden, an orchard, free-range hens and a few pigs. The village wash-house runs at the end of the meadow.",
+      "What we serve comes from our farm first, then from the neighbours. On Fridays and Saturdays, the garden's surplus goes into baskets, to collect by the barn."
+    ],
+    "cuisine_titre_fr": "Du jardin à l'assiette, sans détour",
+    "cuisine_titre_en": "From the garden to the plate, no detours",
+    "cuisine_texte_fr": "Un plat du jour, quelques classiques, et des desserts de grand-mère.",
+    "cuisine_texte_en": "A dish of the day, a few classics and grandmother's desserts."
+  },
+  "equipe": [
+    {
+      "nom": "Maëlle",
+      "role_fr": "Maraîchère",
+      "role_en": "Market gardener",
+      "texte_fr": "Elle cultive une quarantaine de légumes sans traitement, et décide chaque matin du plat du jour.",
+      "texte_en": "She grows some forty vegetables without treatments and picks the dish of the day each morning.",
+      "photo": {
+        "image": "",
+        "alt_fr": "Portrait de Maëlle, au potager",
+        "alt_en": "Portrait of Maëlle in the kitchen garden"
+      },
+      "ordre": 1
+    },
+    {
+      "nom": "Yann",
+      "role_fr": "Cuisinier et éleveur",
+      "role_en": "Cook and farmer",
+      "texte_fr": "Il cuisine simple et généreux : potées, rôtis, far, et des œufs ramassés le matin même.",
+      "texte_en": "He cooks simple, generous food: stews, roasts, far, and eggs collected that morning.",
+      "photo": {
+        "image": "",
+        "alt_fr": "Portrait de Yann, avec les poules",
+        "alt_en": "Portrait of Yann with the hens"
+      },
+      "ordre": 2
+    }
+  ],
+  "carte": {
+    "plat-fermier": {
+      "titre_fr": "Plat fermier du jour",
+      "titre_en": "Farm dish of the day",
+      "description_fr": "Potée de légumes du jardin et porc fermier, far aux pruneaux.",
+      "description_en": "Garden vegetable stew with farm pork, prune far.",
+      "prix": 17,
+      "categorie": "menus",
+      "allergenes": [
+        "celeri",
+        "moutarde",
+        "gluten",
+        "lait",
+        "oeufs"
+      ],
+      "menu_du_jour": true,
+      "ordre": 1
+    },
+    "oeufs-mimosa": {
+      "titre_fr": "Œufs mimosa de nos poules",
+      "titre_en": "Devilled eggs from our hens",
+      "description_fr": "Mayonnaise maison",
+      "description_en": "Home-made mayonnaise",
+      "prix": 7,
+      "categorie": "entrees",
+      "allergenes": [
+        "oeufs",
+        "moutarde"
+      ],
+      "menu_du_jour": false,
+      "ordre": 2
+    },
+    "soupe": {
+      "titre_fr": "Soupe du jardin",
+      "titre_en": "Garden soup",
+      "description_fr": "Selon la récolte du jour",
+      "description_en": "Depending on the day's harvest",
+      "prix": 6,
+      "categorie": "entrees",
+      "allergenes": [
+        "celeri"
+      ],
+      "menu_du_jour": false,
+      "ordre": 3
+    },
+    "terrine": {
+      "titre_fr": "Terrine de campagne",
+      "titre_en": "Country terrine",
+      "description_fr": "Pain de la ferme, cornichons",
+      "description_en": "Farm bread, gherkins",
+      "prix": 8,
+      "categorie": "entrees",
+      "allergenes": [
+        "gluten",
+        "moutarde",
+        "sulfites"
+      ],
+      "menu_du_jour": false,
+      "ordre": 4
+    },
+    "potee": {
+      "titre_fr": "Potée au porc fermier",
+      "titre_en": "Farm pork stew",
+      "description_fr": "Chou, carottes, pommes de terre",
+      "description_en": "Cabbage, carrots, potatoes",
+      "prix": 17,
+      "categorie": "plats",
+      "allergenes": [
+        "celeri",
+        "moutarde"
+      ],
+      "menu_du_jour": false,
+      "ordre": 5
+    },
+    "poulet": {
+      "titre_fr": "Poulet fermier rôti",
+      "titre_en": "Roast farm chicken",
+      "description_fr": "Pommes de terre sautées",
+      "description_en": "Sautéed potatoes",
+      "prix": 19,
+      "categorie": "plats",
+      "allergenes": [],
+      "menu_du_jour": false,
+      "ordre": 6
+    },
+    "galette-legumes": {
+      "titre_fr": "Galette de légumes",
+      "titre_en": "Vegetable galette",
+      "description_fr": "Salade du potager",
+      "description_en": "Salad from the kitchen garden",
+      "prix": 14,
+      "categorie": "plats",
+      "allergenes": [
+        "oeufs"
+      ],
+      "menu_du_jour": false,
+      "ordre": 7
+    },
+    "far": {
+      "titre_fr": "Far aux pruneaux",
+      "titre_en": "Prune far",
+      "description_fr": "Recette de la grand-mère",
+      "description_en": "Grandmother's recipe",
+      "prix": 6,
+      "categorie": "desserts",
+      "allergenes": [
+        "gluten",
+        "lait",
+        "oeufs"
+      ],
+      "menu_du_jour": false,
+      "ordre": 8
+    },
+    "yaourt": {
+      "titre_fr": "Yaourt fermier",
+      "titre_en": "Farm yoghurt",
+      "description_fr": "Confiture de la maison",
+      "description_en": "Home-made jam",
+      "prix": 5,
+      "categorie": "desserts",
+      "allergenes": [
+        "lait"
+      ],
+      "menu_du_jour": false,
+      "ordre": 9
+    },
+    "riz-au-lait": {
+      "titre_fr": "Riz au lait",
+      "titre_en": "Rice pudding",
+      "description_fr": "Lait de la ferme voisine",
+      "description_en": "Milk from the neighbouring farm",
+      "prix": 5,
+      "categorie": "desserts",
+      "allergenes": [
+        "lait"
+      ],
+      "menu_du_jour": false,
+      "ordre": 10
+    }
+  },
+  "paniers": {
+    "ferme-legumes": {
+      "titre_fr": "Panier de légumes, taille M",
+      "titre_en": "Vegetable basket, medium",
+      "description_fr": "Les légumes de saison du potager, pour 2 à 3 personnes.",
+      "description_en": "Seasonal vegetables from the kitchen garden, for 2 to 3 people.",
+      "prix": 18.5,
+      "options_titre_fr": "Œufs",
+      "options_titre_en": "Eggs",
+      "options": [
+        {
+          "nom_fr": "Sans œufs",
+          "nom_en": "No eggs",
+          "supplement": 0,
+          "epuise": false
+        },
+        {
+          "nom_fr": "Avec 6 œufs de nos poules",
+          "nom_en": "With 6 eggs from our hens",
+          "supplement": 2.5,
+          "epuise": false
+        }
+      ],
+      "delai_commande_h": 23,
+      "photo": {
+        "image": "",
+        "alt_fr": "Panier de légumes du potager",
+        "alt_en": "Basket of garden vegetables"
+      },
+      "ordre": 1
+    },
+    "ferme-terrine": {
+      "titre_fr": "Terrine de campagne, 350 g",
+      "titre_en": "Country terrine, 350 g",
+      "description_fr": "Porc de la ferme, en bocal.",
+      "description_en": "Farm pork, in a jar.",
+      "prix": 8,
+      "options_titre_fr": "",
+      "options_titre_en": "",
+      "options": [],
+      "delai_commande_h": 23,
+      "photo": {
+        "image": "",
+        "alt_fr": "Bocal de terrine",
+        "alt_en": "Jar of terrine"
+      },
+      "ordre": 2
+    }
+  }
+}

@@ -6,6 +6,7 @@ import Photo from '../components/Photo.astro';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { path, routes } from '../i18n/routes';
 import { getOrdered, getSite } from '../lib/content';
+import { getVariants, variantAttr } from '../lib/demo';
 import { products } from '../lib/jsonld';
 import { euros } from '../lib/format';
 
@@ -16,6 +17,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
 const paniers = await getOrdered('paniers');
+const variants = await getVariants();
 const jsonLd = products(site, paniers, lang, path('paniers', lang));
 ---
 
@@ -27,46 +29,50 @@ const jsonLd = products(site, paniers, lang, path('paniers', lang));
   pageName={t('paniers.title')}
 >
   <PageIntro title={t('paniers.title')} intro={t('paniers.intro')} />
-  <ul class="flex flex-col gap-3.5 px-5 pt-5">
-    {
-      paniers.map(({ id, data: p }) => (
-        <li class="flex gap-3.5 rounded-theme border border-line bg-surface p-3">
-          <div class="w-24 shrink-0">
-            <Photo photo={p.photo} lang={lang} class="h-24" />
-          </div>
-          <div class="flex flex-1 flex-col gap-1">
-            <div class="flex items-baseline justify-between gap-2">
-              <h2 class="m-0 font-sans text-base font-semibold">{bi(lang, p.titre_fr, p.titre_en)}</h2>
-              <span class="font-semibold whitespace-nowrap">{euros(p.prix, lang)}</span>
-            </div>
-            <p class="text-sm leading-5 text-muted">{bi(lang, p.description_fr, p.description_en)}</p>
-            {p.options.length > 0 && (
-              <p class="text-[13px] leading-[18px] text-muted">
-                {bi(lang, p.options_titre_fr, p.options_titre_en)} :{' '}
-                {p.options
-                  .map(
-                    (o) =>
-                      bi(lang, o.nom_fr, o.nom_en) +
-                      (o.supplement ? ` (+${euros(o.supplement, lang)})` : '') +
-                      (o.epuise ? ` (${t('panier.soldOut')})` : ''),
-                  )
-                  .join(', ')}
-              </p>
-            )}
-            <p class="text-[13px] text-muted">{t('paniers.delai', { h: p.delai_commande_h })}</p>
-            <a
-              href={`${path('panier', lang)}?ajout=${id}`}
-              class="mt-1 inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent"
-              aria-label={t('paniers.ajouterAria', { nom: bi(lang, p.titre_fr, p.titre_en) })}
-            >
-              <Icon name="plus" />
-              {t('paniers.ajouter')}
-            </a>
-          </div>
-        </li>
-      ))
-    }
-  </ul>
+  {
+    variants.map((v) => (
+      <ul {...variantAttr(variants, v)} class="flex flex-col gap-3.5 px-5 pt-5">
+        {
+          v.paniers.map(({ id, data: p }) => (
+            <li class="flex gap-3.5 rounded-theme border border-line bg-surface p-3">
+              <div class="w-24 shrink-0">
+                <Photo photo={p.photo} lang={lang} class="h-24" />
+              </div>
+              <div class="flex flex-1 flex-col gap-1">
+                <div class="flex items-baseline justify-between gap-2">
+                  <h2 class="m-0 font-sans text-base font-semibold">{bi(lang, p.titre_fr, p.titre_en)}</h2>
+                  <span class="font-semibold whitespace-nowrap">{euros(p.prix, lang)}</span>
+                </div>
+                <p class="text-sm leading-5 text-muted">{bi(lang, p.description_fr, p.description_en)}</p>
+                {p.options.length > 0 && (
+                  <p class="text-[13px] leading-[18px] text-muted">
+                    {bi(lang, p.options_titre_fr, p.options_titre_en)} :{' '}
+                    {p.options
+                      .map(
+                        (o) =>
+                          bi(lang, o.nom_fr, o.nom_en) +
+                          (o.supplement ? ` (+${euros(o.supplement, lang)})` : '') +
+                          (o.epuise ? ` (${t('panier.soldOut')})` : ''),
+                      )
+                      .join(', ')}
+                  </p>
+                )}
+                <p class="text-[13px] text-muted">{t('paniers.delai', { h: p.delai_commande_h })}</p>
+                <a
+                  href={`${path('panier', lang)}?ajout=${id}`}
+                  class="mt-1 inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-accent"
+                  aria-label={t('paniers.ajouterAria', { nom: bi(lang, p.titre_fr, p.titre_en) })}
+                >
+                  <Icon name="plus" />
+                  {t('paniers.ajouter')}
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    ))
+  }
   <div class="flex flex-col gap-3 px-5 pt-6">
     <a href={path('panier', lang)} class="btn-primary">{t('paniers.commander')}</a>
   </div>

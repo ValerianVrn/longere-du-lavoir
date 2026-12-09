@@ -10,6 +10,7 @@ import { siteConfig } from '../../site.config';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { chambrePaths, path, routes } from '../i18n/routes';
 import { getAvis, getHoraires, getMaison, getOrdered, getSite } from '../lib/content';
+import { getVariants, variantAttr } from '../lib/demo';
 import { restaurant } from '../lib/jsonld';
 import { directionsUrl, euros, telHref } from '../lib/format';
 
@@ -20,14 +21,13 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
 const maison = await getMaison();
-const equipe = await getOrdered('equipe');
-const carte = await getOrdered('carte');
+const variants = await getVariants();
 const chambres = await getOrdered('chambres');
 const avis = await getAvis();
 
-const menu = carte.find((c) => c.data.menu_du_jour)?.data;
-const dishes = carte.filter((c) => !c.data.menu_du_jour && c.data.categorie !== 'boissons').slice(0, 4);
 const [photoMain, ...photosSide] = maison.photos;
+const menuOf = (v: (typeof variants)[number]) => v.carte.find((c) => c.data.menu_du_jour)?.data;
+const dishesOf = (v: (typeof variants)[number]) => v.carte.filter((c) => !c.data.menu_du_jour && c.data.categorie !== 'boissons').slice(0, 4);
 const activite = bi(lang, site.activite_fr, site.activite_en);
 const m = siteConfig.modules;
 const h2 = 'm-0 text-[30px] leading-9 text-balance';
@@ -53,9 +53,21 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
       eager
     />
     <div class="relative mx-3 -mt-24 flex flex-col gap-2.5 rounded-theme bg-surface px-5 py-[22px] shadow-[0_8px_28px_rgba(0,0,0,0.12)]">
-      <Kicker>{activite}</Kicker>
+      {
+        variants.map((v) => (
+          <div {...variantAttr(variants, v)}>
+            <Kicker>{bi(lang, v.site.activite_fr, v.site.activite_en)}</Kicker>
+          </div>
+        ))
+      }
       <h1 class="m-0 text-[38px] leading-[42px]">{site.nom}</h1>
-      <p class="m-0 text-base leading-6 text-pretty text-muted">{bi(lang, site.accroche_fr, site.accroche_en)}</p>
+      {
+        variants.map((v) => (
+          <p {...variantAttr(variants, v)} class="m-0 text-base leading-6 text-pretty text-muted">
+            {bi(lang, v.site.accroche_fr, v.site.accroche_en)}
+          </p>
+        ))
+      }
       <TodayHours lang={lang} />
       {
         m.tables && (
@@ -86,73 +98,85 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
 
   {m.evenements && <NextEvent lang={lang} />}
 
-  <section class="flex flex-col gap-4 px-5 pt-12">
-    <Kicker>{t('home.maisonKicker')}</Kicker>
-    <h2 class={h2}>{bi(lang, maison.titre_fr, maison.titre_en)}</h2>
-    {bi(lang, maison.paragraphes_fr, maison.paragraphes_en).slice(0, 1).map((p) => <p class="text-base leading-[25px] text-pretty">{p}</p>)}
-    {
-      photoMain && (
-        <div class="grid grid-cols-[3fr_2fr] gap-2.5">
-          <Photo photo={photoMain} lang={lang} class="h-[230px]" />
-          <div class="flex flex-col gap-2.5">
-            {photosSide.slice(0, 2).map((p) => <Photo photo={p} lang={lang} class="h-[110px]" />)}
-          </div>
-        </div>
-      )
-    }
-    {bi(lang, maison.paragraphes_fr, maison.paragraphes_en).slice(1).map((p) => <p class="text-base leading-[25px] text-pretty">{p}</p>)}
-  </section>
-
   {
-    equipe.length > 0 && (
-      <section class="flex flex-col gap-4 px-5 pt-12">
-        <Kicker>{t('home.equipeKicker')}</Kicker>
-        <h2 class={h2}>{equipe.map((p) => p.data.nom).join(' · ')}</h2>
-        {equipe.map(({ data: p }) => (
-          <figure class="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-3.5">
-            <Photo photo={p.photo} lang={lang} class="h-[150px]" />
-            <figcaption class="flex flex-col gap-1 pt-1">
-              <span class="font-head text-[21px] leading-[26px]">{p.nom}</span>
-              <span class="text-[13px] font-semibold text-accent">{bi(lang, p.role_fr, p.role_en)}</span>
-              <span class="text-[15px] leading-[22px] text-muted">{bi(lang, p.texte_fr, p.texte_en)}</span>
-            </figcaption>
-          </figure>
-        ))}
-      </section>
-    )
-  }
+    variants.map((v) => {
+      const menu = menuOf(v);
+      return (
+        <div {...variantAttr(variants, v)}>
+          <section class="flex flex-col gap-4 px-5 pt-12">
+            <Kicker>{t('home.maisonKicker')}</Kicker>
+            <h2 class={h2}>{bi(lang, v.maison.titre_fr, v.maison.titre_en)}</h2>
+            {bi(lang, v.maison.paragraphes_fr, v.maison.paragraphes_en)
+              .slice(0, 1)
+              .map((p) => (
+                <p class="text-base leading-[25px] text-pretty">{p}</p>
+              ))}
+            {photoMain && (
+              <div class="grid grid-cols-[3fr_2fr] gap-2.5">
+                <Photo photo={photoMain} lang={lang} class="h-[230px]" />
+                <div class="flex flex-col gap-2.5">
+                  {photosSide.slice(0, 2).map((p) => (
+                    <Photo photo={p} lang={lang} class="h-[110px]" />
+                  ))}
+                </div>
+              </div>
+            )}
+            {bi(lang, v.maison.paragraphes_fr, v.maison.paragraphes_en)
+              .slice(1)
+              .map((p) => (
+                <p class="text-base leading-[25px] text-pretty">{p}</p>
+              ))}
+          </section>
 
-  <section class="mt-12 flex flex-col gap-4 bg-soft px-5 py-10">
-    <Kicker>{t('home.cuisineKicker')}</Kicker>
-    <h2 class={h2}>{bi(lang, maison.cuisine_titre_fr, maison.cuisine_titre_en)}</h2>
-    <p class="text-base leading-[25px] text-pretty">{bi(lang, maison.cuisine_texte_fr, maison.cuisine_texte_en)}</p>
-    <ul class="grid grid-cols-2 gap-2.5">
-      {
-        dishes.map(({ data: d }) => (
-          <li class="flex flex-col gap-1.5">
-            <Photo photo={{ image: '', alt_fr: d.titre_fr, alt_en: d.titre_en }} lang={lang} class="h-[150px]" />
-            <span class="text-sm leading-[19px] font-semibold">{bi(lang, d.titre_fr, d.titre_en)}</span>
-          </li>
-        ))
-      }
-    </ul>
-    <div class="mt-1.5 flex flex-col gap-1.5 rounded-theme border border-line bg-surface p-4">
-      {
-        menu && (
-          <>
-            <div class="flex items-baseline justify-between gap-3">
-              <span class="text-base font-bold">{bi(lang, menu.titre_fr, menu.titre_en)}</span>
-              <span class="text-base font-bold">{euros(menu.prix, lang)}</span>
+          {v.equipe.length > 0 && (
+            <section class="flex flex-col gap-4 px-5 pt-12">
+              <Kicker>{t('home.equipeKicker')}</Kicker>
+              <h2 class={h2}>{v.equipe.map((p) => p.data.nom).join(' · ')}</h2>
+              {v.equipe.map(({ data: p }) => (
+                <figure class="grid grid-cols-[120px_minmax(0,1fr)] items-start gap-3.5">
+                  <Photo photo={p.photo} lang={lang} class="h-[150px]" />
+                  <figcaption class="flex flex-col gap-1 pt-1">
+                    <span class="font-head text-[21px] leading-[26px]">{p.nom}</span>
+                    <span class="text-[13px] font-semibold text-accent">{bi(lang, p.role_fr, p.role_en)}</span>
+                    <span class="text-[15px] leading-[22px] text-muted">{bi(lang, p.texte_fr, p.texte_en)}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </section>
+          )}
+
+          <section class="mt-12 flex flex-col gap-4 bg-soft px-5 py-10">
+            <Kicker>{t('home.cuisineKicker')}</Kicker>
+            <h2 class={h2}>{bi(lang, v.maison.cuisine_titre_fr, v.maison.cuisine_titre_en)}</h2>
+            <p class="text-base leading-[25px] text-pretty">{bi(lang, v.maison.cuisine_texte_fr, v.maison.cuisine_texte_en)}</p>
+            <ul class="grid grid-cols-2 gap-2.5">
+              {dishesOf(v).map(({ data: d }) => (
+                <li class="flex flex-col gap-1.5">
+                  <Photo photo={{ image: '', alt_fr: d.titre_fr, alt_en: d.titre_en }} lang={lang} class="h-[150px]" />
+                  <span class="text-sm leading-[19px] font-semibold">{bi(lang, d.titre_fr, d.titre_en)}</span>
+                </li>
+              ))}
+            </ul>
+            <div class="mt-1.5 flex flex-col gap-1.5 rounded-theme border border-line bg-surface p-4">
+              {menu && (
+                <>
+                  <div class="flex items-baseline justify-between gap-3">
+                    <span class="text-base font-bold">{bi(lang, menu.titre_fr, menu.titre_en)}</span>
+                    <span class="text-base font-bold">{euros(menu.prix, lang)}</span>
+                  </div>
+                  <span class="text-[15px] leading-[22px] text-muted">{bi(lang, menu.description_fr, menu.description_en)}</span>
+                </>
+              )}
+              <a href={path('carte', lang)} class="flex min-h-11 items-center gap-1 text-[15px] font-semibold text-accent no-underline">
+                {t('home.voirCarte')}
+                <Icon name="chevron" />
+              </a>
             </div>
-            <span class="text-[15px] leading-[22px] text-muted">{bi(lang, menu.description_fr, menu.description_en)}</span>
-          </>
-        )
-      }
-      <a href={path('carte', lang)} class="flex min-h-11 items-center gap-1 text-[15px] font-semibold text-accent no-underline">
-        {t('home.voirCarte')}<Icon name="chevron" />
-      </a>
-    </div>
-  </section>
+          </section>
+        </div>
+      );
+    })
+  }
 
   {
     m.chambres && chambres.length > 0 && (

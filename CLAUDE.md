@@ -153,3 +153,4 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - A legal page id added in Pages CMS gets no route: the three pages are fixed in `web/src/pages` and `web/src/i18n/routes.ts`.
 - Content images live in `web/src/assets/images` while content stores `/images/<file>` (ADR 0005): `Photo.astro` resolves the path and renders `<Picture>` (AVIF/WebP). A path with no file fails the build; don't put images in `web/public/images`.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).
+- Demo theme content (ADR 0006) lives in `web/src/demo/<theme>.json`, outside the collections and Pages CMS, validated by the schemas in `web/src/lib/schemas.ts`. The API reads their baskets only when `DEMO_MODE=true`.

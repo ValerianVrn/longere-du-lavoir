@@ -9,6 +9,8 @@ type Strings = Record<string, string>;
 
 export type Product = {
   id: string;
+  /** Demo theme the product belongs to (D1): only the current theme's products are offered. */
+  theme: string;
   titre: string;
   prix: number;
   /** Name of the choice (e.g. "Garniture"), shown as the legend of the option chips. */
@@ -28,6 +30,7 @@ interface Props {
   demo: boolean;
   cgvHref: string;
   catalogHref: string;
+  defaultTheme: string;
 }
 
 const STORAGE_KEY = 'panier';
@@ -60,7 +63,21 @@ function defaultOption(p: Product): number | null {
   return free < 0 ? 0 : free;
 }
 
-export default function BasketOrder({ lang, t, products, phone, demo, cgvHref, catalogHref }: Props) {
+function currentTheme(fallback: string): string {
+  return typeof document === 'undefined' ? fallback : (document.documentElement.dataset.theme ?? fallback);
+}
+
+export default function BasketOrder({ lang, t, products: allProducts, phone, demo, cgvHref, catalogHref, defaultTheme }: Props) {
+  // Demo: the theme switcher also swaps the baskets (D1).
+  const [theme, setTheme] = useState(() => currentTheme(defaultTheme));
+  useEffect(() => {
+    const sync = () => setTheme(currentTheme(defaultTheme));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, [defaultTheme]);
+  const products = useMemo(() => allProducts.filter((p) => p.theme === theme), [allProducts, theme]);
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const [lines, setLines] = useState<Line[]>([]);
   // False in the server HTML: the basket lives in this tab's storage, so space is reserved

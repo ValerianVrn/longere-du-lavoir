@@ -5,7 +5,8 @@ import { siteConfig } from '../../site.config';
 import { categories } from '../content.config';
 import { bi, useTranslations, type Lang } from '../i18n';
 import { path, routes } from '../i18n/routes';
-import { getOrdered, getSite } from '../lib/content';
+import { getSite } from '../lib/content';
+import { getVariants, variantAttr } from '../lib/demo';
 import { euros } from '../lib/format';
 
 interface Props {
@@ -14,11 +15,16 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
-const carte = await getOrdered('carte');
-const menus = carte.filter((c) => c.data.menu_du_jour);
-const groups = categories
-  .map((cat) => ({ cat, items: carte.filter((c) => !c.data.menu_du_jour && c.data.categorie === cat) }))
-  .filter((g) => g.items.length > 0);
+const variants = (await getVariants()).map((v) => ({
+  v,
+  menus: v.carte.filter((c) => c.data.menu_du_jour),
+  groups: categories
+    .map((cat) => ({ cat, items: v.carte.filter((c) => !c.data.menu_du_jour && c.data.categorie === cat) }))
+    .filter((g) => g.items.length > 0),
+}));
+const all = variants.map((x) => x.v);
+// Anchors stay unique when every theme's menu is in the page (demo).
+const anchor = (theme: string, cat: string) => (all.length > 1 ? `${theme}-${cat}` : cat);
 const allergens = (list: readonly string[]) =>
   list.length
     ? t('carte.allergenes', { list: list.map((a) => t(`all.${a}` as Parameters<typeof t>[0])).join(', ') })
@@ -32,50 +38,56 @@ const allergens = (list: readonly string[]) =>
   pageName={t('carte.title')}
 >
   <PageIntro title={t('carte.title')} intro={t('carte.intro')} />
-  <nav aria-label={t('carte.categories')} class="flex gap-2 overflow-x-auto px-5 py-4">
-    {
-      groups.map((g) => (
-        <a
-          href={`#${g.cat}`}
-          class="flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-field-line bg-surface px-4 text-sm font-semibold text-ink no-underline"
-        >
-          {t(`cat.${g.cat}`)}
-        </a>
-      ))
-    }
-  </nav>
   {
-    menus.map(({ data: m }) => (
-      <section class="mx-5 mb-2 flex flex-col gap-1.5 rounded-theme bg-accent p-4 text-on-accent">
-        <span class="text-xs font-bold tracking-[0.08em] uppercase">{t('carte.menuDuJour')}</span>
-        <div class="flex items-baseline justify-between gap-3">
-          <h2 class="m-0 text-2xl">{bi(lang, m.titre_fr, m.titre_en)}</h2>
-          <span class="text-lg font-bold">{euros(m.prix, lang)}</span>
-        </div>
-        <p class="text-[15px] leading-[22px]">{bi(lang, m.description_fr, m.description_en)}</p>
-        <p class="text-[13px] leading-[18px]">{allergens(m.allergenes)}</p>
-      </section>
-    ))
-  }
-  {
-    groups.map((g) => (
-      <section id={g.cat} class="flex scroll-mt-4 flex-col px-5 pt-6">
-        <h2 class="m-0 pb-2 text-2xl">{t(`cat.${g.cat}`)}</h2>
-        <ul>
-          {g.items.map(({ data: d }) => (
-            <li class="flex flex-col gap-1 border-t border-line py-3.5">
-              <div class="flex items-baseline justify-between gap-3">
-                <h3 class="m-0 font-sans text-base font-semibold">{bi(lang, d.titre_fr, d.titre_en)}</h3>
-                <span class="text-base font-semibold whitespace-nowrap">{euros(d.prix, lang)}</span>
-              </div>
-              {bi(lang, d.description_fr, d.description_en) && (
-                <p class="text-[15px] leading-[22px] text-muted">{bi(lang, d.description_fr, d.description_en)}</p>
-              )}
-              <p class="text-[13px] leading-[18px] text-muted">{allergens(d.allergenes)}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+    variants.map(({ v, menus, groups }) => (
+      <div {...variantAttr(all, v)}>
+      <nav aria-label={t('carte.categories')} class="flex gap-2 overflow-x-auto px-5 py-4">
+        {
+          groups.map((g) => (
+            <a
+              href={`#${anchor(v.theme, g.cat)}`}
+              class="flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-field-line bg-surface px-4 text-sm font-semibold text-ink no-underline"
+            >
+              {t(`cat.${g.cat}`)}
+            </a>
+          ))
+        }
+      </nav>
+      {
+        menus.map(({ data: m }) => (
+          <section class="mx-5 mb-2 flex flex-col gap-1.5 rounded-theme bg-accent p-4 text-on-accent">
+            <span class="text-xs font-bold tracking-[0.08em] uppercase">{t('carte.menuDuJour')}</span>
+            <div class="flex items-baseline justify-between gap-3">
+              <h2 class="m-0 text-2xl">{bi(lang, m.titre_fr, m.titre_en)}</h2>
+              <span class="text-lg font-bold">{euros(m.prix, lang)}</span>
+            </div>
+            <p class="text-[15px] leading-[22px]">{bi(lang, m.description_fr, m.description_en)}</p>
+            <p class="text-[13px] leading-[18px]">{allergens(m.allergenes)}</p>
+          </section>
+        ))
+      }
+      {
+        groups.map((g) => (
+          <section id={anchor(v.theme, g.cat)} class="flex scroll-mt-4 flex-col px-5 pt-6">
+            <h2 class="m-0 pb-2 text-2xl">{t(`cat.${g.cat}`)}</h2>
+            <ul>
+              {g.items.map(({ data: d }) => (
+                <li class="flex flex-col gap-1 border-t border-line py-3.5">
+                  <div class="flex items-baseline justify-between gap-3">
+                    <h3 class="m-0 font-sans text-base font-semibold">{bi(lang, d.titre_fr, d.titre_en)}</h3>
+                    <span class="text-base font-semibold whitespace-nowrap">{euros(d.prix, lang)}</span>
+                  </div>
+                  {bi(lang, d.description_fr, d.description_en) && (
+                    <p class="text-[15px] leading-[22px] text-muted">{bi(lang, d.description_fr, d.description_en)}</p>
+                  )}
+                  <p class="text-[13px] leading-[18px] text-muted">{allergens(d.allergenes)}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+      </div>
     ))
   }
   {
