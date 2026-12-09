@@ -33,6 +33,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The `Content-Security-Policy` header no longer allows `'unsafe-inline'`: `npm run build` hashes every inline script and style of the built pages into `web/dist/staticwebapp.config.json`, which deployments use; `scripts/prepare-swa-dev.mjs` now starts from that copy (D9).
 - Dependabot groups only minor and patch updates (each major gets its own PR) and ignores TypeScript major updates in `/web` until `@astrojs/check` supports TypeScript 7.
 - `.claude/settings.json`: `az` and `swa deploy` move from deny to ask, so Azure commands can run locally with approval (cloud sessions have no Azure credentials).
 - URLs never end in `/`: `trailingSlash` is `never` in Astro and in `staticwebapp.config.json`, so canonical URLs answer 200 instead of a redirect.
