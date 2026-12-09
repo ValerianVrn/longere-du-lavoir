@@ -88,7 +88,7 @@ Valérian's feedback after trying runs 1 and 2 on dev. **One PR** from `origin/d
 - [ ] **I9 Basket leftovers from run 2.** Desktop basket lines show the product photo (120 px, as in `design/v2/BureauPanier.dc.html`); pass optimised image URLs to the island. The gastro home page's basket teaser shows a gastro basket, not the first crêperie one.
 - [ ] **I10 Docs.** `docs/deployment.md`: how the dev Stripe sandbox is set up (restricted key with **Checkout Sessions: Write** only, webhook events `checkout.session.completed` and `checkout.session.expired`, keys in the SWA environment variables, never in the repo); what `ICAL_SECRET` is and how to generate it (`openssl rand -base64 32`; changing it breaks the feed URLs given to Booking and Airbnb). Skill `onboarding-new-client`: one free Brevo account per client; the Stripe and `ICAL_SECRET` steps. CHANGELOG, `CLAUDE.md` current state.
 
-**Not in the cloud run:** team portraits. They will be AI-generated images of fictional people that Valérian provides (`equipe-maelle.jpg`, `equipe-yann.jpg`), credited "Image générée par IA, personne fictive"; wired in a small follow-up PR once the files exist.
+- [x] **Team portraits** (outside the cloud run): AI-generated images of fictional people provided by Valérian (`equipe-maelle.jpg`, `equipe-yann.jpg`), in the three demo themes, credited "Image générée par IA, personne fictive" (#34).
 
 ## Decided, nothing to build
 

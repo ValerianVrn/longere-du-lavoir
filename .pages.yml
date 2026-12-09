@@ -363,7 +363,7 @@ content:
           - { name: auteur, label: Auteur, type: string, required: true }
           - { name: licence, label: "Licence (ex. : CC BY-SA 4.0)", type: string, required: true }
           - { name: licence_url, label: Lien vers la licence, type: string }
-          - { name: source_url, label: Page d'origine de la photo, type: string, required: true }
+          - { name: source_url, label: "Page d'origine de la photo (vide pour une image générée)", type: string }
 
   - name: legal
     label: Pages légales
