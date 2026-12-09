@@ -6,6 +6,7 @@ import { z } from 'astro/zod';
  * Content edited by the merchant in Pages CMS. Keep aligned with .pages.yml and the i18n files
  * (skill adding-content-collection). Files are JSON so the API (C#) reads the same source
  * without a YAML parser: the server is the authority for prices and capacities.
+ * Objects are strict: a field present in a file but missing from the schema fails the build.
  */
 
 const base = './src/content';
@@ -23,7 +24,7 @@ const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure au format HH:M
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ');
 const price = z.number().nonnegative().multipleOf(0.01);
 
-const photo = z.object({
+const photo = z.strictObject({
   image: z.string(),
   alt_fr: z.string().min(1),
   alt_en: z.string().min(1),
@@ -31,7 +32,7 @@ const photo = z.object({
 
 const site = defineCollection({
   loader: glob({ pattern: 'site.json', base }),
-  schema: z.object({
+  schema: z.strictObject({
     nom: z.string().min(1),
     accroche_fr: z.string().min(1),
     accroche_en: z.string().min(1),
@@ -46,7 +47,7 @@ const site = defineCollection({
     longitude: z.number().min(-180).max(180),
     cuisine: z.string().min(1),
     gamme_prix: z.string().min(1),
-    reseaux: z.array(z.object({ nom: z.string().min(1), url: z.url() })),
+    reseaux: z.array(z.strictObject({ nom: z.string().min(1), url: z.url() })),
   }),
 });
 
@@ -65,18 +66,18 @@ const service = z
 
 const horaires = defineCollection({
   loader: glob({ pattern: 'horaires.json', base }),
-  schema: z.object({
+  schema: z.strictObject({
     jours: z
-      .array(z.object({ jour: z.enum(jours), services: z.array(service) }))
+      .array(z.strictObject({ jour: z.enum(jours), services: z.array(service) }))
       .length(7)
       .refine((j) => j.every((d, i) => d.jour === jours[i]), 'Les sept jours, du lundi au dimanche'),
-    fermetures: z.array(z.object({ date: isoDate, motif_fr: z.string().min(1), motif_en: z.string().min(1) })),
+    fermetures: z.array(z.strictObject({ date: isoDate, motif_fr: z.string().min(1), motif_en: z.string().min(1) })),
   }),
 });
 
 const carte = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/carte` }),
-  schema: z.object({
+  schema: z.strictObject({
     titre_fr: z.string().min(1),
     titre_en: z.string().min(1),
     description_fr: z.string(),
@@ -91,7 +92,7 @@ const carte = defineCollection({
 
 const maison = defineCollection({
   loader: glob({ pattern: 'maison.json', base }),
-  schema: z.object({
+  schema: z.strictObject({
     titre_fr: z.string().min(1),
     titre_en: z.string().min(1),
     paragraphes_fr: z.array(z.string().min(1)).min(1),
@@ -106,7 +107,7 @@ const maison = defineCollection({
 
 const equipe = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/equipe` }),
-  schema: z.object({
+  schema: z.strictObject({
     nom: z.string().min(1),
     role_fr: z.string().min(1),
     role_en: z.string().min(1),
@@ -119,7 +120,7 @@ const equipe = defineCollection({
 
 const chambres = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/chambres` }),
-  schema: z.object({
+  schema: z.strictObject({
     titre_fr: z.string().min(1),
     titre_en: z.string().min(1),
     description_fr: z.string().min(1),
@@ -138,13 +139,13 @@ const chambres = defineCollection({
 
 const paniers = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/paniers` }),
-  schema: z.object({
+  schema: z.strictObject({
     titre_fr: z.string().min(1),
     titre_en: z.string().min(1),
     description_fr: z.string(),
     description_en: z.string(),
     prix: price.positive(),
-    options: z.array(z.object({ nom_fr: z.string().min(1), nom_en: z.string().min(1), supplement: price })),
+    options: z.array(z.strictObject({ nom_fr: z.string().min(1), nom_en: z.string().min(1), supplement: price })),
     delai_commande_h: z.number().int().nonnegative(),
     photo,
     ordre: z.number().int(),
@@ -153,7 +154,7 @@ const paniers = defineCollection({
 
 const evenements = defineCollection({
   loader: glob({ pattern: '*.json', base: `${base}/evenements` }),
-  schema: z.object({
+  schema: z.strictObject({
     titre_fr: z.string().min(1),
     titre_en: z.string().min(1),
     description_fr: z.string(),
@@ -168,9 +169,9 @@ const evenements = defineCollection({
 
 const avis = defineCollection({
   loader: glob({ pattern: 'avis.json', base }),
-  schema: z.object({
+  schema: z.strictObject({
     avis: z.array(
-      z.object({
+      z.strictObject({
         auteur: z.string().min(1),
         note: z.number().int().min(1).max(5),
         texte_fr: z.string().min(1),

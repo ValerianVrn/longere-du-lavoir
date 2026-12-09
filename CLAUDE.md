@@ -15,7 +15,7 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lots 3–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lots 4–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
@@ -118,6 +118,8 @@ When no one is there to answer (a cloud session started for the night), these ru
 Use the matching skill in `.claude/skills/` rather than improvising: `creating-api-endpoint` (any `/api/*` route; tests before the function), `implementing-booking`, `integrating-stripe-checkout`, `adding-content-collection`, `checking-local-seo`, `verifying-changes`, `writing-spec`, `onboarding-new-client` (always ask Valérian before creating Azure resources or repos; check free quotas: 10 SWAs per subscription, one shared free Cosmos account).
 
 ## Gotchas
+
+- `web/scripts/check-pages-config.mjs` (run by `npm run build`) reads `.pages.yml` line by line: keep its shape (content entries at 2 spaces, top-level fields at 6 spaces as `- name:` or `- { name: … }`). Zod schemas are strict objects, so a field added to a content file must also be added to the schema.
 
 - Content files are JSON, not YAML (ADR 0001): the API reads them with System.Text.Json and no YAML parser is approved.
 - English pages use English slugs (`/en/menu`, `/en/book`, `/en/rooms`…): always build links with `path()` / `chambrePaths()` from `web/src/i18n/routes.ts`.

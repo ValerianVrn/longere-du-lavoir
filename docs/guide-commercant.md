@@ -1,0 +1,33 @@
+# Guide du commerçant
+
+Une page pour modifier votre site sans développeur. Le site se met à jour tout seul 1 à 3 minutes après chaque enregistrement.
+
+## Se connecter
+
+1. Ouvrez [app.pagescms.org](https://app.pagescms.org) et connectez-vous avec le lien reçu par e-mail.
+2. Choisissez votre site dans la liste.
+
+## Modifier un plat
+
+1. Menu de gauche : **La carte**.
+2. Cliquez sur le plat, changez le prix ou le texte. Les champs « (anglais) » sont la version anglaise du site : remplissez-les aussi.
+3. Cochez les allergènes présents dans le plat (liste officielle des 14).
+4. **Enregistrer**. Le plat est à jour en ligne en moins de 3 minutes.
+
+Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
+
+## Fermer une date
+
+1. Menu de gauche : **Horaires et fermetures**.
+2. En bas, **Fermetures exceptionnelles** → **Ajouter** : la date et le motif (« congés », « mariage privé »…).
+3. **Enregistrer**. Ce jour-là, le site affiche « Fermé aujourd'hui » et la réservation de table ne propose plus de créneau.
+
+Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), pas ici : c'est immédiat.
+
+## Accepter une réservation
+
+Dans l'espace commerçant du site (`/admin`), connectez-vous avec votre compte Microsoft ou GitHub. Chaque demande de table a deux boutons, **Accepter** et **Refuser**, puis une confirmation. Le client reçoit un e-mail automatiquement.
+
+## En cas de souci
+
+Le site refuse d'enregistrer ? Un champ obligatoire est vide ou mal rempli (heure au format 19:30, prix en chiffres). Sinon, appelez Valérian.
