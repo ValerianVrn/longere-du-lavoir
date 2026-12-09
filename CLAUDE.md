@@ -15,7 +15,7 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lots 4–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done; the Cosmos store waits on ADR 0002 (Newtonsoft.Json), the in-memory store runs meanwhile. Lots 5–7 follow as stacked PRs. Lot 8 (going live on Azure) is Valérian's call; don't start it.
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
 
@@ -131,4 +131,7 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - .NET 8/9 support on SWA managed APIs ended 10 Nov 2026: use `dotnet-isolated:10.0`.
 - Cloud sessions: Docker Hub refuses image pulls with 429 (rate limit). Pull from Microsoft's registry (`mcr.microsoft.com`) only, and don't base tests on Docker Hub images.
 - Cloud environment setup script runs before the repo is cloned: paste the contents of `scripts/cloud-setup.sh` into the environment settings; calling the file fails with "No such file or directory".
+- The Functions host reserves the `admin` route prefix ("conflicts with built in routes", the function silently 404s): admin APIs live under `/api/gestion/*`.
+- `Microsoft.Azure.Cosmos` loads `Newtonsoft.Json` at runtime even with a System.Text.Json serializer; it isn't on the approved list (ADR 0002). Without it, the Cosmos store fails at startup with a message naming the ADR and the integration tests skip.
+- An Astro island must not ship personal data to the browser cache: the admin island fetches with `cache: 'no-store'`, and the SWA login redirect shows up as `res.redirected`, not as a 401.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).

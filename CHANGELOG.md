@@ -12,6 +12,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Dependabot entries for NuGet and npm; CI checks `dotnet format`.
 - Lot 2 showcase site (P1, P2, P7, P9, P10): home, menu, rooms, baskets, events and contact pages in French and English (`/en/…` with English slugs), demo banner and theme switcher, self-hosted fonts, content collections (JSON, see ADR 0001), today's opening hours computed in Europe/Paris.
 - Lot 3 Pages CMS (A1, A5): `.pages.yml` for every content collection, French labels for the merchant, media in `web/public/images`; `npm run build` checks that `.pages.yml` and the content files have the same fields, and content schemas are strict. Merchant guide in `docs/guide-commercant.md`.
+- Lot 4 table booking and admin (P3, A2, A6, T1–T3): `GET /api/disponibilites/tables`, `POST /api/reservations/tables` (capacity per slot with ETag-guarded counters, 409 when full), booking island on `/reserver` (Preact), merchant page `/admin` with accept/refuse and a demo reset, `GET /api/gestion/demandes`, `POST /api/gestion/demandes/{id}/statut`, `POST /api/gestion/demo/reset`. Customer emails in French or English, merchant emails in French. Data stored in Cosmos DB (partition key `tenantId`, 90-day TTL) or in memory when `COSMOS_CONNECTION_STRING` is empty. Settings `DEMO_MODE`, `COSMOS_CONNECTION_STRING`, `COSMOS_DATABASE`, `COSMOS_GATEWAY_MODE`.
+- Rate limit of 30 form submissions per IP per day on `POST /api/devis` and `POST /api/reservations/tables`.
 - `POST /api/devis`: group quote request emailed to the merchant through Brevo (`BREVO_API_KEY`, `MAIL_FROM`, `MAIL_FROM_NAME`, `MERCHANT_EMAIL`, `SITE_URL`); without a key, emails are skipped and only the subject is logged.
 
 - `CLAUDE.md` with project guidance for Claude Code.

@@ -6,7 +6,7 @@ All names, addresses, photos and reviews on the site are fictional.
 
 ## Status
 
-Lots 1–2 are in place: skeleton (Astro, Functions, tests, SWA CLI) and the bilingual showcase site with the group quote form. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
+Lots 1–4 are in place: skeleton (Astro, Functions, tests, SWA CLI), the bilingual showcase site with the group quote form, the Pages CMS configuration, and table booking with the merchant's admin page (`/admin`). See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
 
 ## Stack
 
@@ -30,7 +30,9 @@ curl -s http://localhost:4280/api/health                      # {"status":"ok","
 
 Tests use Microsoft.Testing.Platform (opted in by `global.json`): filter with `dotnet test api.Tests --filter-method "*Name*"`.
 
-App settings (see `api/local.settings.example.json`): `TENANT_ID`, `BREVO_API_KEY` (empty = emails skipped), `MAIL_FROM`, `MAIL_FROM_NAME`, `MERCHANT_EMAIL`, `SITE_URL`.
+App settings (see `api/local.settings.example.json`): `TENANT_ID`, `BREVO_API_KEY` (empty = emails skipped), `MAIL_FROM`, `MAIL_FROM_NAME`, `MERCHANT_EMAIL`, `SITE_URL`, `DEMO_MODE` (`true` enables the demo reset button and seeds sample requests), `COSMOS_CONNECTION_STRING` (empty = in-memory store, data lost on restart), `COSMOS_DATABASE`, `COSMOS_GATEWAY_MODE` (`true` for the emulator).
+
+The admin page `/admin` needs the SWA `admin` role. Locally, the SWA CLI login page (`/.auth/login/github`) lets you type any user and add the role `admin`. Admin API routes live under `/api/gestion/*` because the Functions host reserves the `admin` prefix.
 
 Secrets go in `api/local.settings.json` (gitignored); never commit them. The API refuses to start without `TENANT_ID`.
 

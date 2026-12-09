@@ -33,10 +33,16 @@ const themeKeys = JSON.stringify(Object.keys(themes));
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="fr" href={new URL(alternates.fr, siteConfig.url).href} />
-    <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteConfig.url).href} />
-    <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, siteConfig.url).href} />
+    {
+      !noindex && (
+        <>
+          <link rel="canonical" href={canonical} />
+          <link rel="alternate" hreflang="fr" href={new URL(alternates.fr, siteConfig.url).href} />
+          <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteConfig.url).href} />
+          <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, siteConfig.url).href} />
+        </>
+      )
+    }
     <meta name="theme-color" content={themes[siteConfig.theme].bg} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <style is:inline set:html={themeCss(siteConfig.theme)}></style>

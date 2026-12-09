@@ -1,3 +1,4 @@
+using Longere.Api.Services;
 using Longere.Api.Services.Devis;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -5,7 +6,7 @@ using Microsoft.Azure.Functions.Worker;
 
 namespace Longere.Api.Functions;
 
-public sealed class DevisFunction(DevisService service)
+public sealed class DevisFunction(DevisService service, RateLimiter limiter)
 {
     [Function("Devis")]
     public async Task<IActionResult> Run(
@@ -22,6 +23,11 @@ public sealed class DevisFunction(DevisService service)
         if (!validation.IsValid)
         {
             return Http.Invalid(validation.Errors);
+        }
+
+        if (!await limiter.AllowAsync(Http.ClientIp(req), ct))
+        {
+            return Http.TooManyRequests();
         }
 
         // Honeypot hits get the same 202 so bots learn nothing.
