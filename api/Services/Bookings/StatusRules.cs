@@ -1,7 +1,7 @@
 namespace Longere.Api.Services.Bookings;
 
 /// <summary>
-/// Allowed status changes. demandee → confirmee | refusee ; confirmee → annulee ; quote requests nouvelle → traitee.
+/// Allowed status changes. demandee → confirmee | refusee ; confirmee → annulee ; quote requests nouvelle ⇄ traitee.
 /// Paid items: en_attente_paiement → confirmee | expiree, only through the Stripe webhook.
 /// </summary>
 public static class StatusRules
@@ -11,6 +11,8 @@ public static class StatusRules
         [BookingStatus.Demandee] = [BookingStatus.Confirmee, BookingStatus.Refusee],
         [BookingStatus.Confirmee] = [BookingStatus.Annulee],
         [BookingStatus.Nouvelle] = [BookingStatus.Traitee],
+        // "Remettre à traiter" (backlog H). Only quote requests have these two statuses.
+        [BookingStatus.Traitee] = [BookingStatus.Nouvelle],
     };
 
     private static readonly Dictionary<string, string[]> ByPayment = new()
