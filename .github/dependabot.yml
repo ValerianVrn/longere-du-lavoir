@@ -11,16 +11,25 @@ updates:
       interval: weekly
     target-branch: develop
     groups:
+      # Minor and patch updates grouped; each major update gets its own PR.
       nuget:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
   - package-ecosystem: npm
     directory: /web
     schedule:
       interval: weekly
     target-branch: develop
     groups:
+      # Minor and patch updates grouped; each major update gets its own PR.
       web:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
+    ignore:
+      # @astrojs/check 0.9.12 (latest, Oct 2026) only accepts typescript ^5 || ^6 as a peer,
+      # so TypeScript 7 breaks `npm ci`. Remove once @astrojs/check supports 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /
     schedule:

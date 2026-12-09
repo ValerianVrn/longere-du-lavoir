@@ -133,6 +133,7 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - Azure CLI 2.88: `az cosmosdb create` has no `--total-throughput-limit` or `--no-wait`. The account cap is set afterwards with `az rest --method patch` on the account (`api-version=2024-11-15`, body `{"properties":{"capacity":{"totalThroughputLimit":1000}}}`).
 - Deploys upload prebuilt output: `staticwebapp.config.json` must be inside `web/dist` (`scripts/prepare-swa-dev.mjs` copies it), or SWA ignores the API runtime, routes and headers.
 - The subscription holds other projects: the cost budget filters on `rg-longere-dev` and `rg-longere-shared`, otherwise it would fire on their costs.
+- TypeScript stays on 6: `@astrojs/check` (used by `npm run build`) only accepts TypeScript 5–6 as a peer, and TypeScript 7 makes `npm ci` fail with ERESOLVE. Dependabot ignores TypeScript major updates in `/web` until a version of `@astrojs/check` supports 7; then remove the ignore rule in `.github/dependabot.yml`.
 - .NET 8/9 support on SWA managed APIs ended 10 Nov 2026: use `dotnet-isolated:10.0`.
 - Cloud sessions: Docker Hub refuses image pulls with 429 (rate limit). Pull from Microsoft's registry (`mcr.microsoft.com`) only, and don't base tests on Docker Hub images.
 - Cloud environment setup script runs before the repo is cloned: paste the contents of `scripts/cloud-setup.sh` into the environment settings; calling the file fails with "No such file or directory".
