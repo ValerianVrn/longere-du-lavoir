@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Accueil mobile, haut de page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1700px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #1D1D1B; color: #FFFFFF; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em">Site de démonstration · établissement fictif</div>
+<div role="group" aria-label="Thème de démonstration" style="display: flex; gap: 6px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="3">
+<button type="button" onClick="{{th.pick}}" aria-pressed="{{th.pressed}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid #8C8C88; background: {{th.bg}}; color: {{th.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<header style="display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 4px 6px 16px; background: {{t.bg}}">
+<span style="font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 17px; line-height: 21px">La Longère du Lavoir</span>
+<div style="display: flex; align-items: center; flex-shrink: 0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+<a href="#" aria-current="page" style="width: 30px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px">FR</a>
+<span aria-hidden="true" style="font-size: 13px; color: {{t.muted}}">|</span>
+<a href="#" lang="en" hreflang="en" aria-label="English version" style="width: 30px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: {{t.muted}}; text-decoration: none">EN</a>
+<a href="PanierMobile.dc.html" aria-label="Panier, 2 articles" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.5 10.5a1 1 0 0 1-1 .5h-9a1 1 0 0 1-1-.5z"/><path d="M9 9l3-5 3 5"/></svg><span aria-hidden="true" style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 999px; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span></a>
+<button type="button" aria-label="Menu : la maison, la carte, chambres, paniers, agenda, contact" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div>
+</header>
+<a href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 16px; min-height: 44px; box-sizing: border-box; background: {{t.soft}}; font-size: 14px; line-height: 20px; text-decoration: none">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M12 3l2.5 5 5.5.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.5-.8z"/></svg>
+<span style="flex: 1"><strong>Menu de Noël</strong> · du 18 au 31 décembre. Réservation conseillée.</span>
+<span aria-hidden="true" style="font-weight: 700; color: {{t.accent}}">›</span>
+</a>
+<section style="position: relative">
+<div data-picture-slot role="img" aria-label="Photo : la longère au soleil couchant, vue depuis le lavoir" style="height: 360px; background: {{t.photo}}; display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; font-size: 12px; text-align: center">Photo : la longère au soleil couchant, vue depuis le lavoir</div>
+<div style="margin: -96px 12px 0; position: relative; padding: 22px 20px; background: {{t.surface}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12)">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">{{kicker}}</span>
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 38px; line-height: 42px">La Longère du Lavoir</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px; color: {{t.muted}}">{{tag}}</p>
+<span role="status" style="align-self: flex-start; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1.5px solid {{t.fieldLine}}; font-size: 15px; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Fermé · ouvre à 19:00</span>
+<a href="ReserverMobile.dc.html" style="margin-top: 4px; min-height: 52px; display: flex; align-items: center; justify-content: center; background: {{t.accent}}; color: {{t.onAccent}}; border-radius: {{t.radius}}; font-size: 17px; font-weight: 600; text-decoration: none">Réserver une table</a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<a href="tel:+33200000000" style="min-height: 48px; display: flex; align-items: center; justify-content: center; border: 1.5px solid {{t.ink}}; border-radius: {{t.radius}}; font-size: 15px; font-weight: 600; text-decoration: none">Appeler</a>
+<a href="https://www.openstreetmap.org/" style="min-height: 48px; display: flex; align-items: center; justify-content: center; border: 1.5px solid {{t.ink}}; border-radius: {{t.radius}}; font-size: 15px; font-weight: 600; text-decoration: none">Itinéraire</a>
+</div>
+</div>
+</section>
+<section aria-labelledby="evt-m" style="margin: 40px 20px 0; display: flex; flex-direction: column; gap: 14px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">Prochaine soirée</span>
+<div style="background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; overflow: hidden; display: flex; flex-direction: column">
+<div data-picture-slot role="img" aria-label="Affiche de la soirée" style="height: 260px; background: {{t.photo}}; display: flex; align-items: center; justify-content: center; font-size: 12px">Affiche ou photo de la soirée</div>
+<div style="padding: 16px; display: flex; flex-direction: column; gap: 8px">
+<h2 id="evt-m" style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 24px; line-height: 30px">{{evt.title}}</h2>
+<span style="font-size: 16px; font-weight: 600">{{evt.when}}</span>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: {{t.muted}}">{{evt.text}}</p>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; color: {{t.accent}}">Voir l'agenda et réserver sa place ›</a>
+</div>
+</div>
+</section>
+<section style="padding: 40px 20px 32px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: {{t.accent}}">La maison</span>
+<p style="margin: 0; font-size: 15px; line-height: 22px; color: {{t.muted}}">La suite de la page reste celle de la maquette validée (la maison, l'équipe, en cuisine, chambres, paniers, avis avec la mention « Avis fictif »).</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["creperie","gastro","ferme"],"default":"creperie"},"$preview":{"width":390,"height":1700}}'>
+const THEMES = {
+  creperie: { label: "Crêperie", bg: "#FBF6EE", surface: "#FFFFFF", ink: "#22201C", muted: "#5E554B", accent: "#1F4E79", onAccent: "#FFFFFF", soft: "#E3ECF5", line: "#E4DACB", fieldLine: "#8A8175", error: "#A3221B", photo: "#E2D5C0", head: "'Bricolage Grotesque', Inter, sans-serif", headWeight: "700", radius: "14px" },
+  gastro: { label: "Gastronomique", bg: "#141517", surface: "#1F2023", ink: "#F3EFE7", muted: "#B9B2A6", accent: "#CDAA6E", onAccent: "#16130E", soft: "#2A2925", line: "#38372F", fieldLine: "#8A8478", error: "#F2A097", photo: "#2E2C28", head: "'Cormorant Garamond', Georgia, serif", headWeight: "600", radius: "4px" },
+  ferme: { label: "Ferme", bg: "#F2F0E6", surface: "#FFFFFF", ink: "#1E2A1B", muted: "#515C4B", accent: "#3D6B33", onAccent: "#FFFFFF", soft: "#E1E8D6", line: "#D8D5C4", fieldLine: "#7D8573", error: "#A3221B", photo: "#D6CEB2", head: "'Young Serif', Georgia, serif", headWeight: "400", radius: "10px" }
+};
+function themed(self) {
+  const key = (self.state && self.state.theme) || self.props.theme || "creperie";
+  const t = THEMES[key] || THEMES.creperie;
+  const themes = Object.keys(THEMES).map(function (k) {
+    return { label: THEMES[k].label, pressed: k === key ? "true" : "false", bg: k === key ? "#FFFFFF" : "transparent", fg: k === key ? "#1D1D1B" : "#FFFFFF", pick: function () { self.setState({ theme: k }); } };
+  });
+  return { key: key, t: t, themes: themes };
+}
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+const HOME = {
+  creperie: { kicker: "Crêperie · chambres d'hôtes · paniers", tag: "Galettes de blé noir, crêpes et cidre fermier, au bord du lavoir.", evt: { title: "Fest-noz acoustique à la longère", when: "Vendredi 18 décembre · 20:00", text: "Deux sonneurs, une chanteuse et la grande salle débarrassée de ses tables. 25 € par personne." } },
+  gastro: { kicker: "Table de saison · chambres d'hôtes", tag: "Une cuisine du marché et de la côte, servie dans une longère de granit.", evt: { title: "Dîner accords mets et cidres de garde", when: "Jeudi 17 décembre · 19:30", text: "Cinq plats, cinq cidres de trois producteurs du canton. 68 € par personne." } },
+  ferme: { kicker: "Ferme-auberge · chambres · paniers", tag: "Les légumes du jardin et les œufs de nos poules, à table ou à emporter.", evt: { title: "Marché de Noël à la ferme", when: "Samedi 19 décembre · 10:00 – 17:00", text: "Les producteurs du coin dans la grange, du cidre chaud et une soupe du jardin." } }
+};
+class Component extends DCLogic {
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme && this.state && this.state.theme) { this.setState({ theme: null }); } }
+  renderVals() {
+    const th = themed(this), h = HOME[th.key];
+    return { t: th.t, themes: th.themes, kicker: h.kicker, tag: h.tag, evt: h.evt };
+  }
+}
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ A **fictional demo site** ("La Longère du Lavoir": restaurant + 3 guest rooms +
 Source documents, in order of authority:
 - `intent.md`: why, users, features, constraints, out of scope.
 - `spec.md`: requirements (P1–P10, A1–A6, T1–T4), data model, API table, delivery lots, risks and decisions (C1–C12, section 13). Validated by Valérian on 8 Dec 2026 for lots 1–7; section 13 records the decisions (90-day TTL, table bookings always accepted by hand, room deposit refunded if cancelled 7+ days before arrival).
+- `design/v2/`: validated mockup v2 (9 Dec 2026): desktop pages, new admin, and the run-1 changes on mobile. Its `README.md` lists the screens and the decisions taken with it.
 - `design/`: validated mockup. `design/README.md` **supersedes spec sections 7–8** (screens, UX rules, theme tokens). `*.dc.html` files are a visual reference to translate into Astro + Tailwind, never to copy.
   - Exception: the "Allergie ou régime" chip in `design/Reserver.dc.html` is **removed** (spec C11, GDPR art. 9). Show "Allergie ou régime : appelez-nous" with a `tel:` link instead.
   - Mockup uses Google Fonts; production must self-host fonts (C12).
@@ -19,7 +20,9 @@ Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (A
 
 A **dev environment** runs on Azure (`docs/deployment.md`, ADR 0004): Static Web App `swa-longere-dev` (Free) and database `longere-dev` in the shared free-tier Cosmos account. `.github/workflows/deploy-dev.yml` deploys every push to `develop`, or any ref from the manual run. Creating, changing or deleting Azure resources and deploying still need Valérian; `az` and `swa deploy` are in the `ask` list of `.claude/settings.json`.
 
-CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request and skips the API and site steps until `api/**/*.csproj` and `web/package-lock.json` exist. Dependabot covers GitHub Actions only for now: add the `nuget` and `npm` entries in lot 1.
+CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request.
+
+**Next work: `docs/backlog.md`** (decisions of 9 Dec 2026, spec section 14). Run 1 is ready; run 2 (desktop layout and new admin) follows the validated mockup v2 in `design/v2/` and starts once run 1 is merged.
 
 ### Lot 1 decisions
 
@@ -100,7 +103,8 @@ These come from Valérian's personal instructions, which cloud sessions don't lo
 
 When no one is there to answer (a cloud session started for the night), these rules replace "ask Valérian":
 
-- **One stacked PR per lot.** Lot 1 branches from `origin/develop` as `feature/lot-1-socle`; lot N branches from lot N−1's branch, and its PR targets that branch. Valérian merges them in order. Name branches `feature/lot-<n>-<topic>`.
+- **One stacked PR per lot** (or per backlog group). The first branches from `origin/develop`; each next one branches from the previous branch, and its PR targets that branch. Name branches `feature/lot-<n>-<topic>` or `feature/backlog-<group>-<topic>`.
+- **Merging a stack** (Valérian): merge the first PR into `develop`, then change the next PR's base to `develop` *before* merging it, and so on. Merging a PR into its old base after that base was merged leaves its work outside `develop` (this happened with #10–#16 on 9 Dec 2026, fixed by #18).
 - **Opening PRs:** `gh pr create` fails through the cloud proxy (GraphQL). Use REST: `gh api repos/ValerianVrn/longere-du-lavoir/pulls -f title="feat: …" -f head=feature/lot-2-vitrine -f base=feature/lot-1-socle -F body=@/tmp/pr-body.md`. Wait for the CI `build` check (`gh api repos/ValerianVrn/longere-du-lavoir/commits/<sha>/check-runs`) and fix failures before moving on.
 - **The PR body is the morning report:** what was built (requirement ids), the `verifying-changes` report (commands, OK/failed), what couldn't be verified and why, and a "Blocked / to decide" section.
 - **When blocked** (a missing decision, a dependency not on the list, tests failing before your change, a spec contradiction): don't guess on product or legal questions. Write it under "Blocked / to decide", finish what doesn't depend on it, and stop the run if later lots depend on it. Purely technical choices: pick the simplest option that fits the spec and note it in the PR.
