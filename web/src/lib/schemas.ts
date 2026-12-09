@@ -20,6 +20,14 @@ export const photo = z.strictObject({
   alt_en: z.string().min(1),
 });
 
+/** Image that may be left empty; its descriptions are required once an image is set. */
+export const optionalImage = z
+  .strictObject({ image: z.string(), alt_fr: z.string(), alt_en: z.string() })
+  .refine((p) => !p.image || (p.alt_fr.trim() !== '' && p.alt_en.trim() !== ''), {
+    message: "Décrivez l'image en français et en anglais",
+    path: ['alt_fr'],
+  });
+
 export const carteSchema = z.strictObject({
     titre_fr: z.string().min(1),
     titre_en: z.string().min(1),
@@ -29,6 +37,8 @@ export const carteSchema = z.strictObject({
     categorie: z.enum(categories),
     allergenes: z.array(z.enum(allergenes)),
     menu_du_jour: z.boolean(),
+    /** Optional photo, shown in the home page's cuisine section (F2). */
+    photo: optionalImage,
     ordre: z.number().int(),
   });
 
@@ -37,6 +47,8 @@ export const maisonSchema = z.strictObject({
     titre_en: z.string().min(1),
     paragraphes_fr: z.array(z.string().min(1)).min(1),
     paragraphes_en: z.array(z.string().min(1)).min(1),
+    /** Large photo at the top of the home page. */
+    photo_accueil: photo,
     photos: z.array(photo),
     cuisine_titre_fr: z.string().min(1),
     cuisine_titre_en: z.string().min(1),

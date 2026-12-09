@@ -66,6 +66,11 @@
         "sulfites"
       ],
       "menu_du_jour": true,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 1
     },
     "saint-jacques": {
@@ -81,6 +86,11 @@
         "celeri"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 2
     },
     "veloute": {
@@ -95,6 +105,11 @@
         "fruits-a-coque"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 3
     },
     "huitres": {
@@ -109,6 +124,11 @@
         "sulfites"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 4
     },
     "lieu-jaune": {
@@ -124,6 +144,11 @@
         "sulfites"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 5
     },
     "pigeon": {
@@ -137,6 +162,11 @@
         "celeri"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 6
     },
     "risotto": {
@@ -151,6 +181,11 @@
         "lait"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 7
     },
     "poire": {
@@ -165,6 +200,11 @@
         "oeufs"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 8
     },
     "kouign-amann": {
@@ -179,6 +219,11 @@
         "lait"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 9
     },
     "fromages": {
@@ -192,6 +237,11 @@
         "lait"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 10
     }
   },

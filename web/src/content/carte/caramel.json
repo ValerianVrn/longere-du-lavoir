@@ -11,5 +11,10 @@
     "oeufs"
   ],
   "menu_du_jour": false,
+  "photo": {
+    "image": "",
+    "alt_fr": "",
+    "alt_en": ""
+  },
   "ordre": 6
 }

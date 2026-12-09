@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, paniersSchema, photo, price } from './lib/schemas';
+import { allergenes, carteSchema, categories, equipeSchema, maisonSchema, optionalImage, paniersSchema, photo, price } from './lib/schemas';
 
 export { allergenes, categories };
 
@@ -18,13 +18,6 @@ export const jours = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi
 
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Heure au format HH:MM');
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date au format AAAA-MM-JJ');
-
-const optionalImage = z
-  .strictObject({ image: z.string(), alt_fr: z.string(), alt_en: z.string() })
-  .refine((p) => !p.image || (p.alt_fr.trim() !== '' && p.alt_en.trim() !== ''), {
-    message: "Décrivez l'image en français et en anglais",
-    path: ['alt_fr'],
-  });
 
 const link = z.union([z.literal(''), z.string().regex(/^(\/|https:\/\/)\S*$/, 'Lien commençant par / ou https://')]);
 
@@ -161,6 +154,23 @@ const annonces = defineCollection({
     .refine((a) => a.fin >= a.debut, { message: 'La date de fin doit suivre la date de début', path: ['fin'] }),
 });
 
+/** Credits of the photos that need one (F2): author, licence and source page, listed on the legal notice. */
+const credits = defineCollection({
+  loader: glob({ pattern: 'credits.json', base }),
+  schema: z.strictObject({
+    photos: z.array(
+      z.strictObject({
+        image: z.string().regex(/^\/images\/[^/]+$/, 'Chemin /images/<fichier>'),
+        titre: z.string().min(1),
+        auteur: z.string().min(1),
+        licence: z.string().min(1),
+        licence_url: z.union([z.literal(''), z.url({ protocol: /^https$/ })]),
+        source_url: z.url({ protocol: /^https$/ }),
+      }),
+    ),
+  }),
+});
+
 const avis = defineCollection({
   loader: glob({ pattern: 'avis.json', base }),
   schema: z.strictObject({
@@ -197,4 +207,4 @@ const legal = defineCollection({
   }),
 });
 
-export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, annonces, avis, legal };
+export const collections = { site, horaires, carte, maison, equipe, chambres, paniers, evenements, annonces, avis, credits, legal };

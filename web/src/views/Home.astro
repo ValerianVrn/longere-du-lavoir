@@ -21,6 +21,7 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 const site = await getSite();
 const maison = await getMaison();
+const paniers = await getOrdered('paniers');
 const variants = await getVariants();
 const chambres = await getOrdered('chambres');
 const avis = await getAvis();
@@ -43,11 +44,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
   <Announcement lang={lang} />
   <section class="relative">
     <Photo
-      photo={{
-        image: '',
-        alt_fr: 'Photo : la longère au soleil couchant, vue depuis le lavoir',
-        alt_en: 'Photo: the longhouse at sunset, seen from the wash-house',
-      }}
+      photo={maison.photo_accueil}
       lang={lang}
       class="h-[440px] rounded-none"
       eager
@@ -152,7 +149,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
             <ul class="grid grid-cols-2 gap-2.5">
               {dishesOf(v).map(({ data: d }) => (
                 <li class="flex flex-col gap-1.5">
-                  <Photo photo={{ image: '', alt_fr: d.titre_fr, alt_en: d.titre_en }} lang={lang} class="h-[150px]" />
+                  <Photo photo={d.photo.image ? d.photo : { image: '', alt_fr: d.titre_fr, alt_en: d.titre_en }} lang={lang} class="h-[150px]" />
                   <span class="text-sm leading-[19px] font-semibold">{bi(lang, d.titre_fr, d.titre_en)}</span>
                 </li>
               ))}
@@ -213,7 +210,7 @@ const jsonLd = restaurant(site, await getHoraires(), lang, path('carte', lang), 
       <section class="flex flex-col gap-3.5 px-5 pt-12">
         <a href={path('paniers', lang)} class="flex items-center gap-3.5 rounded-theme border border-line bg-surface p-3 text-ink no-underline">
           <div class="w-24 shrink-0">
-            <Photo photo={{ image: '', alt_fr: 'Un panier prêt', alt_en: 'A basket ready to go' }} lang={lang} class="h-24" />
+            <Photo photo={paniers[0]?.data.photo ?? { image: '', alt_fr: 'Un panier prêt', alt_en: 'A basket ready to go' }} lang={lang} class="h-24" />
           </div>
           <div class="flex flex-1 flex-col gap-1">
             <span class="font-head text-xl">{t('nav.paniers')}</span>

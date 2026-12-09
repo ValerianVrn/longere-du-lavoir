@@ -65,6 +65,11 @@
         "oeufs"
       ],
       "menu_du_jour": true,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 1
     },
     "oeufs-mimosa": {
@@ -79,6 +84,11 @@
         "moutarde"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 2
     },
     "soupe": {
@@ -92,6 +102,11 @@
         "celeri"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 3
     },
     "terrine": {
@@ -107,6 +122,11 @@
         "sulfites"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 4
     },
     "potee": {
@@ -121,6 +141,11 @@
         "moutarde"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 5
     },
     "poulet": {
@@ -132,6 +157,11 @@
       "categorie": "plats",
       "allergenes": [],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 6
     },
     "galette-legumes": {
@@ -145,6 +175,11 @@
         "oeufs"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 7
     },
     "far": {
@@ -160,6 +195,11 @@
         "oeufs"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 8
     },
     "yaourt": {
@@ -173,6 +213,11 @@
         "lait"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 9
     },
     "riz-au-lait": {
@@ -186,6 +231,11 @@
         "lait"
       ],
       "menu_du_jour": false,
+      "photo": {
+        "image": "",
+        "alt_fr": "",
+        "alt_en": ""
+      },
       "ordre": 10
     }
   },
