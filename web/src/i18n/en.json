@@ -278,6 +278,8 @@
   "chambre.departure": "departure",
   "chambre.pickArrival": "Tap your arrival date.",
   "chambre.pickDeparture": "Tap your departure date.",
+  "chambre.recapTitle": "Your stay",
+  "chambre.recapNoDates": "Pick your dates in the calendar",
   "chambre.stay": "From {from} to {to}",
   "chambre.nights": "{n} nights × {prix}",
   "chambre.night1": "1 night × {prix}",

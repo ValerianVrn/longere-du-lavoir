@@ -278,6 +278,8 @@
   "chambre.departure": "départ",
   "chambre.pickArrival": "Touchez votre date d'arrivée.",
   "chambre.pickDeparture": "Touchez votre date de départ.",
+  "chambre.recapTitle": "Votre séjour",
+  "chambre.recapNoDates": "Choisissez vos dates dans le calendrier",
   "chambre.stay": "Du {from} au {to}",
   "chambre.nights": "{n} nuits × {prix}",
   "chambre.night1": "1 nuit × {prix}",
