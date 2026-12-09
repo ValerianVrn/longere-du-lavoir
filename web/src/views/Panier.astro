@@ -18,7 +18,8 @@ const products: Product[] = (await getOrdered('paniers')).map(({ id, data: p }) 
   id,
   titre: bi(lang, p.titre_fr, p.titre_en),
   prix: p.prix,
-  options: p.options.map((o) => ({ nom: bi(lang, o.nom_fr, o.nom_en), supplement: o.supplement })),
+  choix: bi(lang, p.options_titre_fr, p.options_titre_en),
+  options: p.options.map((o) => ({ nom: bi(lang, o.nom_fr, o.nom_en), supplement: o.supplement, epuise: o.epuise })),
   delai: p.delai_commande_h,
 }));
 ---
@@ -37,5 +38,6 @@ const products: Product[] = (await getOrdered('paniers')).map(({ id, data: p }) 
     phone={{ href: telHref(site.telephone), label: phoneDisplay(site.telephone, lang) }}
     demo={siteConfig.demo}
     cgvHref={path('cgv', lang)}
+    catalogHref={path('paniers', lang)}
   />
 </Base>

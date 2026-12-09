@@ -155,10 +155,18 @@ const paniers = defineCollection({
     description_fr: z.string(),
     description_en: z.string(),
     prix: price.positive(),
-    options: z.array(z.strictObject({ nom_fr: z.string().min(1), nom_en: z.string().min(1), supplement: price })),
+    /** Name of the choice shown above the option chips (e.g. "Garniture"); empty when there is no option. */
+    options_titre_fr: z.string(),
+    options_titre_en: z.string(),
+    options: z.array(
+      z.strictObject({ nom_fr: z.string().min(1), nom_en: z.string().min(1), supplement: price, epuise: z.boolean().default(false) }),
+    ),
     delai_commande_h: z.number().int().nonnegative(),
     photo,
     ordre: z.number().int(),
+  }).refine((p) => p.options.length === 0 || (p.options_titre_fr.trim() !== '' && p.options_titre_en.trim() !== ''), {
+    message: 'options_titre_fr and options_titre_en are required when the product has options',
+    path: ['options_titre_fr'],
   }),
 });
 

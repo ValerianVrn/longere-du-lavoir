@@ -103,6 +103,10 @@ public sealed class BasketOrderService(
                 {
                     v.Add($"lignes[{i}].option", product.Options.Count == 0 ? "Ce produit n'a pas d'option." : "Choisissez une option.");
                 }
+                else if (line.Option is { } chosen && product.Options[chosen].Epuise)
+                {
+                    v.Add($"lignes[{i}].option", "Cette option est épuisée.");
+                }
             }
         }
 

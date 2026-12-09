@@ -11,7 +11,9 @@ export type Product = {
   id: string;
   titre: string;
   prix: number;
-  options: { nom: string; supplement: number }[];
+  /** Name of the choice (e.g. "Garniture"), shown as the legend of the option chips. */
+  choix: string;
+  options: { nom: string; supplement: number; epuise: boolean }[];
   delai: number;
 };
 type Line = { produit: string; quantite: number; option: number | null };
@@ -25,6 +27,7 @@ interface Props {
   phone: { href: string; label: string };
   demo: boolean;
   cgvHref: string;
+  catalogHref: string;
 }
 
 const STORAGE_KEY = 'panier';
@@ -46,9 +49,18 @@ function writeCart(lines: Line[]) {
   } catch {
     // Private mode: the basket lives as long as the page.
   }
+  // The header badge (Header.astro) follows the basket.
+  window.dispatchEvent(new CustomEvent('panier:change'));
 }
 
-export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }: Props) {
+/** First option that is not sold out; null for a product without options. */
+function defaultOption(p: Product): number | null {
+  if (!p.options.length) return null;
+  const free = p.options.findIndex((o) => !o.epuise);
+  return free < 0 ? 0 : free;
+}
+
+export default function BasketOrder({ lang, t, products, phone, demo, cgvHref, catalogHref }: Props) {
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const [lines, setLines] = useState<Line[]>([]);
   // False in the server HTML: the basket lives in this tab's storage, so space is reserved
@@ -65,11 +77,17 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
 
   // Basket from this tab's session, plus the product picked on the catalogue (?ajout=id).
   useEffect(() => {
-    let cart = readCart().filter((l) => byId.has(l.produit));
+    // An option sold out since it was picked falls back to the first one still available.
+    let cart = readCart()
+      .filter((l) => byId.has(l.produit))
+      .map((l) => {
+        const p = byId.get(l.produit)!;
+        return l.option !== null && p.options[l.option]?.epuise === false ? l : { ...l, option: defaultOption(p) };
+      });
     const added = new URLSearchParams(location.search).get('ajout');
     const product = added ? byId.get(added) : undefined;
     if (product) {
-      const option = product.options.length ? 0 : null;
+      const option = defaultOption(product);
       const existing = cart.find((l) => l.produit === product.id && l.option === option);
       cart = existing
         ? cart.map((l) => (l === existing ? { ...l, quantite: Math.min(MAX_QTY, l.quantite + 1) } : l))
@@ -138,7 +156,7 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
   function addProduct(id: string) {
     const product = byId.get(id);
     if (!product) return;
-    setLines((list) => [...list, { produit: id, quantite: 1, option: product.options.length ? 0 : null }]);
+    setLines((list) => [...list, { produit: id, quantite: 1, option: defaultOption(product) }]);
     setErrors((e) => without(e, 'lines'));
   }
 
@@ -213,7 +231,14 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
         aria-describedby={errors.lines ? 'err-lines' : undefined}
         data-field="lines"
       >
-        {ready && lines.length === 0 && <p class="text-[15px] text-muted">{t['panier.empty']}</p>}
+        {ready && lines.length === 0 && (
+          <div class="flex flex-col items-start gap-2 rounded-theme border border-line bg-surface p-4">
+            <p class="text-[15px]">{t['panier.empty']}</p>
+            <a href={catalogHref} class="inline-flex min-h-11 items-center font-semibold text-accent underline">
+              {t['panier.catalog']}
+            </a>
+          </div>
+        )}
         {lines.map((l, i) => {
           const p = byId.get(l.produit)!;
           return (
@@ -223,24 +248,32 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
                 <span class="font-semibold whitespace-nowrap">{euros(unit(l) * l.quantite, lang)}</span>
               </div>
               {p.options.length > 0 && (
-                <label class="label text-sm">
-                  {t['panier.option']}
-                  <select
-                    class="field"
-                    value={String(l.option ?? 0)}
-                    onChange={(e) => {
-                      const option = Number((e.currentTarget as HTMLSelectElement).value);
-                      setLines((list) => list.map((x, j) => (j === i ? { ...x, option } : x)));
-                    }}
-                  >
-                    {p.options.map((o, j) => (
-                      <option key={j} value={String(j)}>
-                        {o.nom}
-                        {o.supplement ? ` (+${euros(o.supplement, lang)})` : ''}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                <fieldset class="flex flex-col">
+                  <legend class="mb-1.5 text-[13px] font-semibold">
+                    {p.choix}
+                    <Star />
+                  </legend>
+                  <div class="flex flex-wrap gap-1.5">
+                    {p.options.map((o, j) => {
+                      const label = `${o.nom}${o.supplement ? ` (+${euros(o.supplement, lang)})` : ''}`;
+                      const on = !o.epuise && l.option === j;
+                      return (
+                        <button
+                          type="button"
+                          key={j}
+                          disabled={o.epuise}
+                          aria-pressed={on}
+                          aria-label={o.epuise ? fill(t['panier.soldOutAria'], { option: label }) : undefined}
+                          onClick={() => setLines((list) => list.map((x, k) => (k === i ? { ...x, option: j } : x)))}
+                          class={`min-h-12 cursor-pointer rounded-full border-[1.5px] px-3.5 text-sm font-semibold ${o.epuise ? offChip : chip(on)}`}
+                        >
+                          {label}
+                          {o.epuise ? ` · ${t['panier.soldOut']}` : ''}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
               )}
               <div role="group" aria-label={fill(t['panier.qty'], { nom: p.titre })} class="flex items-center gap-1 self-end">
                 <button type="button" class={stepper} aria-label={fill(t['panier.less'], { nom: p.titre })} onClick={() => setQty(i, l.quantite - 1)}>
@@ -279,16 +312,7 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
         <FieldError name="lines" text={errors.lines} />
       </section>
 
-      <fieldset
-        class={`flex flex-col gap-2 ${!days && !loadError ? 'min-h-68' : ''}`}
-        aria-busy={!days && !loadError}
-        aria-describedby={errors.slot ? 'err-slot' : undefined}
-        data-field="slot"
-      >
-        <legend class="mb-2 text-sm font-semibold">
-          {t['panier.pickup']}
-          <Star />
-        </legend>
+      <div class={`flex flex-col gap-4 ${!days && !loadError ? 'min-h-68' : ''}`} aria-busy={!days && !loadError}>
         {loadError && <p class="text-sm text-muted">{t['panier.loadError']}</p>}
         {!days && !loadError && <p class="text-sm text-muted">{t['panier.loading']}</p>}
         {days && shownDays.length === 0 && (
@@ -300,51 +324,67 @@ export default function BasketOrder({ lang, t, products, phone, demo, cgvHref }:
           </p>
         )}
         {shownDays.length > 0 && (
-          <div role="group" aria-label={t['panier.pickupDay']} class="grid grid-cols-2 gap-2">
-            {shownDays.map((d) => (
-              <button
-                type="button"
-                key={d.date}
-                aria-pressed={d.date === day}
-                onClick={() => {
-                  setDay(d.date);
-                  setSlot(null);
-                }}
-                class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold first-letter:uppercase ${chip(d.date === day)}`}
-              >
-                {formatDay(d.date, lang, { weekday: 'short', day: 'numeric', month: 'short' })}
-              </button>
-            ))}
-          </div>
-        )}
-        {currentDay && (
-          <div role="group" aria-label={t['panier.pickupTime']} class="grid grid-cols-2 gap-2">
-            {currentDay.creneaux.map((s) => {
-              const label = hourRange(s.heure, s.fin, lang);
-              const full = s.restant === 0;
-              const disabled = !orderable(s);
-              return (
+          <fieldset class="flex flex-col gap-2 rounded-theme border border-line bg-surface px-3.5 pt-1 pb-3.5">
+            <legend class="px-1.5 text-base font-bold">
+              {t['panier.pickupDay']}
+              <Star />
+            </legend>
+            <div class="grid grid-cols-2 gap-2">
+              {shownDays.map((d) => (
                 <button
                   type="button"
-                  key={s.heure}
-                  disabled={disabled}
-                  aria-pressed={!disabled && s.heure === slot}
-                  aria-label={full ? fill(t['panier.fullAria'], { h: label }) : disabled ? fill(t['panier.lateAria'], { h: label }) : label}
+                  key={d.date}
+                  aria-pressed={d.date === day}
                   onClick={() => {
-                    setSlot(s.heure);
-                    setErrors((e) => without(e, 'slot'));
+                    setDay(d.date);
+                    setSlot(null);
                   }}
-                  class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold ${disabled ? offChip : chip(s.heure === slot)}`}
+                  class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold first-letter:uppercase ${chip(d.date === day)}`}
                 >
-                  {label}
+                  {formatDay(d.date, lang, { weekday: 'short', day: 'numeric', month: 'short' })}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          </fieldset>
         )}
-        {currentDay && <span class="text-[13px] text-muted">{t['panier.fullLegend']}</span>}
+        {currentDay && (
+          <fieldset
+            class="flex flex-col gap-2 rounded-theme border border-line bg-surface px-3.5 pt-1 pb-3.5"
+            aria-describedby={errors.slot ? 'err-slot' : undefined}
+            data-field="slot"
+          >
+            <legend class="px-1.5 text-base font-bold">
+              {t['panier.pickupTime']}
+              <Star />
+            </legend>
+            <div class="grid grid-cols-2 gap-2">
+              {currentDay.creneaux.map((s) => {
+                const label = hourRange(s.heure, s.fin, lang);
+                const full = s.restant === 0;
+                const disabled = !orderable(s);
+                return (
+                  <button
+                    type="button"
+                    key={s.heure}
+                    disabled={disabled}
+                    aria-pressed={!disabled && s.heure === slot}
+                    aria-label={full ? fill(t['panier.fullAria'], { h: label }) : disabled ? fill(t['panier.lateAria'], { h: label }) : label}
+                    onClick={() => {
+                      setSlot(s.heure);
+                      setErrors((e) => without(e, 'slot'));
+                    }}
+                    class={`min-h-12 cursor-pointer rounded-theme border-[1.5px] text-[15px] font-semibold ${disabled ? offChip : chip(s.heure === slot)}`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <span class="text-[13px] text-muted">{t['panier.fullLegend']}</span>
+          </fieldset>
+        )}
         <FieldError name="slot" text={errors.slot} />
-      </fieldset>
+      </div>
 
       <fieldset class="flex flex-col gap-3">
         <legend class="mb-2 text-sm font-semibold">{t['panier.contact']}</legend>

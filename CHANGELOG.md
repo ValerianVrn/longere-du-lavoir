@@ -8,6 +8,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Baskets (backlog group B): basket icon with the item count in the header when the `paniers` module is on, following the basket stored in the tab, and an empty basket with a link to the catalogue (F10); separate "Jour de retrait" and "Heure de retrait" blocks (F11); product options as chips with the extra price, sold-out options struck through and disabled (F12). Content: `paniers` gets `options_titre_fr`/`options_titre_en` (name of the choice) and `epuise` per option; `POST /api/commandes/paniers` refuses a sold-out option (400). Demo baskets get the v2 mockup's options.
 - Booking forms (backlog group A): required fields marked `*` with a "Champs obligatoires *" line, inline errors under each field (`aria-invalid`, `aria-describedby`) with focus on the first one, submit button always enabled (F6/F9); allergy, diet or pregnancy callout with the phone number on `/reserver` (F7); groups callout linking to the quote form, highlighted at 12 people (F5); number of guests on room pages, sent as `personnes` to `POST /api/reservations/chambres` (1 to the room's `capacite`, else 400), stored as `quantite` and shown in `/admin` and the emails (D8). Theme token `error`.
 - `docs/backlog.md`: work list from the decisions and feedback of 9 Dec 2026 (spec section 14), in two runs.
 - Mockup v2 in `design/v2/`: desktop pages, new admin (overview and tabs by type, mobile and desktop), mobile screens with the run-1 changes.
