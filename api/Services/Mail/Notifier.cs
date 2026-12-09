@@ -122,6 +122,9 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
             BookingStatus.Demandee => en
                 ? $"We have received your request:\n{summary}\n\nThe restaurant will confirm by email, usually within the hour."
                 : $"Nous avons bien reçu votre demande :\n{summary}\n\nLe restaurant vous confirme par e-mail, en général dans l'heure.",
+            BookingStatus.Confirmee when b.Type == BookingType.Chambre => en
+                ? $"Your stay is confirmed:\n{summary}\nDeposit paid online: {Euros(b.MontantCentimes, true)}. Balance to pay on site: {Euros(StayTotal(b) - b.MontantCentimes, true)}.\n\nCancellation: the deposit is refunded if you cancel 7 days or more before arrival.\n\nSee you soon!"
+                : $"Votre séjour est confirmé :\n{summary}\nAcompte payé en ligne : {Euros(b.MontantCentimes, false)}. Solde à régler sur place : {Euros(StayTotal(b) - b.MontantCentimes, false)}.\n\nAnnulation : l'acompte est remboursé si vous annulez 7 jours ou plus avant l'arrivée.\n\nÀ bientôt !",
             BookingStatus.Confirmee when b.Type == BookingType.Panier => en
                 ? $"Your order is paid and confirmed:\n{summary}{paid}\n\nCollect it at the longère, at the time you chose. See you soon!"
                 : $"Votre commande est payée et confirmée :\n{summary}{paid}\n\nÀ retirer à la longère au créneau choisi. À bientôt !",
@@ -164,7 +167,11 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
             extras.Add($"Note du client : « {b.Note} »");
         }
 
-        if (b.MontantCentimes > 0)
+        if (b.Type == BookingType.Chambre)
+        {
+            extras.Add($"Acompte payé en ligne : {Euros(b.MontantCentimes, false)} · solde à encaisser sur place : {Euros(StayTotal(b) - b.MontantCentimes, false)}");
+        }
+        else if (b.MontantCentimes > 0)
         {
             extras.Add($"Payé en ligne : {Euros(b.MontantCentimes, false)}");
         }
@@ -182,6 +189,9 @@ public sealed class Notifier(IEmailSender mail, MailOptions options, IContentCat
             """;
         return new EmailMessage(new EmailAddress(options.MerchantEmail), $"{kind} : {Summary(b, false)}", text, new EmailAddress(b.Client.Email, b.Client.Nom));
     }
+
+    /// <summary>Full price of a stay (nights × price per night), stored as its line; the amount paid online is the deposit.</summary>
+    public static long StayTotal(Booking b) => b.Options.Sum(l => l.PrixUnitaireCentimes * l.Quantite);
 
     public static string SpecialRequestLabel(string tag) => tag switch
     {

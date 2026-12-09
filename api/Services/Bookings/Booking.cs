@@ -8,6 +8,8 @@ public static class BookingType
     public const string Chambre = "chambre";
     public const string Panier = "panier";
     public const string Evenement = "evenement";
+    /// <summary>Room nights blocked by the merchant (A4). No customer: never emailed, never shown as a request.</summary>
+    public const string Blocage = "blocage";
 }
 
 public static class BookingStatus

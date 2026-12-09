@@ -6,6 +6,7 @@ using Longere.Api.Infrastructure.Stripe;
 using Longere.Api.Services;
 using Longere.Api.Services.Admin;
 using Longere.Api.Services.Bookings;
+using Longere.Api.Services.Chambres;
 using Longere.Api.Services.Content;
 using Longere.Api.Services.Devis;
 using Longere.Api.Services.Evenements;
@@ -45,6 +46,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<PickupSlots>();
         services.AddSingleton<BasketOrderService>();
         services.AddSingleton<EventBookingService>();
+        services.AddSingleton(new CalendarOptions { Secret = configuration["ICAL_SECRET"] });
+        services.AddSingleton<RoomNights>();
+        services.AddSingleton<RoomBookingService>();
+        services.AddSingleton<RoomCalendarService>();
         return services;
     }
 
