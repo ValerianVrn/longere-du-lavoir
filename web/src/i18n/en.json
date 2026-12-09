@@ -229,6 +229,8 @@
   "panier.loading": "Loading slots…",
   "panier.loadError": "Slots could not be loaded. Try again or call us.",
   "panier.contact": "Your details",
+  "panier.recapTitle": "Summary",
+  "panier.recapPickup": "Pickup at the longère",
   "panier.total": "Total",
   "panier.pay": "Pay {total}",
   "panier.payEmpty": "Your basket is empty",

@@ -229,6 +229,8 @@
   "panier.loading": "Chargement des créneaux…",
   "panier.loadError": "Impossible de charger les créneaux. Réessayez ou appelez-nous.",
   "panier.contact": "Vos coordonnées",
+  "panier.recapTitle": "Récapitulatif",
+  "panier.recapPickup": "Retrait à la longère",
   "panier.total": "Total",
   "panier.pay": "Payer {total}",
   "panier.payEmpty": "Votre panier est vide",
