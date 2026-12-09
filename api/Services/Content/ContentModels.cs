@@ -19,7 +19,8 @@ public sealed record Fermeture(string Date, string MotifFr, string MotifEn);
 public sealed record Chambre(
     string Id, string TitreFr, string TitreEn, int Capacite, decimal PrixNuit, int AcomptePct);
 
-public sealed record PanierOption(string NomFr, string NomEn, decimal Supplement);
+/// <param name="Epuise">Sold out: shown struck through and refused by the server.</param>
+public sealed record PanierOption(string NomFr, string NomEn, decimal Supplement, bool Epuise = false);
 
 public sealed record Panier(
     string Id, string TitreFr, string TitreEn, decimal Prix, IReadOnlyList<PanierOption> Options, int DelaiCommandeH);

@@ -184,7 +184,7 @@ public static class TestContent
             ["horaires.json"] = $$"""{"jours":[{{jours}}],"fermetures":[{"date":"2026-12-25","motif_fr":"Noël","motif_en":"Christmas"}],"retrait":{"jours":["vendredi","samedi"],"debut":"17:00","fin":"19:00","pas_minutes":30,"commandes_par_creneau":{{pickupCapacity}} } }""",
             ["chambres/lavandiere.json"] = """{"titre_fr":"Lavandière","titre_en":"Lavandière","capacite":2,"prix_nuit":95,"acompte_pct":30}""",
             ["chambres/meunier.json"] = """{"titre_fr":"Meunier","titre_en":"Meunier","capacite":2,"prix_nuit":85.5,"acompte_pct":30}""",
-            ["paniers/galettes.json"] = """{"titre_fr":"Galettes, lot de 6","titre_en":"Galettes, pack of 6","prix":21,"options":[{"nom_fr":"Complète","nom_en":"Ham","supplement":0},{"nom_fr":"Andouille","nom_en":"Andouille","supplement":2}],"delai_commande_h":23}""",
+            ["paniers/galettes.json"] = """{"titre_fr":"Galettes, lot de 6","titre_en":"Galettes, pack of 6","prix":21,"options":[{"nom_fr":"Complète","nom_en":"Ham","supplement":0},{"nom_fr":"Andouille","nom_en":"Andouille","supplement":2},{"nom_fr":"Champignons","nom_en":"Mushrooms","supplement":1,"epuise":true}],"delai_commande_h":23}""",
             ["paniers/caramel.json"] = """{"titre_fr":"Caramel","titre_en":"Caramel","prix":6.5,"options":[],"delai_commande_h":23}""",
             ["evenements/contes.json"] = """{"titre_fr":"Soirée contes","titre_en":"Tales evening","date":"2026-12-18","heure":"19:30","places":5,"prix":18}""",
             ["evenements/fest-noz.json"] = """{"titre_fr":"Fest-noz","titre_en":"Fest-noz","date":"2026-12-19","heure":"20:00","places":40,"prix":0}""",
