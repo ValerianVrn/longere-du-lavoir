@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Fiche chambre, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1700px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #1D1D1B; color: #FFFFFF; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em">Site de démonstration · établissement fictif</div>
+<div role="group" aria-label="Thème de démonstration" style="display: flex; gap: 6px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="3">
+<button type="button" onClick="{{th.pick}}" aria-pressed="{{th.pressed}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid #8C8C88; background: {{th.bg}}; color: {{th.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 4px; padding: 8px 4px 8px 8px; border-bottom: 1px solid {{t.line}}; background: {{t.surface}}">
+<a href="AccueilMobile.dc.html" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: {{t.ink}}; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 12px; line-height: 16px; color: {{t.muted}}">La Longère du Lavoir</span>
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">Chambres d'hôtes</span>
+</div>
+<div style="display: flex; align-items: center; flex-shrink: 0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+<a href="#" aria-current="page" style="width: 30px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px">FR</a>
+<span aria-hidden="true" style="font-size: 13px; color: {{t.muted}}">|</span>
+<a href="#" lang="en" hreflang="en" aria-label="English version" style="width: 30px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: {{t.muted}}; text-decoration: none">EN</a>
+<a href="PanierMobile.dc.html" aria-label="Panier, 2 articles" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.5 10.5a1 1 0 0 1-1 .5h-9a1 1 0 0 1-1-.5z"/><path d="M9 9l3-5 3 5"/></svg><span aria-hidden="true" style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 999px; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span></a>
+</div>
+</div>
+<div data-picture-slot role="img" aria-label="Chambre Lavandière, vue sur le lavoir" style="height: 220px; background: {{t.photo}}; display: flex; align-items: flex-end; padding: 12px; box-sizing: border-box; font-size: 12px">Photo : chambre Lavandière, 1 sur 6</div>
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 30px; line-height: 36px">Chambre Lavandière</h1>
+<span style="font-size: 17px; font-weight: 700">95 € la nuit <span style="font-size: 14px; font-weight: 400; color: {{t.muted}}">· petit-déjeuner compris</span></span>
+<ul style="margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px">
+<li style="padding: 6px 10px; background: {{t.soft}}; border-radius: 999px; font-size: 13px">2 personnes</li>
+<li style="padding: 6px 10px; background: {{t.soft}}; border-radius: 999px; font-size: 13px">Lit 160</li>
+<li style="padding: 6px 10px; background: {{t.soft}}; border-radius: 999px; font-size: 13px">Vue sur le lavoir</li>
+<li style="padding: 6px 10px; background: {{t.soft}}; border-radius: 999px; font-size: 13px">Arrivée dès 16:00 · départ avant 11:00</li>
+</ul>
+<p style="margin: 6px 0 0; font-size: 14px; font-weight: 600">Champs obligatoires *</p>
+</div>
+<section aria-labelledby="cal-m" style="margin: 14px 20px 0; padding: 14px 12px; background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{months}}" as="m" hint-placeholder-count="1">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<button type="button" aria-label="Mois précédent" disabled="{{ true }}" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{t.muted}}">‹</button>
+<h2 id="cal-m" style="margin: 0; font-size: 16px; font-weight: 600">Vos dates * · {{m.name}}</h2>
+<button type="button" aria-label="Mois suivant" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{t.ink}}; cursor: pointer">›</button>
+</div>
+<div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; font-size: 12px; font-weight: 600; color: {{t.muted}}; text-align: center"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{m.cells}}" as="c" hint-placeholder-count="35">
+<button type="button" onClick="{{c.pick}}" disabled="{{c.disabled}}" aria-label="{{c.aria}}" aria-pressed="{{c.pressed}}" style="height: 44px; padding: 0; border-radius: 8px; border: 1px solid {{c.border}}; background: {{c.bg}}; color: {{c.fg}}; text-decoration: {{c.deco}}; font-size: 15px; font-weight: {{c.weight}}; visibility: {{c.vis}}; cursor: pointer">{{c.n}}</button>
+</sc-for>
+</div>
+</sc-for>
+<div style="display: flex; gap: 14px; font-size: 12px; color: {{t.muted}}"><span>Barré : déjà pris</span><span>Plein : votre séjour</span></div>
+</section>
+<div style="margin: 16px 20px 0; display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; flex-direction: column">
+<span id="guests-m" style="font-size: 15px; font-weight: 700">Personnes *</span>
+<span style="font-size: 13px; color: {{t.muted}}">2 au maximum</span>
+</div>
+<div role="group" aria-labelledby="guests-m" style="display: flex; align-items: center; gap: 4px">
+<button type="button" onClick="{{gLess}}" disabled="{{gMin}}" aria-label="Une personne de moins" style="width: 48px; height: 48px; border-radius: 999px; border: 1.5px solid {{t.fieldLine}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 22px; cursor: pointer">−</button>
+<output aria-live="polite" style="min-width: 40px; text-align: center; font-size: 20px; font-weight: 700">{{guests}}</output>
+<button type="button" onClick="{{gMore}}" disabled="{{gMax}}" aria-label="Une personne de plus" style="width: 48px; height: 48px; border-radius: 999px; border: 1.5px solid {{t.fieldLine}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 22px; cursor: pointer">+</button>
+</div>
+</div>
+<fieldset style="border: 0; margin: 20px 20px 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 15px; font-weight: 700; padding: 0; margin-bottom: 8px">Vos coordonnées</legend>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Nom *<input type="text" autocomplete="name" required="{{ true }}" placeholder="Claire Martin" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Téléphone *<input type="tel" autocomplete="tel" required="{{ true }}" placeholder="06 00 00 00 00" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">E-mail *<input type="email" autocomplete="email" required="{{ true }}" placeholder="claire@exemple.fr" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+</fieldset>
+<section style="margin: 20px 20px 0; padding: 16px; background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 8px; font-size: 15px">
+<span style="font-weight: 600">{{stay}} · {{guests}} pers.</span>
+<div style="display: flex; justify-content: space-between"><span style="color: {{t.muted}}">{{nightsLabel}}</span><span>{{total}}</span></div>
+<div style="display: flex; justify-content: space-between; font-weight: 700"><span>Acompte maintenant (30 %)</span><span>{{deposit}}</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: {{t.muted}}">Solde sur place</span><span>{{rest}}</span></div>
+</section>
+<div style="padding: 16px 20px 28px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" disabled="{{noStay}}" style="min-height: 52px; border: 0; border-radius: {{t.radius}}; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 17px; font-weight: 600; cursor: pointer">{{cta}}</button>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.muted}}; text-align: center">Paiement sécurisé sur la page Stripe (mode test). Annulation gratuite jusqu'à 7 jours avant l'arrivée.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["creperie","gastro","ferme"],"default":"creperie"},"$preview":{"width":390,"height":1700}}'>
+const THEMES = {
+  creperie: { label: "Crêperie", bg: "#FBF6EE", surface: "#FFFFFF", ink: "#22201C", muted: "#5E554B", accent: "#1F4E79", onAccent: "#FFFFFF", soft: "#E3ECF5", line: "#E4DACB", fieldLine: "#8A8175", error: "#A3221B", photo: "#E2D5C0", head: "'Bricolage Grotesque', Inter, sans-serif", headWeight: "700", radius: "14px" },
+  gastro: { label: "Gastronomique", bg: "#141517", surface: "#1F2023", ink: "#F3EFE7", muted: "#B9B2A6", accent: "#CDAA6E", onAccent: "#16130E", soft: "#2A2925", line: "#38372F", fieldLine: "#8A8478", error: "#F2A097", photo: "#2E2C28", head: "'Cormorant Garamond', Georgia, serif", headWeight: "600", radius: "4px" },
+  ferme: { label: "Ferme", bg: "#F2F0E6", surface: "#FFFFFF", ink: "#1E2A1B", muted: "#515C4B", accent: "#3D6B33", onAccent: "#FFFFFF", soft: "#E1E8D6", line: "#D8D5C4", fieldLine: "#7D8573", error: "#A3221B", photo: "#D6CEB2", head: "'Young Serif', Georgia, serif", headWeight: "400", radius: "10px" }
+};
+function themed(self) {
+  const key = (self.state && self.state.theme) || self.props.theme || "creperie";
+  const t = THEMES[key] || THEMES.creperie;
+  const themes = Object.keys(THEMES).map(function (k) {
+    return { label: THEMES[k].label, pressed: k === key ? "true" : "false", bg: k === key ? "#FFFFFF" : "transparent", fg: k === key ? "#1D1D1B" : "#FFFFFF", pick: function () { self.setState({ theme: k }); } };
+  });
+  return { key: key, t: t, themes: themes };
+}
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+const TAKEN = { 12: 1, 13: 1, 19: 1, 24: 1, 25: 1, 26: 1, 31: 1, 32: 1, 33: 1, 40: 1, 41: 1 };
+const DOW = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const PRICE = 95;
+function label(d) { return d > 31 ? (d - 31) + " janvier" : d + " décembre"; }
+function dow(d) { return DOW[(d + 1) % 7]; }
+class Component extends DCLogic {
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme && this.state && this.state.theme) { this.setState({ theme: null }); } }
+  renderVals() {
+    const self = this, th = themed(this), t = th.t, s = this.state || {};
+    const arr = s.arr === undefined ? 16 : s.arr, dep = s.dep === undefined ? 18 : s.dep, guests = s.guests || 2;
+    function free(a, b) { for (let d = a; d < b; d++) { if (TAKEN[d]) return false; } return true; }
+    function pick(d) {
+      if (!arr || dep) { self.setState({ arr: d, dep: null }); return; }
+      if (d > arr && free(arr, d)) self.setState({ dep: d }); else self.setState({ arr: d, dep: null });
+    }
+    function blank() { return { n: "", vis: "hidden", disabled: true, aria: "", pressed: "false", bg: "transparent", fg: t.ink, border: "transparent", deco: "none", weight: "400", pick: null }; }
+    function cell(d, n) {
+      const past = d < 9, taken = !!TAKEN[d], isEnd = d === arr || d === dep, inside = arr && dep && d > arr && d < dep;
+      const c = { n: String(n), vis: "visible", disabled: past || (taken && !(d === dep || (arr && !dep && d > arr && free(arr, d)))), pressed: isEnd ? "true" : "false", pick: function () { pick(d); }, deco: "none", weight: "500" };
+      c.aria = dow(d) + " " + label(d) + ", " + (past ? "passé" : taken ? "nuit déjà prise" : "libre") + (d === arr ? ", arrivée" : d === dep ? ", départ" : "");
+      if (isEnd) Object.assign(c, { bg: t.accent, fg: t.onAccent, border: t.accent, weight: "700" });
+      else if (inside) Object.assign(c, { bg: t.soft, fg: t.ink, border: t.soft });
+      else if (past) Object.assign(c, { bg: "transparent", fg: t.muted, border: "transparent" });
+      else if (taken) Object.assign(c, { bg: "transparent", fg: t.muted, border: "transparent", deco: "line-through" });
+      else Object.assign(c, { bg: t.surface, fg: t.ink, border: t.line });
+      return c;
+    }
+    const dec = [blank()], jan = [blank(), blank(), blank(), blank()];
+    for (let d = 1; d <= 31; d++) dec.push(cell(d, d));
+    for (let d = 1; d <= 31; d++) jan.push(cell(31 + d, d));
+    const nights = arr && dep ? dep - arr : 0, total = nights * PRICE, deposit = Math.round(total * 30) / 100;
+    return {
+      t: t, themes: th.themes, months: [{ name: "Décembre 2026", cells: dec }],
+      guests: guests, gMin: guests <= 1, gMax: guests >= 2,
+      gLess: function () { self.setState({ guests: Math.max(1, guests - 1) }); }, gMore: function () { self.setState({ guests: Math.min(2, guests + 1) }); },
+      stay: nights ? "Du " + dow(arr) + " " + label(arr) + " au " + dow(dep) + " " + label(dep) : (arr ? "Arrivée le " + label(arr) + " : choisissez le départ" : "Choisissez votre date d'arrivée"),
+      nightsLabel: nights + (nights > 1 ? " nuits" : " nuit") + " × " + PRICE + " €",
+      total: euros(total), deposit: euros(deposit), rest: euros(total - deposit), noStay: !nights,
+      cta: nights ? "Payer l'acompte de " + euros(deposit) : "Choisissez vos dates"
+    };
+  }
+}
+</script>
+</body>
+</html>

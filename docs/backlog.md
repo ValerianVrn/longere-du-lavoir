@@ -4,6 +4,8 @@ Decisions of 9 Dec 2026 (spec section 14) and Valérian's feedback on the dev si
 
 Ids: `D` = product decision, `F` = feedback.
 
+Design: `design/` (v1, mobile) and `design/v2/` (desktop, new admin, and mobile screens showing the run-1 changes: `AccueilMobile`, `ReserverMobile`, `ChambreMobile`, `PanierMobile`). Follow v2 wherever it covers an item.
+
 ## Run 1 (ready)
 
 ### Group A — Booking forms (`feature/backlog-a-forms`)
@@ -50,13 +52,24 @@ Ids: `D` = product decision, `F` = feedback.
   - source and author for each in `web/src/content/credits.json`, shown on the legal notice page.
   If the network refuses the image hosts, stop this group and report it (Valérian adds `images.unsplash.com`, `images.pexels.com` and `plus.unsplash.com` to the environment).
 
-## Run 2 (waiting for design)
+## Run 2 (design validated 9 Dec 2026: `design/v2/`)
 
-Starts only once `design/` holds validated desktop and admin screens (Claude Design, at mobile and desktop sizes).
+Starts after run 1 is merged (it builds on the same components). One stacked PR per group. Desktop screenshots (1440 px) and mobile (390 px) in every PR.
 
-- [ ] **F1 Desktop layout** for every public page, from the validated desktop mockup (the current layout is a single mobile column on large screens).
-- [ ] **F15 Admin overview**: all upcoming bookings and orders over a date range, any type. Needs a range route, e.g. `GET /api/gestion/demandes?du=&au=&type=`.
-- [ ] **F16 Admin tabs by type**: Tables / Chambres / Paniers / Soirées / Devis, plus "À traiter" with its counter.
+### Group G — Desktop layout (`feature/backlog-g-desktop`)
+
+- [ ] **F1 Desktop public pages** from `design/v2/`: header with full navigation, globe + FR | EN and basket (`Main`), home (`Main`, `AccueilGastro`, `AccueilFerme`), menu (`BureauCarte`), table booking (`BureauReserver`), room page (`BureauChambre`), basket (`BureauPanier`). Sticky recap and summary cards on desktop only. Breakpoints with Tailwind (mobile first): the 390 px rendering must not change except for the run-1 items. Content capped at 1200 px.
+- [ ] **F1b Pages not drawn** (room list, basket catalog, agenda, contact and quotes, empty basket, thank-you, legal pages, 404, English pages): the same desktop treatment, in the v2 style (header, max width, two columns where a list or form benefits).
+- [ ] **Time format**: every displayed time is written `14:00` (fr and en), not `12 h 30`, in pages, islands and emails.
+- [ ] Lighthouse mobile ≥ 90 still holds (skill `checking-local-seo`), and the desktop pages have no horizontal scroll from 1024 to 1920 px.
+
+### Group H — New admin (`feature/backlog-h-admin`)
+
+- [ ] **F15/F16 API**: a range route, e.g. `GET /api/gestion/demandes?periode=jour|7j|30j&type=`, which returns the requests of every type (tables, room arrivals, baskets, event seats, quotes) sorted by date, plus counts per type and "à traiter", plus today's totals for the tiles (covers lunch / dinner, room arrivals, baskets to prepare). Targeted Cosmos queries (partition `tenantId`), tests first. Quote requests are returned whatever the period.
+- [ ] **F15/F16 Desktop admin** (`AdminBureau`): vertical tabs with counts (À traiter, Tout, Tables, Chambres, Paniers, Soirées, Devis), opens on **Tout**; period buttons Aujourd'hui / 7 jours / 30 jours; 4 summary tiles; one table (Quand, Type, Client + phone link, Détail, Suite à donner) with the inline accept/refuse confirmation; "N demandes à traiter" in `aria-live`.
+- [ ] **F15/F16 Mobile admin** (`AdminMobile`): 2-column grid of tab buttons with counts, cards grouped by day, opens on **À traiter**; targets 48–52 px.
+- [ ] **Quotes**: "Marquer comme traitée" acts at once, with a "Remettre à traiter" undo (status `traitee → nouvelle` allowed for quotes only).
+- [ ] Room blocks and iCal links (today in `/admin`, lot 6) keep working, in the Chambres tab.
 
 ## Decided, nothing to build
 

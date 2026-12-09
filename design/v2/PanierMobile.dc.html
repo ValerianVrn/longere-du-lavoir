@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Panier, mobile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&amp;family=Cormorant+Garamond:wght@500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=Young+Serif&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+button{font-family:inherit}
+input,textarea{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; min-height: 1750px; box-sizing: border-box; background: {{t.bg}}; color: {{t.ink}}; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column">
+<div style="background: #1D1D1B; color: #FFFFFF; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px">
+<div style="font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.02em">Site de démonstration · établissement fictif</div>
+<div role="group" aria-label="Thème de démonstration" style="display: flex; gap: 6px">
+<sc-for list="{{themes}}" as="th" hint-placeholder-count="3">
+<button type="button" onClick="{{th.pick}}" aria-pressed="{{th.pressed}}" style="flex: 1; min-height: 44px; border-radius: 999px; border: 1px solid #8C8C88; background: {{th.bg}}; color: {{th.fg}}; font-size: 13px; font-weight: 600; cursor: pointer">{{th.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; align-items: center; gap: 4px; padding: 8px 4px 8px 8px; border-bottom: 1px solid {{t.line}}; background: {{t.surface}}">
+<a href="AccueilMobile.dc.html" aria-label="Retour à l'accueil" style="width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: {{t.ink}}; text-decoration: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+<div style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+<span style="font-size: 12px; line-height: 16px; color: {{t.muted}}">La Longère du Lavoir</span>
+<span style="font-size: 16px; line-height: 22px; font-weight: 600">Paniers à emporter</span>
+</div>
+<div style="display: flex; align-items: center; flex-shrink: 0">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+<a href="#" aria-current="page" style="width: 30px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px">FR</a>
+<span aria-hidden="true" style="font-size: 13px; color: {{t.muted}}">|</span>
+<a href="#" lang="en" hreflang="en" aria-label="English version" style="width: 30px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: {{t.muted}}; text-decoration: none">EN</a>
+<a href="PanierMobile.dc.html" aria-label="Panier, 2 articles" style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; text-decoration: none"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9h14l-1.5 10.5a1 1 0 0 1-1 .5h-9a1 1 0 0 1-1-.5z"/><path d="M9 9l3-5 3 5"/></svg><span aria-hidden="true" style="position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 999px; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span></a>
+</div>
+</div>
+<div style="padding: 18px 20px 0; display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-family: {{t.head}}; font-weight: {{t.headWeight}}; font-size: 28px; line-height: 34px">Votre panier</h1>
+<p style="margin: 0; font-size: 14px; line-height: 20px; color: {{t.muted}}">Commande possible jusqu'au jeudi 10 décembre, 18:00.</p>
+<p style="margin: 4px 0 0; font-size: 14px; font-weight: 600">Champs obligatoires *</p>
+</div>
+<ul style="margin: 14px 20px 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="2">
+<li style="padding: 12px; background: {{t.surface}}; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 12px">
+<div role="img" aria-label="{{l.name}}" style="width: 64px; height: 64px; flex-shrink: 0; background: {{t.photo}}; border-radius: 8px"></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+<span style="font-size: 15px; font-weight: 600; line-height: 20px">{{l.name}}</span>
+<span style="font-size: 13px; color: {{t.muted}}">{{l.unit}}</span>
+</div>
+</div>
+<fieldset style="border: 0; margin: 0; padding: 0">
+<legend style="font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 6px">{{l.optName}} *</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{l.opts}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.pressed}}" disabled="{{o.disabled}}" aria-label="{{o.aria}}" style="min-height: 48px; padding: 0 14px; border-radius: 999px; border: 1.5px solid {{o.border}}; background: {{o.bg}}; color: {{o.fg}}; text-decoration: {{o.deco}}; font-size: 14px; font-weight: 600; cursor: pointer">{{o.label}}</button>
+</sc-for>
+</div>
+</fieldset>
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div role="group" aria-label="{{l.qtyLabel}}" style="display: flex; align-items: center; gap: 2px">
+<button type="button" onClick="{{l.less}}" aria-label="Retirer un" style="width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid {{t.fieldLine}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 20px; cursor: pointer">−</button>
+<output style="min-width: 32px; text-align: center; font-size: 16px; font-weight: 700">{{l.qty}}</output>
+<button type="button" onClick="{{l.more}}" aria-label="Ajouter un" style="width: 44px; height: 44px; border-radius: 999px; border: 1.5px solid {{t.fieldLine}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 20px; cursor: pointer">+</button>
+</div>
+<span style="font-size: 16px; font-weight: 700">{{l.sub}}</span>
+</div>
+</li>
+</sc-for>
+</ul>
+<a href="#" style="margin: 4px 20px 0; min-height: 44px; display: flex; align-items: center; font-size: 15px; font-weight: 600; color: {{t.accent}}">+ Ajouter un autre produit</a>
+<fieldset style="margin: 16px 20px 0; padding: 14px; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; background: {{t.surface}}; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 16px; font-weight: 700; padding: 0 6px">Jour de retrait *</legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{days}}" as="d" hint-placeholder-count="2">
+<button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="min-height: 52px; border-radius: {{t.radius}}; border: 1.5px solid {{d.border}}; background: {{d.bg}}; color: {{d.fg}}; font-size: 15px; font-weight: 600; cursor: pointer">{{d.label}}</button>
+</sc-for>
+</div>
+</fieldset>
+<fieldset style="margin: 16px 20px 0; padding: 14px; border: 1px solid {{t.line}}; border-radius: {{t.radius}}; background: {{t.surface}}; display: flex; flex-direction: column; gap: 8px">
+<legend style="font-size: 16px; font-weight: 700; padding: 0 6px">Heure de retrait *</legend>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{slots}}" as="s" hint-placeholder-count="4">
+<button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" disabled="{{s.disabled}}" aria-label="{{s.aria}}" style="min-height: 52px; border-radius: {{t.radius}}; border: 1.5px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: {{s.deco}}">{{s.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 13px; color: {{t.muted}}">Barré : créneau complet.</span>
+</fieldset>
+<fieldset style="border: 0; margin: 20px 20px 0; padding: 0; display: flex; flex-direction: column; gap: 12px">
+<legend style="font-size: 16px; font-weight: 700; padding: 0; margin-bottom: 8px">Vos coordonnées</legend>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Nom *<input type="text" autocomplete="name" required="{{ true }}" placeholder="Claire Martin" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">Téléphone *<input type="tel" autocomplete="tel" required="{{ true }}" placeholder="06 00 00 00 00" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">E-mail *<input type="email" autocomplete="email" required="{{ true }}" placeholder="claire@exemple.fr" style="min-height: 48px; padding: 0 14px; border: 1.5px solid {{t.fieldLine}}; border-radius: {{t.radius}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 16px; box-sizing: border-box; width: 100%"></label>
+</fieldset>
+<div style="margin: 22px 20px 0; padding-top: 14px; border-top: 1px solid {{t.line}}; display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 16px; font-weight: 600">Total</span>
+<span style="font-size: 22px; font-weight: 700">{{total}}</span>
+</div>
+<div style="padding: 12px 20px 28px; display: flex; flex-direction: column; gap: 8px">
+<button type="button" style="min-height: 52px; border: 0; border-radius: {{t.radius}}; background: {{t.accent}}; color: {{t.onAccent}}; font-size: 17px; font-weight: 600; cursor: pointer">{{cta}}</button>
+<p style="margin: 0; font-size: 13px; line-height: 18px; color: {{t.muted}}; text-align: center">Retrait {{pickup}} · paiement sur la page Stripe (mode test).</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["creperie","gastro","ferme"],"default":"creperie"},"$preview":{"width":390,"height":1750}}'>
+const THEMES = {
+  creperie: { label: "Crêperie", bg: "#FBF6EE", surface: "#FFFFFF", ink: "#22201C", muted: "#5E554B", accent: "#1F4E79", onAccent: "#FFFFFF", soft: "#E3ECF5", line: "#E4DACB", fieldLine: "#8A8175", error: "#A3221B", photo: "#E2D5C0", head: "'Bricolage Grotesque', Inter, sans-serif", headWeight: "700", radius: "14px" },
+  gastro: { label: "Gastronomique", bg: "#141517", surface: "#1F2023", ink: "#F3EFE7", muted: "#B9B2A6", accent: "#CDAA6E", onAccent: "#16130E", soft: "#2A2925", line: "#38372F", fieldLine: "#8A8478", error: "#F2A097", photo: "#2E2C28", head: "'Cormorant Garamond', Georgia, serif", headWeight: "600", radius: "4px" },
+  ferme: { label: "Ferme", bg: "#F2F0E6", surface: "#FFFFFF", ink: "#1E2A1B", muted: "#515C4B", accent: "#3D6B33", onAccent: "#FFFFFF", soft: "#E1E8D6", line: "#D8D5C4", fieldLine: "#7D8573", error: "#A3221B", photo: "#D6CEB2", head: "'Young Serif', Georgia, serif", headWeight: "400", radius: "10px" }
+};
+function themed(self) {
+  const key = (self.state && self.state.theme) || self.props.theme || "creperie";
+  const t = THEMES[key] || THEMES.creperie;
+  const themes = Object.keys(THEMES).map(function (k) {
+    return { label: THEMES[k].label, pressed: k === key ? "true" : "false", bg: k === key ? "#FFFFFF" : "transparent", fg: k === key ? "#1D1D1B" : "#FFFFFF", pick: function () { self.setState({ theme: k }); } };
+  });
+  return { key: key, t: t, themes: themes };
+}
+function euros(n) { return n.toFixed(2).replace(".", ",").replace(",00", "") + " €"; }
+const ITEMS = [
+  { name: "Galettes à réchauffer, lot de 6", short: "Galettes ×6", price: 21, optName: "Garniture", opts: [ { l: "Complète" }, { l: "Jambon-fromage" }, { l: "Champignons", x: 1 }, { l: "Andouille", out: true } ] },
+  { name: "Caramel au beurre salé", short: "Caramel", price: 6.5, optName: "Taille", opts: [ { l: "Pot de 220 g" }, { l: "Pot de 400 g", x: 5 } ] }
+];
+const PDAYS = [ { label: "Ven. 11 déc.", long: "vendredi 11 décembre" }, { label: "Sam. 12 déc.", long: "samedi 12 décembre" } ];
+const PSLOTS = ["17:00 – 17:30", "17:30 – 18:00", "18:00 – 18:30", "18:30 – 19:00"];
+class Component extends DCLogic {
+  componentDidUpdate(prev) { if (prev.theme !== this.props.theme && this.state && this.state.theme) { this.setState({ theme: null }); } }
+  renderVals() {
+    const self = this, th = themed(this), t = th.t, s = this.state || {};
+    const qty = s.qty || [1, 1], opt = s.opt || [0, 0], day = s.day == null ? 0 : s.day, slot = s.slot == null ? 1 : s.slot;
+    const on = { bg: t.accent, fg: t.onAccent, border: t.accent, deco: "none" };
+    const off = { bg: t.surface, fg: t.ink, border: t.fieldLine, deco: "none" };
+    const full = { bg: t.bg, fg: t.muted, border: t.line, deco: "line-through" };
+    let total = 0;
+    const lines = ITEMS.map(function (b, i) {
+      const unit = b.price + (b.opts[opt[i]].x || 0), q = qty[i]; total += q * unit;
+      function setQ(n) { const next = qty.slice(); next[i] = Math.max(0, Math.min(9, n)); self.setState({ qty: next }); }
+      const opts = b.opts.map(function (o, j) {
+        const isOn = !o.out && j === opt[i], lab = o.l + (o.x ? " (+" + euros(o.x) + ")" : "") + (o.out ? " · épuisé" : "");
+        return Object.assign({ label: lab, aria: lab, pressed: isOn ? "true" : "false", disabled: !!o.out, pick: function () { const n = opt.slice(); n[i] = j; self.setState({ opt: n }); } }, o.out ? full : (isOn ? on : off));
+      });
+      return { name: b.name, short: b.short, optName: b.optName, opts: opts, qty: q, unit: euros(unit) + " l'unité", sub: euros(q * unit), qtyLabel: "Quantité : " + b.name, less: function () { setQ(q - 1); }, more: function () { setQ(q + 1); } };
+    });
+    const days = PDAYS.map(function (d, i) { return Object.assign({ label: d.label, pressed: i === day ? "true" : "false", pick: function () { self.setState({ day: i }); } }, i === day ? on : off); });
+    const slots = PSLOTS.map(function (l, i) {
+      const isFull = day === 0 && i === 2, isOn = !isFull && i === slot;
+      return Object.assign({ label: l, aria: l + (isFull ? ", complet" : ""), disabled: isFull, pressed: isOn ? "true" : "false", pick: function () { self.setState({ slot: i }); } }, isFull ? full : (isOn ? on : off));
+    });
+    const okSlot = !(day === 0 && slot === 2);
+    return {
+      t: t, themes: th.themes, lines: lines, days: days, slots: slots, total: euros(total),
+      cta: total > 0 ? "Payer " + euros(total) : "Votre panier est vide",
+      pickup: okSlot ? PDAYS[day].long + ", " + PSLOTS[slot] : "Choisissez un créneau"
+    };
+  }
+}
+</script>
+</body>
+</html>

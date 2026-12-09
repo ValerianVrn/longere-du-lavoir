@@ -285,4 +285,4 @@ Après relecture des lots 1 à 7 et essai du site de dev. Le travail corresponda
 10. **Avis** : fictifs dans la démo. Pour un vrai client, le commerçant recopie des avis Google choisis dans Pages CMS, avec la mention « Avis Google » et un lien vers sa fiche. Pas d'API Google (coût, conditions d'utilisation).
 11. **Sélecteur de langue** : icône globe + `FR | EN`, langue courante mise en avant, pas de drapeaux.
 12. **Allergie, régime ou grossesse** : encadré visible à côté des demandes particulières, « appelez-nous » avec le lien `tel:`. Toujours aucune donnée collectée (données de santé, C11).
-13. **Version ordinateur et nouvel espace commerçant** (vue d'ensemble de toutes les réservations, onglets par type) : maquettés d'abord dans Claude Design et validés par Valérian, puis construits.
+13. **Version ordinateur et nouvel espace commerçant** (vue d'ensemble de toutes les réservations, onglets par type) : maquette v2 validée le 9 décembre 2026 (`design/v2/`, avec ses décisions : onglet d'ouverture, périodes Aujourd'hui / 7 jours / 30 jours, « Marquer comme traitée » avec annulation, tuiles de synthèse, heures écrites `14:00`).

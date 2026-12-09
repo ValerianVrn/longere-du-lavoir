@@ -9,6 +9,7 @@ A **fictional demo site** ("La Longère du Lavoir": restaurant + 3 guest rooms +
 Source documents, in order of authority:
 - `intent.md`: why, users, features, constraints, out of scope.
 - `spec.md`: requirements (P1–P10, A1–A6, T1–T4), data model, API table, delivery lots, risks and decisions (C1–C12, section 13). Validated by Valérian on 8 Dec 2026 for lots 1–7; section 13 records the decisions (90-day TTL, table bookings always accepted by hand, room deposit refunded if cancelled 7+ days before arrival).
+- `design/v2/`: validated mockup v2 (9 Dec 2026): desktop pages, new admin, and the run-1 changes on mobile. Its `README.md` lists the screens and the decisions taken with it.
 - `design/`: validated mockup. `design/README.md` **supersedes spec sections 7–8** (screens, UX rules, theme tokens). `*.dc.html` files are a visual reference to translate into Astro + Tailwind, never to copy.
   - Exception: the "Allergie ou régime" chip in `design/Reserver.dc.html` is **removed** (spec C11, GDPR art. 9). Show "Allergie ou régime : appelez-nous" with a `tel:` link instead.
   - Mockup uses Google Fonts; production must self-host fonts (C12).
@@ -21,7 +22,7 @@ A **dev environment** runs on Azure (`docs/deployment.md`, ADR 0004): Static Web
 
 CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request.
 
-**Next work: `docs/backlog.md`** (decisions of 9 Dec 2026, spec section 14). Run 1 items are ready; run 2 items wait for a validated desktop and admin mockup in `design/`.
+**Next work: `docs/backlog.md`** (decisions of 9 Dec 2026, spec section 14). Run 1 is ready; run 2 (desktop layout and new admin) follows the validated mockup v2 in `design/v2/` and starts once run 1 is merged.
 
 ### Lot 1 decisions
 
