@@ -33,6 +33,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Onboarding skill: the legal step lists the placeholders to fill in (SIRET, publication director, consumer mediator, mandatory for B2C sales), how to check none is left, and a review of the texts before going live (D11).
 - `spec.md` section 6 lists every API route as built: `/api/gestion/*` instead of `/api/admin/*`, availability routes for baskets and events, `/api/suivi/{id}`, `/api/gestion/chambres`, `/api/gestion/devis`, `/api/health`, 429 and 502 errors (D10).
 - The `Content-Security-Policy` header no longer allows `'unsafe-inline'`: `npm run build` hashes every inline script and style of the built pages into `web/dist/staticwebapp.config.json`, which deployments use; `scripts/prepare-swa-dev.mjs` now starts from that copy (D9).
 - Dependabot groups only minor and patch updates (each major gets its own PR) and ignores TypeScript major updates in `/web` until `@astrojs/check` supports TypeScript 7.

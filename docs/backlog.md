@@ -40,7 +40,7 @@ Design: `design/` (v1, mobile) and `design/v2/` (desktop, new admin, and mobile 
 
 - [x] **D9 Strict CSP header.** The `Content-Security-Policy` header no longer contains `'unsafe-inline'`. At build time, write the hashes of every inline script and style into the CSP of `staticwebapp.config.json` (the copy in `web/dist` for deployment; keep the repo file's other directives). Check with Chrome on the built site (`npx swa start web/dist …`) that no page has a CSP error in the console, the theme switcher and islands work, and the deployed dev site still loads. If a single header for all pages gets too long (SWA limits), report it in "Blocked / to decide" instead of loosening it.
 - [x] **D10 Spec section 6.** Add the routes the lots added (`/api/gestion/*` instead of `/api/admin/*`, availability routes for baskets and events, `/api/suivi/{id}`, `/api/gestion/chambres`, and any route added by this run) to spec section 6.
-- [ ] **D11 Onboarding legal step.** Add to `.claude/skills/onboarding-new-client/SKILL.md`: fill in the legal pages' `[à compléter]` (SIRET, publication director) and `[médiateur à désigner]` (consumer mediator, mandatory for B2C sales), and have the texts reviewed before going live.
+- [x] **D11 Onboarding legal step.** Add to `.claude/skills/onboarding-new-client/SKILL.md`: fill in the legal pages' `[à compléter]` (SIRET, publication director) and `[médiateur à désigner]` (consumer mediator, mandatory for B2C sales), and have the texts reviewed before going live.
 
 ### Group F — Photos (`feature/backlog-f-photos`)
 
