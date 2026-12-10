@@ -14,6 +14,10 @@
     "ICAL_SECRET": "",
     "COSMOS_CONNECTION_STRING": "",
     "COSMOS_DATABASE": "longere",
-    "COSMOS_GATEWAY_MODE": "false"
+    "COSMOS_GATEWAY_MODE": "false",
+    "GITHUB_APP_ID": "",
+    "GITHUB_APP_PRIVATE_KEY": "",
+    "GITHUB_REPO": "",
+    "CONTENT_BRANCH": ""
   }
 }

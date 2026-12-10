@@ -184,6 +184,11 @@ Toutes les routes sont sous `/api`. Erreurs au format `ProblemDetails`. Le tenan
 | GET | `/gestion/chambres` | `admin` | | chambres, blocages à venir, lien iCal | 401, 403 |
 | POST | `/gestion/chambres/{id}/blocages` | `admin` | début, fin | 201 + id (débloquer : statut `annulee`) | 400, 404, 409 |
 | POST | `/gestion/demo/reset` | `admin` | | 204 | 403 si `demo = false` |
+| GET | `/gestion/contenu` | `admin` | | 200 `{ actif, collections: [{ id, titre, type, resume, tri, fixe, schema, fichiers: [{ fichier, sha, contenu }] }] }` | `{ actif: false }` sans application GitHub ; 502 si GitHub ne répond pas (section 16) |
+| PUT | `/gestion/contenu/{collection}/{fichier}` | `admin` | `{ contenu, sha, images? }` (`sha` null et `fichier` = `nouveau` pour une nouvelle fiche, nommée d'après le titre) | 200 `{ fichier, sha, commit }` | 400 (erreurs par champ), 403, 404, 409 (modifié entre-temps ou nom pris), 503 |
+| DELETE | `/gestion/contenu/{collection}/{fichier}?sha=` | `admin` | | 200 | 403 (fichier unique, pages légales), 409, 503 |
+| POST | `/gestion/contenu/images?nom=` | `admin` | octets JPEG, PNG ou WebP (≤ 5 Mo) | 200 `{ chemin: "/images/…", blob }`, sans commit | 400, 503 |
+| GET | `/gestion/contenu/publication?commit=` | `admin` | | 200 `{ actif, etat: en_cours \| en_ligne \| echec \| inconnu, depuis }` | |
 
 Les routes d'administration sont sous `/gestion/*` et non `/admin/*` : l'hôte Functions réserve le préfixe `admin`. Les POST publics sont limités à 30 envois par adresse IP et par jour (429).
 
