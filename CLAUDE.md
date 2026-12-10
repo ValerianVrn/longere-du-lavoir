@@ -16,7 +16,7 @@ Source documents, in order of authority:
 
 ## Current state
 
-Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (`.pages.yml`) is done; connecting Pages CMS and the invitation test (C4) need Valérian. Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 (legal pages, JSON-LD, sitemap, security headers) is done. Lot 8 (going live on Azure) is Valérian's call; don't start it. Backlog run 1 (groups A–F) is merged. Run 2 is merged: group G (desktop layout, `14:00` times) and group H (new admin: `Admin.tsx`, `GET /api/gestion/demandes?periode=`). Run 3 (group I: capacity per service, `couverts_max`, admin bar, "Demain", type colours, demo data, Christmas menu and event, basket photos, docs) is in a PR on `feature/backlog-i-feedback`.
+Lot 1 (skeleton) is done: `api/` with `GET /api/health`, `api.Tests/`, `web/` (Astro + Tailwind v4, themes, fr/en), `npm run dev` runs `swa start`. Lot 2 (showcase site, `POST /api/devis`) is done. Content is JSON (ADR 0001). Lot 3 (Pages CMS) was replaced in run 4 by the content editor in `/admin` (ADR 0007). Lot 4 (table booking, `/admin`, admin APIs under `/api/gestion/*`) is done. Lot 5 (baskets and event seats, Stripe Checkout, webhook) is done; pickup slots live in `horaires.json` (ADR 0003). Lot 6 (rooms, blocks, iCal) is done. Lot 7 (legal pages, JSON-LD, sitemap, security headers) is done. Lot 8 (going live on Azure) is Valérian's call; don't start it. Backlog run 1 (groups A–F) is merged. Run 2 is merged: group G (desktop layout, `14:00` times) and group H (new admin: `Admin.tsx`, `GET /api/gestion/demandes?periode=`). Run 3 (group I: capacity per service, `couverts_max`, admin bar, "Demain", type colours, demo data, Christmas menu and event, basket photos, docs) is in a PR on `feature/backlog-i-feedback`.
 
 A **dev environment** runs on Azure (`docs/deployment.md`, ADR 0004): Static Web App `swa-longere-dev` (Free) and database `longere-dev` in the shared free-tier Cosmos account. `.github/workflows/deploy-dev.yml` deploys every push to `develop`, or any ref from the manual run. Creating, changing or deleting Azure resources and deploying still need Valérian; `az` and `swa deploy` are in the `ask` list of `.claude/settings.json`.
 
@@ -35,19 +35,20 @@ CI (`.github/workflows/ci.yml`, job `build`) runs on every pull request.
 
 ## Stack and planned layout
 
-Astro (static, TypeScript strict, Tailwind) + Azure Functions C# (.NET 10 isolated, **managed API** of an Azure Static Web App, Free plan) + Cosmos DB free tier + Stripe Checkout + Brevo mails + Pages CMS.
+Astro (static, TypeScript strict, Tailwind) + Azure Functions C# (.NET 10 isolated, **managed API** of an Azure Static Web App, Free plan) + Cosmos DB free tier + Stripe Checkout + Brevo mails. Content is edited in `/admin` and committed to Git by the API through a GitHub App (ADR 0007).
 
 ```
 web/                       Astro site
-  src/content/             collections edited by Pages CMS (Git is the CMS)
-  src/content.config.ts    Zod schemas
+  src/content/             JSON collections edited in /admin (Git is the store)
+  src/lib/schemas.ts       Zod schemas with French labels: the only description of the content
+  src/content.config.ts    Astro collections built from them
   src/i18n/fr.json, en.json
   src/pages/               fr at root, en under /en/, plus /admin
   src/components/islands/  interactive islands (forms, calendar, basket), client:visible
   site.config.ts           tenant identity, enabled modules, theme tokens, demo flag
 api/                       Functions: Functions/ (thin HTTP), Services/ (pure logic), Infrastructure/ (Cosmos, Stripe, Brevo)
 api.Tests/                 xUnit
-.pages.yml                 Pages CMS config
+api/content-schemas.json   JSON Schemas written by the web build (web/scripts/content-schemas.ts), committed
 staticwebapp.config.json   apiRuntime "dotnet-isolated:10.0", admin role rules, security headers
 swa-cli.config.json
 ```
@@ -68,9 +69,9 @@ Before declaring anything done, follow the `verifying-changes` skill: build, tes
 ## Architecture rules that span files
 
 - **Multi-tenant from day one.** Tenant comes from app setting `TENANT_ID`, never from the request. Every Cosmos document has `tenantId` as partition key; every query filters on it; a test enforces this. Anything business-specific (name, colors, modules) lives in config/content, never hard-coded.
-- **Two data stores:** editorial content in Git (Markdown/YAML via Pages CMS, published by a rebuild in 1–3 min); transactional data in Cosmos containers `bookings` and `locks` (capacity counters with ETag conditional writes → 409 on conflict).
+- **Two data stores:** editorial content in Git (JSON, edited in `/admin` and committed by the API, published by a rebuild in about 2 min); transactional data in Cosmos containers `bookings` and `locks` (capacity counters with ETag conditional writes → 409 on conflict).
 - **Managed API limits:** HTTP triggers only, no managed identity, no Key Vault. So GDPR purge = Cosmos TTL (90 days), no scheduled functions; secrets in SWA app settings / gitignored `local.settings.json`.
-- **Content collections:** Zod schema, `.pages.yml` and i18n files must stay aligned (skill `adding-content-collection`). Bilingual fields come in pairs (`titre_fr`/`titre_en`). Never loosen a schema to make the build pass.
+- **Content collections:** the Zod schema in `web/src/lib/schemas.ts` (with a French `.meta({ title })` on every field) and the i18n files must stay aligned (skill `adding-content-collection`). Bilingual fields come in pairs (`titre_fr`/`titre_en`). Never loosen a schema to make the build pass.
 - **Server is the authority** for prices, deposits, capacity and status. Statuses: `demandee → confirmee | refusee`, `confirmee → annulee`; paid items `en_attente_paiement → confirmee` **only via the signed, idempotent Stripe webhook** (success page confirms nothing). Amounts in cents (`long`), computed in `decimal`. No Stripe script on our pages.
 - **Rooms:** a stay occupies nights `[arrival, departure[`. Dates stored UTC, business logic in Europe/Paris (test DST changes).
 - **Admin:** SWA built-in auth + `admin` role declared in `staticwebapp.config.json`; functions re-check `x-ms-client-principal`. `/admin` is noindex.
@@ -116,7 +117,6 @@ When no one is there to answer (a cloud session started for the night), these ru
   3. It serves plain HTTP and only gateway mode: configure the SDK with `ConnectionMode.Gateway` and the emulator's well-known key, in test configuration only.
   4. In lot 1 or the first lot that touches Cosmos, check that ETag conditional writes (412 → 409) and TTL work against it. Whatever it doesn't support is tested against the fake and listed as unverified in the PR.
   5. Remove the container and stop `dockerd` before finishing.
-- **Lot 3 (Pages CMS):** `.pages.yml` aligned with the schemas only; connecting Pages CMS and the invitation test (C4) need Valérian.
 - The setup script for the cloud environment is `scripts/cloud-setup.sh` (.NET 10 SDK, Azure Functions Core Tools). If `dotnet` or `func` is missing, report it in the PR rather than working around it.
 
 ## Project skills
@@ -125,7 +125,7 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 
 ## Gotchas
 
-- `web/scripts/check-pages-config.mjs` (run by `npm run build`) reads `.pages.yml` line by line: keep its shape (content entries at 2 spaces, top-level fields at 6 spaces as `- name:` or `- { name: … }`). Zod schemas are strict objects, so a field added to a content file must also be added to the schema.
+- `web/scripts/content-schemas.ts` (run by `npm run build`) fails when a field has no French label, and rewrites `api/content-schemas.json`: commit it (CI checks it matches). It runs with Node's type stripping, so `web/src/lib/schemas.ts` must keep no relative import. Zod schemas are strict objects, so a field added to a content file must also be added to the schema. `refine` rules don't reach the JSON Schema: the API can't check them, only the build.
 
 - Content files are JSON, not YAML (ADR 0001): the API reads them with System.Text.Json and no YAML parser is approved.
 - English pages use English slugs (`/en/menu`, `/en/book`, `/en/rooms`…): always build links with `path()` / `chambrePaths()` from `web/src/i18n/routes.ts`.
@@ -150,10 +150,10 @@ Use the matching skill in `.claude/skills/` rather than improvising: `creating-a
 - iCal tokens are HMACs of `ICAL_SECRET` (per tenant and room), not stored anywhere: rotating the secret invalidates every feed URL given to Booking or Airbnb.
 - The SWA CLI ignores `trailingSlash` (it always redirects `/carte` → `/carte/`) and applies `globalHeaders` only when serving a built folder, not when proxying `astro dev`. Azure's documented behavior with `"trailingSlash": "never"` is 200 at `/carte` from `carte/index.html`.
 - The CSP header has no `'unsafe-inline'`: `web/scripts/csp-header.mjs` (end of `npm run build`) hashes every inline `<script>` and `<style>` of every built page into the `web/dist/staticwebapp.config.json` copy. The repo-root file only holds the other directives, so serve the built site with `npx swa start web/dist --api-location api --swa-config-location web/dist` to test it. Astro's per-page `<meta>` CSP (`security.csp`) skips `is:inline` elements and only covers what follows it, so it can't be relied on alone. Inline `style="…"` attributes fail the build: use classes.
-- A legal page id added in Pages CMS gets no route: the three pages are fixed in `web/src/pages` and `web/src/i18n/routes.ts`.
+- A legal page id added to `web/src/content/legal` gets no route (the editor can't add one: the collection is `fixe`): the three pages are fixed in `web/src/pages` and `web/src/i18n/routes.ts`.
 - Content images live in `web/src/assets/images` while content stores `/images/<file>` (ADR 0005): `Photo.astro` resolves the path and renders `<Picture>` (AVIF/WebP). A path with no file fails the build; don't put images in `web/public/images`.
 - SWA Free only offers GitHub and Microsoft Entra ID login (custom providers need Standard): the merchant needs one of those accounts (spec C3).
-- Demo theme content (ADR 0006) lives in `web/src/demo/<theme>.json`, outside the collections and Pages CMS, validated by the schemas in `web/src/lib/schemas.ts`. The API reads their baskets only when `DEMO_MODE=true`.
+- Demo theme content (ADR 0006) lives in `web/src/demo/<theme>.json`, outside the collections and the editor, validated by the schemas in `web/src/lib/schemas.ts`. The API reads their baskets only when `DEMO_MODE=true`.
 - Desktop (run 2) starts at `lg` (1024 px): add `lg:` classes only, so the 390 px rendering stays identical; check it with a pixel diff against `origin/develop`. Use the `wrap` utility (1200 px, centred) plus an explicit `lg:px-10`. `<Photo>` puts its class on the `<img>`, not the `<picture>`, and its default `w-full` / `rounded-theme` are dropped when the class has a `w-` / `rounded-` utility (same weight, so the default would win): place a photo in a grid from its parent (`lg:[&>:first-child]:col-start-2`). A desktop-only submit button outside its form uses `form="<id>"`.
 - A page's inline `<script is:inline>` must go in `<Fragment slot="head">` / `slot="head"` of `Base.astro`: Astro's CSP `<meta>` blocks inline scripts that come after it, and the body comes after it.
 - The SWA CLI's trailing-slash redirect drops the query string (`/paniers/panier?ajout=x` → `/paniers/panier/`): test with the slash. It also reads `staticwebapp.config.json` once at startup (restart it after a rebuild to get new CSP hashes), and a killed `swa start` can leave its `msha/server.js` running on 4280 (`pgrep -af static-web-apps`).
