@@ -1,5 +1,6 @@
 using Longere.Api.Infrastructure;
 using Longere.Api.Infrastructure.Cosmos;
+using Longere.Api.Infrastructure.GitHub;
 using Longere.Api.Infrastructure.InMemory;
 using Longere.Api.Infrastructure.Mail;
 using Longere.Api.Infrastructure.Stripe;
@@ -8,6 +9,7 @@ using Longere.Api.Services.Admin;
 using Longere.Api.Services.Bookings;
 using Longere.Api.Services.Chambres;
 using Longere.Api.Services.Content;
+using Longere.Api.Services.ContentEditing;
 using Longere.Api.Services.Devis;
 using Longere.Api.Services.Evenements;
 using Longere.Api.Services.Mail;
@@ -34,6 +36,7 @@ public static class ServiceCollectionExtensions
         AddMail(services, configuration);
         AddStores(services, configuration);
         AddPayments(services, configuration);
+        AddContentEditing(services, configuration);
 
         services.AddSingleton(new DemoOptions(string.Equals(configuration["DEMO_MODE"], "true", StringComparison.OrdinalIgnoreCase)));
         services.AddSingleton<Notifier>();
@@ -94,6 +97,35 @@ public static class ServiceCollectionExtensions
         else
         {
             services.AddSingleton<IPaymentGateway, StripePaymentGateway>();
+        }
+    }
+
+    /// <summary>Content editing in /admin (ADR 0007): the GitHub App client when its four settings are set, else editing is off.</summary>
+    private static void AddContentEditing(IServiceCollection services, IConfiguration configuration)
+    {
+        var options = new ContentEditingOptions
+        {
+            AppId = configuration["GITHUB_APP_ID"],
+            PrivateKey = configuration["GITHUB_APP_PRIVATE_KEY"],
+            Repo = configuration["GITHUB_REPO"],
+            Branch = configuration["CONTENT_BRANCH"],
+        };
+        services.AddSingleton(options);
+        services.AddSingleton(ContentSchemas.LoadEmbedded());
+        services.AddSingleton<ContentEditingService>();
+        if (options.Enabled)
+        {
+            services.AddHttpClient(GitHubAppToken.HttpClientName, c =>
+            {
+                c.BaseAddress = new Uri("https://api.github.com/");
+                c.Timeout = TimeSpan.FromSeconds(30);
+            });
+            services.AddSingleton<GitHubAppToken>();
+            services.AddSingleton<IContentRepository, GitHubContentRepository>();
+        }
+        else
+        {
+            services.AddSingleton<IContentRepository, DisabledContentRepository>();
         }
     }
 
