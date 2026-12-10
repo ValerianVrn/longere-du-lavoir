@@ -6,11 +6,11 @@ All names, addresses, photos and reviews on the site are fictional.
 
 ## Status
 
-Lots 1–7 are in place: skeleton (Astro, Functions, tests, SWA CLI), the bilingual showcase site with the group quote form, the Pages CMS configuration, table booking with the merchant's admin page (`/admin`), takeaway baskets and event seats paid through Stripe Checkout, and room booking with a 30 % deposit, merchant date blocks and an iCal feed per room, and legal pages, schema.org data, sitemap and security headers. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
+Lots 1–7 are in place: skeleton (Astro, Functions, tests, SWA CLI), the bilingual showcase site with the group quote form, content schemas that describe the editor, table booking with the merchant's admin page (`/admin`), takeaway baskets and event seats paid through Stripe Checkout, and room booking with a 30 % deposit, merchant date blocks and an iCal feed per room, and legal pages, schema.org data, sitemap and security headers. See `intent.md` (goals and constraints), `spec.md` (requirements, data model, API, delivery lots) and `design/` (validated mockup).
 
 ## Stack
 
-- Site: Astro (static), Tailwind CSS, content edited with Pages CMS
+- Site: Astro (static), Tailwind CSS, content edited in the merchant area (`/admin`)
 - API: Azure Functions, C# .NET 10 isolated (managed API of the Static Web App)
 - Data: Azure Cosmos DB free tier
 - Payments: Stripe Checkout; emails: Brevo

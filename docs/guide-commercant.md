@@ -4,8 +4,7 @@ Une page pour modifier votre site sans développeur. Le site se met à jour tout
 
 ## Se connecter
 
-1. Ouvrez [app.pagescms.org](https://app.pagescms.org) et connectez-vous avec le lien reçu par e-mail.
-2. Choisissez votre site dans la liste.
+Ouvrez l'espace commerçant du site (`/admin`) et connectez-vous avec votre compte Microsoft ou GitHub. Le contenu se modifie dans l'onglet **Contenu**.
 
 ## Modifier un plat
 

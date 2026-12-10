@@ -6,7 +6,7 @@ import type { Lang } from '../i18n';
 import { bi } from '../i18n';
 
 /**
- * A content photo. Pages CMS stores "/images/<file>" and puts the file in src/assets/images (ADR 0005),
+ * A content photo. The content stores "/images/<file>" and puts the file in src/assets/images (ADR 0005),
  * so it goes through Astro's image pipeline: AVIF/WebP, several widths, width and height set, lazy by default.
  * Without an image, renders a captioned placeholder with the alt text.
  */

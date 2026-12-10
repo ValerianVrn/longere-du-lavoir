@@ -1,6 +1,6 @@
 ---
 name: onboarding-new-client
-description: Décline le socle pour un vrai commerce (configuration, contenu, modules, Azure Static Web App gratuite, domaine, accès Pages CMS et admin, pages légales). À utiliser quand Valérian signe un nouveau client.
+description: Décline le socle pour un vrai commerce (configuration, contenu, modules, Azure Static Web App gratuite, domaine, accès à l'espace commerçant, pages légales). À utiliser quand Valérian signe un nouveau client.
 ---
 
 # Mettre en ligne le site d'un nouveau client
@@ -24,7 +24,7 @@ Aucune ligne de code ne doit changer pour un nouveau client. Si c'est nécessair
 - [ ] 8b. Stripe : dans le compte Stripe du client (mode live), une clé restreinte avec seulement **Checkout Sessions : écriture** dans `STRIPE_SECRET_KEY`, un webhook vers `https://<domaine>/api/stripe/webhook` sur `checkout.session.completed` et `checkout.session.expired`, son secret dans `STRIPE_WEBHOOK_SECRET` (détails dans `docs/deployment.md`). Clés tapées par Valérian dans les paramètres de la SWA, jamais dans le dépôt
 - [ ] 8c. `ICAL_SECRET` : `openssl rand -base64 32`, une fois pour toutes ; le changer casse les liens iCal donnés à Booking et Airbnb
 - [ ] 9. Domaine personnalisé + vérification du HTTPS
-- [ ] 10. Inviter le commerçant dans Pages CMS et lui donner le rôle admin (invitation SWA)
+- [ ] 10. Donner le rôle admin au commerçant (invitation SWA) : il gère ses réservations et modifie son contenu dans `/admin`
 - [ ] 11. Test de bout en bout en production : réservation réelle, annulation, mail reçu
 - [ ] 12. Mettre à jour la fiche Google Business avec l'URL du site
 ```
@@ -37,6 +37,6 @@ Aucune ligne de code ne doit changer pour un nouveau client. Si c'est nécessair
 
 ## À remettre au client
 
-- Lien Pages CMS et une fiche d'une page : « Modifier un plat », « Fermer une date », « Accepter une réservation »
+- Le guide `docs/guide-commercant.md` : « Modifier le site », « Fermer une date », « Accepter une réservation »
 - Lien /admin, et la section « Ajouter l'espace commerçant à l'écran d'accueil » du guide
 - Rappel : il est propriétaire du nom de domaine et de son compte Stripe

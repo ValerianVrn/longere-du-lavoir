@@ -5,7 +5,7 @@ import { siteConfig, themes, type ThemeKey } from '../../site.config';
 import { getMaison, getOrdered, getSite } from './content';
 
 /**
- * Content per demo theme (D1, ADR 0006). The default theme's content is the Pages CMS content;
+ * Content per demo theme (D1, ADR 0006). The default theme's content is the merchant's content (src/content);
  * the other themes' content lives in src/demo/<theme>.json and is only read when siteConfig.demo is true.
  * Pages render one block per variant with `data-variant`; CSS keyed on <html data-theme> shows one.
  */

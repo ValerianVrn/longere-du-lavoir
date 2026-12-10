@@ -1,6 +1,6 @@
 /**
  * Tenant configuration: everything that changes from one business to another and is not
- * edited by the merchant in Pages CMS. A new client = a new copy of this file, no code change.
+ * edited by the merchant in /admin (ADR 0007). A new client = a new copy of this file, no code change.
  */
 
 export type ThemeKey = 'creperie' | 'gastro' | 'ferme';
