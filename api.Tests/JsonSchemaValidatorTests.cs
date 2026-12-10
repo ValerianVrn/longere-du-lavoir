@@ -83,6 +83,7 @@ public class JsonSchemaValidatorTests
         Valid("""{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"}""", "\"19:30\"");
         Invalid("""{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"}""", "\"25:00\"", "contenu", "Format invalide.");
         Invalid("""{"type":"string","pattern":"^\\d+$"}""", "\"٣\"", "contenu", "Format invalide."); // \d is ASCII, as in JavaScript.
+        Invalid("""{"type":"string","pattern":"^\\d+$"}""", "\"\"", "contenu", "Champ obligatoire."); // An empty date or time is missing, not malformed.
         Valid("""{"type":"string","format":"date"}""", "\"2026-02-28\"");
         Invalid("""{"type":"string","format":"date"}""", "\"2026-02-30\"", "contenu", "Date invalide.");
         Valid("""{"type":"string","format":"time"}""", "\"19:30\"");
