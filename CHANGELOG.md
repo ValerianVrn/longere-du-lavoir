@@ -54,3 +54,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - CI runs on every pull request, so stacked PRs get checked.
 - `CLAUDE.md`: how to run the Cosmos emulator in a cloud session; gotchas on Docker Hub rate limits and the setup script.
 - `spec.md`: decisions of 8 Dec 2026 recorded (section 13), security policy (section 9) validated.
+
+### Fixed
+
+- Agenda (`/agenda`, `/en/events`): at mobile width each event photo now fills the card. `<Photo>` added `w-full`, which overrode the card's full-bleed width class and left a 30 px gap on the right; it now leaves out `w-full` when the caller gives a width.
