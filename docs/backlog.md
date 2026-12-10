@@ -90,6 +90,45 @@ Valérian's feedback after trying runs 1 and 2 on dev. **One PR** from `origin/d
 
 - [x] **Team portraits** (outside the cloud run): AI-generated images of fictional people provided by Valérian (`equipe-maelle.jpg`, `equipe-yann.jpg`), in the three demo themes, credited "Image générée par IA, personne fictive" (#34).
 
+## Run 4 (decision of 10 Dec 2026: spec section 16, ADR 0007)
+
+Content editing in `/admin`, replacing Pages CMS. **One stacked PR per group** (J1 → J2 → J3), following `CLAUDE.md` "Unattended (cloud) runs"; Valérian merges the three together (J1 alone leaves the site with no editor). Tests first for every API change. Screenshots at 390 px and 1440 px.
+
+### Group J1 — Schemas describe the editor (`feature/backlog-j1-schemas`)
+
+- [ ] Every field of every collection (`web/src/content.config.ts`, `web/src/lib/schemas.ts`) carries its French label, and help text where `.pages.yml` has one, with `.meta({ title, description })`. Labels come from today's `.pages.yml`.
+- [ ] The build writes the JSON Schema of each collection (`z.toJSONSchema`, Zod 4, no new dependency) to `web/dist/admin/schemas.json`, and the same file to `api/` for the API (embedded resource or copied at build; pick the simplest that keeps one source). It also lists each collection's kind (single file or folder of files) and path.
+- [ ] A build check fails if a field has no French label or a collection has no schema.
+- [ ] Remove `.pages.yml`, `web/scripts/check-pages-config.mjs` and their mentions (CLAUDE.md gotcha, skill `adding-content-collection`, README, `docs/guide-commercant.md` Pages CMS sections, onboarding skill).
+
+### Group J2 — Content API (`feature/backlog-j2-api`)
+
+Skill `creating-api-endpoint`. Every route under `/api/gestion/contenu`, admin role re-checked as in `AdminFunctions.cs`.
+
+- [ ] **GitHub client** behind an interface (`IContentRepository`) with an in-memory fake for tests. Real implementation with `HttpClient`: GitHub App JWT signed with RS256 by the API (`System.Security.Cryptography`, no package), exchanged for an installation token (cached until shortly before it expires); Git Data API for commits (blobs → tree → commit → update ref with the base commit, no force); Contents API for reads; Actions API for the last deploy run.
+- [ ] Settings `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY` (PEM), `GITHUB_REPO` (`owner/name`), `CONTENT_BRANCH`. Missing: editing disabled, `GET` answers `{ "actif": false }`, writes 503. Same pattern as Stripe/Brevo in `ServiceCollectionExtensions.cs`. Add them to `api/local.settings.example.json` without values.
+- [ ] `GET /api/gestion/contenu`: collections (from `schemas.json`) with their files, each with its JSON and its blob `sha`, read from `CONTENT_BRANCH`.
+- [ ] `PUT /api/gestion/contenu/{collection}/{fichier}` with `{ contenu, sha }`: validated against the collection's JSON Schema by a small in-house validator (types, required, enum, min/max, minLength/maxLength, pattern, `format` date/time/uri, `additionalProperties: false`, arrays); 400 with errors per field path (same shape as the other routes). `sha` differs from the branch's → 409 "Modifié entre-temps, rechargez la page". New file in a folder collection: `sha` null, file name slugified from the French title, 409 if it exists. Commit message `content: <collection>/<fichier> (espace commerçant)`, author the App.
+- [ ] `DELETE /api/gestion/contenu/{collection}/{fichier}?sha=` for folder collections only.
+- [ ] `POST /api/gestion/contenu/images`: JPEG, PNG or WebP only (checked from the bytes, not the name), ≤ 5 MB after the browser's resize; slugified file name, never overwrites (suffix `-2`, `-3`…); written to `web/src/assets/images/`. Returns `/images/<fichier>` for the content. The image and the content that uses it can go in the same commit (the PUT accepts pending images), so the build never sees a path with no file.
+- [ ] Paths: only `web/src/content/**` and `web/src/assets/images/**`, built by the API from the collection and a slug (`[a-z0-9-]`); anything else is refused, tested with `../`, absolute paths and encoded separators.
+- [ ] `GET /api/gestion/contenu/publication`: last run of the deploy workflow on `CONTENT_BRANCH`: `en_cours`, `en_ligne` (with time) or `echec`.
+- [ ] Tests: validator (each keyword), stale sha → 409, path refusals, role check, disabled mode, JWT built correctly (verified with the test key's public part), commit made of the expected files.
+
+### Group J3 — "Contenu" in the admin (`feature/backlog-j3-admin`)
+
+- [ ] A "Contenu" entry in the admin (next to the request tabs on desktop, in the tab grid on mobile), French only, 48 px targets, mobile first.
+- [ ] **Generic form** from the JSON Schema, for every collection, the legal pages included: text (single line or multi-line by length), number (with unit when the label has one, e.g. €), yes/no, date, time, choice list (chips with `aria-pressed` up to 5 options, else a select), lists of objects (add, remove, move up/down), `_fr`/`_en` pairs side by side on desktop and stacked on mobile, photo field (preview, "Changer la photo" → file picker → resized in the browser to 2000 px max with a canvas, JPEG → upload; alt texts fr/en required). Errors under each field (same style as F6), from the browser check and from the API's 400.
+- [ ] **Dedicated screens:** opening hours (a week grid: per day, lunch and dinner with start, last arrival, end, covers; closed day toggle) and exceptional closures (date, reason fr/en); announcement banner (texts, link, start and end dates); events (list, add, edit, delete, with photo).
+- [ ] **Summary before publishing:** "Publier" first shows the list of changed fields with old → new values in plain words ("Mardi · soir · début : 19:00 → 19:30", "Photo changée", "Plat ajouté : …"), then "Publier" / "Annuler".
+- [ ] After publishing: "Publication en cours (environ 2 min)", then "En ligne depuis HH:mm", polled from `/publication`; on failure "La publication a échoué : rien n'a changé sur le site. Appelez Valérian." 409 → "Modifié entre-temps" with a reload button that keeps nothing unsaved silently (warn first).
+- [ ] Leaving with unsaved changes asks for confirmation. Editing disabled (`actif: false`) shows a short explanation instead of the forms.
+- [ ] `docs/guide-commercant.md`: "Modifier le site" (hours, closures, banner, events, photos, menu), replacing the Pages CMS parts. `docs/deployment.md` and skill `onboarding-new-client`: create the GitHub App (permissions Contents read/write, Actions read, Metadata read; no webhook), install it on the client repo, add it to the bypass list of the content branch's ruleset, set the 4 settings. CHANGELOG, `CLAUDE.md` (stack, layout, gotchas, current state).
+
+**Needs Valérian (not in the cloud run):** create the GitHub App and install it on this repo; replace the classic branch protection of `develop` with an equivalent **ruleset** (PR required, `build` check, no force push or deletion, admins not exempt) whose only bypass actor is the App (classic protection can't let an App push past the required check); put the 4 settings on the dev SWA (`CONTENT_BRANCH=develop`), then do one real edit from the phone and check the commit, the deploy and the change online.
+
+**Later, if merchants ask:** full preview of the site before publishing (SWA Free staging environment, `brouillon` branch).
+
 ## Decided, nothing to build
 
 D3 (no self-service editing: "call us"), D4 (refunds in Stripe), D5 (30-minute hold accepted), D6 (blocked nights exported as busy in iCal). See spec section 14.

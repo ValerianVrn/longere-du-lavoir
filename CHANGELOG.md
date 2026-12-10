@@ -38,6 +38,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Decision: the merchant edits all content in `/admin` instead of Pages CMS (ADR 0007, spec section 16, backlog run 4); risk C4 obsolete, new risk C13 (GitHub App key).
 - Spec section 15 (decisions of 9 Dec 2026, evening) and backlog run 3 (group I); risks C1, C6 and C7 settled.
 - Every displayed time is written `14:00` (French and English) in pages, islands and emails, instead of `12 h 30` (backlog G).
 - `/paniers/panier` reserves the space of the basket and of the pickup slots while they load (an inline head script marks an empty basket before first paint): Lighthouse mobile 88 → 93. `Base.astro`'s `head` slot now sits before Astro's CSP `<meta>`.
