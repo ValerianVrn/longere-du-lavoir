@@ -51,6 +51,24 @@ Set it once and keep it. **Changing it breaks every feed URL already given to Bo
 az staticwebapp users invite -n swa-longere-dev -g rg-longere-dev --authentication-provider GitHub   --user-details <github-login> --role admin --domain ambitious-cliff-0b114c403.4.azurestaticapps.net   --invitation-expiration-in-hours 24 --query invitationUrl -o tsv
 ```
 
+#### Content editing (GitHub App, ADR 0007)
+
+The **Contenu** tab of `/admin` commits content to Git through a GitHub App. Until the four settings below are set, the tab explains that editing isn't enabled yet and the API answers `{"actif": false}` (503 on writes): nothing breaks.
+
+1. **Create the app** (GitHub → Settings → Developer settings → GitHub Apps → New GitHub App, under the account that owns the client repos): any name and homepage URL, **Webhook: uncheck Active** (no webhook). Repository permissions: **Contents: Read and write**, **Actions: Read-only**, **Metadata: Read-only** (mandatory). Nothing else. "Where can this app be installed": only this account. One app can serve every client repo of that account.
+2. **Generate a private key** (app page → Private keys) and note the **App ID**. The `.pem` file is a secret: keep it in your password manager, never in a repo.
+3. **Install the app** (app page → Install App) on **only the client's repository**.
+4. **Let it push to the content branch.** The branch is protected (PR + `build` check): add the app to the bypass list. With a ruleset: Settings → Rules → the ruleset of that branch → **Bypass list → Add bypass → Apps** → the app, "Always allow". With classic branch protection: tick "Allow specified actors to bypass required pull requests" and add the app. A content commit is a push to that branch, so the deploy workflow runs and publishes it in about 2 minutes.
+5. **Set the settings** on the Static Web App:
+
+```bash
+az staticwebapp appsettings set -n swa-longere-dev -g rg-longere-dev -o none --setting-names GITHUB_APP_ID=123456 GITHUB_REPO=owner/repo CONTENT_BRANCH=develop "GITHUB_APP_PRIVATE_KEY=$(cat app.private-key.pem)"
+```
+
+`CONTENT_BRANCH` is the branch the site deploys from (`develop` here, `main` for a client's production site). The key can also be pasted on one line with `\n` for the line breaks. The API asks GitHub for an installation token scoped to `GITHUB_REPO` with only Contents write and Actions read, caches it until 5 minutes before it expires, and commits with the Git Data API: one commit per publication, refused with "Modifié entre-temps" (409) when the file changed since the merchant opened it.
+
+Rotating the key: generate a new one, update `GITHUB_APP_PRIVATE_KEY`, then delete the old key on the app page.
+
 ## How it deploys
 
 `.github/workflows/deploy-dev.yml` (GitHub environment `dev`, secret `AZURE_STATIC_WEB_APPS_API_TOKEN`, variable `DEV_URL`):
