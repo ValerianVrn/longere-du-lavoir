@@ -1,0 +1,1623 @@
+{
+  "images": "web/src/assets/images",
+  "collections": {
+    "site": {
+      "titre": "Informations de l'établissement",
+      "type": "fichier",
+      "chemin": "web/src/content/site.json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom de l'établissement"
+          },
+          "accroche_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Phrase d'accroche",
+            "multiligne": true
+          },
+          "accroche_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Phrase d'accroche (anglais)",
+            "multiligne": true
+          },
+          "activite_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Activités",
+            "description": "Ex. : Crêperie · chambres d'hôtes"
+          },
+          "activite_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Activités (anglais)"
+          },
+          "adresse": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Adresse"
+          },
+          "code_postal": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Code postal"
+          },
+          "ville": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Ville"
+          },
+          "telephone": {
+            "type": "string",
+            "pattern": "^\\+?[\\d ]+$",
+            "title": "Téléphone",
+            "description": "Format international : +33 2 97 00 00 00"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$",
+            "title": "E-mail de contact"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "title": "Latitude (plan)"
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "title": "Longitude (plan)"
+          },
+          "cuisine": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Type de cuisine",
+            "description": "Ex. : Crêperie bretonne"
+          },
+          "gamme_prix": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Gamme de prix",
+            "description": "€, €€ ou €€€"
+          },
+          "reseaux": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nom": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Nom"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri",
+                  "title": "Adresse de la page"
+                }
+              },
+              "required": [
+                "nom",
+                "url"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Réseaux sociaux"
+          },
+          "avis_google_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "format": "uri"
+              }
+            ],
+            "title": "Lien vers vos avis Google",
+            "description": "Facultatif, https://…"
+          }
+        },
+        "required": [
+          "nom",
+          "accroche_fr",
+          "accroche_en",
+          "activite_fr",
+          "activite_en",
+          "adresse",
+          "code_postal",
+          "ville",
+          "telephone",
+          "email",
+          "latitude",
+          "longitude",
+          "cuisine",
+          "gamme_prix",
+          "reseaux",
+          "avis_google_url"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "horaires": {
+      "titre": "Horaires et fermetures",
+      "type": "fichier",
+      "chemin": "web/src/content/horaires.json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "jours": {
+            "minItems": 7,
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "jour": {
+                  "type": "string",
+                  "enum": [
+                    "lundi",
+                    "mardi",
+                    "mercredi",
+                    "jeudi",
+                    "vendredi",
+                    "samedi",
+                    "dimanche"
+                  ],
+                  "title": "Jour",
+                  "libelles": [
+                    "Lundi",
+                    "Mardi",
+                    "Mercredi",
+                    "Jeudi",
+                    "Vendredi",
+                    "Samedi",
+                    "Dimanche"
+                  ]
+                },
+                "services": {
+                  "maxItems": 2,
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "service": {
+                        "type": "string",
+                        "enum": [
+                          "midi",
+                          "soir"
+                        ],
+                        "title": "Service",
+                        "libelles": [
+                          "Midi",
+                          "Soir"
+                        ]
+                      },
+                      "debut": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                        "title": "Ouverture"
+                      },
+                      "fin": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                        "title": "Fermeture"
+                      },
+                      "derniere_arrivee": {
+                        "type": "string",
+                        "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                        "title": "Dernière réservation possible"
+                      },
+                      "pas_minutes": {
+                        "type": "number",
+                        "enum": [
+                          15,
+                          30
+                        ],
+                        "title": "Écart entre deux créneaux (min)",
+                        "libelles": [
+                          "15 minutes",
+                          "30 minutes"
+                        ]
+                      },
+                      "capacite": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991,
+                        "title": "Couverts",
+                        "description": "Pour tout le service (midi ou soir), tous créneaux confondus"
+                      }
+                    },
+                    "required": [
+                      "service",
+                      "debut",
+                      "fin",
+                      "derniere_arrivee",
+                      "pas_minutes",
+                      "capacite"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "title": "Services",
+                  "description": "Aucun service : fermé ce jour-là"
+                }
+              },
+              "required": [
+                "jour",
+                "services"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Semaine",
+            "description": "Du lundi au dimanche"
+          },
+          "fermetures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                  "title": "Date"
+                },
+                "motif_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Motif",
+                  "description": "Ex. : congés"
+                },
+                "motif_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Motif (anglais)"
+                }
+              },
+              "required": [
+                "date",
+                "motif_fr",
+                "motif_en"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Fermetures exceptionnelles"
+          },
+          "retrait": {
+            "type": "object",
+            "properties": {
+              "jours": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "lundi",
+                    "mardi",
+                    "mercredi",
+                    "jeudi",
+                    "vendredi",
+                    "samedi",
+                    "dimanche"
+                  ],
+                  "title": "Jour",
+                  "libelles": [
+                    "Lundi",
+                    "Mardi",
+                    "Mercredi",
+                    "Jeudi",
+                    "Vendredi",
+                    "Samedi",
+                    "Dimanche"
+                  ]
+                },
+                "title": "Jours de retrait"
+              },
+              "debut": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "title": "Premier retrait"
+              },
+              "fin": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "title": "Fin des retraits"
+              },
+              "pas_minutes": {
+                "type": "number",
+                "enum": [
+                  15,
+                  30,
+                  60
+                ],
+                "title": "Durée d'un créneau (min)",
+                "libelles": [
+                  "15 minutes",
+                  "30 minutes",
+                  "60 minutes"
+                ]
+              },
+              "commandes_par_creneau": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991,
+                "title": "Commandes par créneau"
+              }
+            },
+            "required": [
+              "jours",
+              "debut",
+              "fin",
+              "pas_minutes",
+              "commandes_par_creneau"
+            ],
+            "additionalProperties": false,
+            "title": "Retrait des paniers à emporter"
+          },
+          "chambres": {
+            "type": "object",
+            "properties": {
+              "arrivee": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "title": "Arrivée à partir de"
+              },
+              "depart": {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+                "title": "Départ avant"
+              }
+            },
+            "required": [
+              "arrivee",
+              "depart"
+            ],
+            "additionalProperties": false,
+            "title": "Arrivée et départ des chambres",
+            "description": "Les mêmes pour toutes les chambres"
+          },
+          "couverts_max": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "title": "Personnes au maximum par réservation de table",
+            "description": "Au-delà : demande de devis"
+          }
+        },
+        "required": [
+          "jours",
+          "fermetures",
+          "retrait",
+          "chambres",
+          "couverts_max"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "annonces": {
+      "titre": "Annonces (bandeau de l'accueil)",
+      "type": "dossier",
+      "chemin": "web/src/content/annonces",
+      "resume": [
+        "titre_fr",
+        "debut",
+        "fin"
+      ],
+      "tri": "debut",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre",
+            "description": "En gras"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre (anglais)"
+          },
+          "texte_fr": {
+            "type": "string",
+            "title": "Texte"
+          },
+          "texte_en": {
+            "type": "string",
+            "title": "Texte (anglais)"
+          },
+          "lien_fr": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^(\\/|https:\\/\\/)\\S*$"
+              }
+            ],
+            "title": "Lien",
+            "description": "Facultatif : une page du site comme /carte, ou une adresse https://"
+          },
+          "lien_en": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": ""
+              },
+              {
+                "type": "string",
+                "pattern": "^(\\/|https:\\/\\/)\\S*$"
+              }
+            ],
+            "title": "Lien (anglais)",
+            "description": "Ex. : /en/menu"
+          },
+          "reserver": {
+            "type": "boolean",
+            "title": "Lien « Réserver une table »",
+            "description": "Ajouté à côté du bandeau"
+          },
+          "debut": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Afficher à partir du"
+          },
+          "fin": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Afficher jusqu'au (inclus)"
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "texte_fr",
+          "texte_en",
+          "lien_fr",
+          "lien_en",
+          "reserver",
+          "debut",
+          "fin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "evenements": {
+      "titre": "Agenda des soirées",
+      "type": "dossier",
+      "chemin": "web/src/content/evenements",
+      "resume": [
+        "titre_fr",
+        "date",
+        "places"
+      ],
+      "tri": "date",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom de la soirée"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom de la soirée (anglais)"
+          },
+          "description_fr": {
+            "type": "string",
+            "title": "Description",
+            "multiligne": true
+          },
+          "description_en": {
+            "type": "string",
+            "title": "Description (anglais)",
+            "multiligne": true
+          },
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Date"
+          },
+          "heure": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+            "title": "Heure de début"
+          },
+          "places": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "title": "Nombre de places"
+          },
+          "prix": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.01,
+            "title": "Prix par personne (€)",
+            "description": "0 = gratuit"
+          },
+          "image": {
+            "type": "object",
+            "properties": {
+              "image": {
+                "type": "string",
+                "title": "Photo"
+              },
+              "alt_fr": {
+                "type": "string",
+                "title": "Description de la photo",
+                "description": "Obligatoire s'il y a une photo"
+              },
+              "alt_en": {
+                "type": "string",
+                "title": "Description de la photo (anglais)"
+              }
+            },
+            "required": [
+              "image",
+              "alt_fr",
+              "alt_en"
+            ],
+            "additionalProperties": false,
+            "title": "Affiche ou photo",
+            "description": "Facultatif"
+          },
+          "ordre": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "title": "Ordre d'affichage",
+            "description": "Les plus petits nombres en premier"
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "description_fr",
+          "description_en",
+          "date",
+          "heure",
+          "places",
+          "prix",
+          "image",
+          "ordre"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "carte": {
+      "titre": "La carte",
+      "type": "dossier",
+      "chemin": "web/src/content/carte",
+      "resume": [
+        "titre_fr",
+        "categorie",
+        "prix"
+      ],
+      "tri": "ordre",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom du plat"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom du plat (anglais)"
+          },
+          "description_fr": {
+            "type": "string",
+            "title": "Description",
+            "multiligne": true
+          },
+          "description_en": {
+            "type": "string",
+            "title": "Description (anglais)",
+            "multiligne": true
+          },
+          "prix": {
+            "type": "number",
+            "minimum": 0,
+            "multipleOf": 0.01,
+            "title": "Prix (€)"
+          },
+          "categorie": {
+            "type": "string",
+            "enum": [
+              "menus",
+              "entrees",
+              "galettes",
+              "plats",
+              "crepes",
+              "desserts",
+              "fromages",
+              "boissons"
+            ],
+            "title": "Catégorie",
+            "libelles": [
+              "Menus et formules",
+              "Entrées",
+              "Galettes",
+              "Plats",
+              "Crêpes",
+              "Desserts",
+              "Fromages",
+              "Boissons"
+            ]
+          },
+          "allergenes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "gluten",
+                "crustaces",
+                "oeufs",
+                "poissons",
+                "arachides",
+                "soja",
+                "lait",
+                "fruits-a-coque",
+                "celeri",
+                "moutarde",
+                "sesame",
+                "sulfites",
+                "lupin",
+                "mollusques"
+              ],
+              "title": "Allergène",
+              "libelles": [
+                "Gluten",
+                "Crustacés",
+                "Œufs",
+                "Poissons",
+                "Arachides",
+                "Soja",
+                "Lait",
+                "Fruits à coque",
+                "Céleri",
+                "Moutarde",
+                "Sésame",
+                "Sulfites",
+                "Lupin",
+                "Mollusques"
+              ]
+            },
+            "title": "Allergènes"
+          },
+          "menu_du_jour": {
+            "type": "boolean",
+            "title": "Menu du jour",
+            "description": "Mis en avant"
+          },
+          "photo": {
+            "type": "object",
+            "properties": {
+              "image": {
+                "type": "string",
+                "title": "Photo"
+              },
+              "alt_fr": {
+                "type": "string",
+                "title": "Description de la photo",
+                "description": "Obligatoire s'il y a une photo"
+              },
+              "alt_en": {
+                "type": "string",
+                "title": "Description de la photo (anglais)"
+              }
+            },
+            "required": [
+              "image",
+              "alt_fr",
+              "alt_en"
+            ],
+            "additionalProperties": false,
+            "title": "Photo du plat",
+            "description": "Facultatif, montrée sur l'accueil"
+          },
+          "ordre": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "title": "Ordre d'affichage",
+            "description": "Les plus petits nombres en premier"
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "description_fr",
+          "description_en",
+          "prix",
+          "categorie",
+          "allergenes",
+          "menu_du_jour",
+          "photo",
+          "ordre"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "menus_fetes": {
+      "titre": "Menus de fête (Noël, Saint-Valentin…)",
+      "type": "dossier",
+      "chemin": "web/src/content/menus-fetes",
+      "resume": [
+        "titre_fr",
+        "debut",
+        "fin"
+      ],
+      "tri": "debut",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom du menu",
+            "description": "Ex. : Menu de Noël"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom du menu (anglais)"
+          },
+          "description_fr": {
+            "type": "string",
+            "title": "Texte court",
+            "description": "Ex. : servi midi et soir du 18 au 31 décembre"
+          },
+          "description_en": {
+            "type": "string",
+            "title": "Texte court (anglais)"
+          },
+          "prix": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "multipleOf": 0.01,
+            "title": "Prix par personne (€)"
+          },
+          "plats": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nom_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Plat"
+                },
+                "nom_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Plat (anglais)"
+                },
+                "allergenes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "gluten",
+                      "crustaces",
+                      "oeufs",
+                      "poissons",
+                      "arachides",
+                      "soja",
+                      "lait",
+                      "fruits-a-coque",
+                      "celeri",
+                      "moutarde",
+                      "sesame",
+                      "sulfites",
+                      "lupin",
+                      "mollusques"
+                    ],
+                    "title": "Allergène",
+                    "libelles": [
+                      "Gluten",
+                      "Crustacés",
+                      "Œufs",
+                      "Poissons",
+                      "Arachides",
+                      "Soja",
+                      "Lait",
+                      "Fruits à coque",
+                      "Céleri",
+                      "Moutarde",
+                      "Sésame",
+                      "Sulfites",
+                      "Lupin",
+                      "Mollusques"
+                    ]
+                  },
+                  "title": "Allergènes"
+                }
+              },
+              "required": [
+                "nom_fr",
+                "nom_en",
+                "allergenes"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Plats",
+            "description": "Dans l'ordre du repas"
+          },
+          "debut": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Afficher sur la carte à partir du"
+          },
+          "fin": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Afficher jusqu'au (inclus)"
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "description_fr",
+          "description_en",
+          "prix",
+          "plats",
+          "debut",
+          "fin"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "paniers": {
+      "titre": "Paniers à emporter",
+      "type": "dossier",
+      "chemin": "web/src/content/paniers",
+      "resume": [
+        "titre_fr",
+        "prix"
+      ],
+      "tri": "ordre",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom du produit"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom du produit (anglais)"
+          },
+          "description_fr": {
+            "type": "string",
+            "title": "Description",
+            "multiligne": true
+          },
+          "description_en": {
+            "type": "string",
+            "title": "Description (anglais)",
+            "multiligne": true
+          },
+          "prix": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "multipleOf": 0.01,
+            "title": "Prix (€)"
+          },
+          "options_titre_fr": {
+            "type": "string",
+            "title": "Nom du choix",
+            "description": "S'il y a des options (ex. : Garniture, Taille)"
+          },
+          "options_titre_en": {
+            "type": "string",
+            "title": "Nom du choix (anglais)"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "nom_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Option"
+                },
+                "nom_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Option (anglais)"
+                },
+                "supplement": {
+                  "type": "number",
+                  "minimum": 0,
+                  "multipleOf": 0.01,
+                  "title": "Supplément (€)"
+                },
+                "epuise": {
+                  "default": false,
+                  "title": "Épuisé pour le moment",
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "nom_fr",
+                "nom_en",
+                "supplement"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Options au choix",
+            "description": "Le client en choisit une"
+          },
+          "delai_commande_h": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "title": "Délai de commande (h)",
+            "description": "Commander au moins … heures avant le retrait"
+          },
+          "photo": {
+            "type": "object",
+            "properties": {
+              "image": {
+                "type": "string",
+                "title": "Photo"
+              },
+              "alt_fr": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Description de la photo",
+                "description": "Pour les personnes malvoyantes"
+              },
+              "alt_en": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Description de la photo (anglais)"
+              }
+            },
+            "required": [
+              "image",
+              "alt_fr",
+              "alt_en"
+            ],
+            "additionalProperties": false,
+            "title": "Photo"
+          },
+          "ordre": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "title": "Ordre d'affichage",
+            "description": "Les plus petits nombres en premier"
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "description_fr",
+          "description_en",
+          "prix",
+          "options_titre_fr",
+          "options_titre_en",
+          "options",
+          "delai_commande_h",
+          "photo",
+          "ordre"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "chambres": {
+      "titre": "Chambres",
+      "type": "dossier",
+      "chemin": "web/src/content/chambres",
+      "resume": [
+        "titre_fr",
+        "prix_nuit"
+      ],
+      "tri": "ordre",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom de la chambre"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Nom de la chambre (anglais)"
+          },
+          "description_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Description",
+            "multiligne": true
+          },
+          "description_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Description (anglais)",
+            "multiligne": true
+          },
+          "capacite": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991,
+            "title": "Personnes au maximum",
+            "description": "Limite la réservation en ligne"
+          },
+          "prix_nuit": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "multipleOf": 0.01,
+            "title": "Prix de la nuit (€)"
+          },
+          "acompte_pct": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "title": "Acompte à la réservation (%)"
+          },
+          "lit_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Lit",
+            "description": "Ex. : Lit 160"
+          },
+          "lit_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Lit (anglais)"
+          },
+          "equipements_fr": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Équipement"
+            },
+            "title": "Équipements"
+          },
+          "equipements_en": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Équipement (anglais)"
+            },
+            "title": "Équipements (anglais)"
+          },
+          "photos": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "image": {
+                  "type": "string",
+                  "title": "Photo"
+                },
+                "alt_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Description de la photo",
+                  "description": "Pour les personnes malvoyantes"
+                },
+                "alt_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Description de la photo (anglais)"
+                }
+              },
+              "required": [
+                "image",
+                "alt_fr",
+                "alt_en"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Photos"
+          },
+          "ordre": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "title": "Ordre d'affichage",
+            "description": "Les plus petits nombres en premier"
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "description_fr",
+          "description_en",
+          "capacite",
+          "prix_nuit",
+          "acompte_pct",
+          "lit_fr",
+          "lit_en",
+          "equipements_fr",
+          "equipements_en",
+          "photos",
+          "ordre"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "maison": {
+      "titre": "La maison (textes de l'accueil)",
+      "type": "fichier",
+      "chemin": "web/src/content/maison.json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre (anglais)"
+          },
+          "paragraphes_fr": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Paragraphe",
+              "multiligne": true
+            },
+            "title": "Paragraphes"
+          },
+          "paragraphes_en": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "title": "Paragraphe (anglais)",
+              "multiligne": true
+            },
+            "title": "Paragraphes (anglais)"
+          },
+          "photo_accueil": {
+            "type": "object",
+            "properties": {
+              "image": {
+                "type": "string",
+                "title": "Photo"
+              },
+              "alt_fr": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Description de la photo",
+                "description": "Pour les personnes malvoyantes"
+              },
+              "alt_en": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Description de la photo (anglais)"
+              }
+            },
+            "required": [
+              "image",
+              "alt_fr",
+              "alt_en"
+            ],
+            "additionalProperties": false,
+            "title": "Grande photo en haut de l'accueil"
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "image": {
+                  "type": "string",
+                  "title": "Photo"
+                },
+                "alt_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Description de la photo",
+                  "description": "Pour les personnes malvoyantes"
+                },
+                "alt_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Description de la photo (anglais)"
+                }
+              },
+              "required": [
+                "image",
+                "alt_fr",
+                "alt_en"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Photos"
+          },
+          "cuisine_titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre « En cuisine »"
+          },
+          "cuisine_titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre « En cuisine » (anglais)"
+          },
+          "cuisine_texte_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Texte « En cuisine »",
+            "multiligne": true
+          },
+          "cuisine_texte_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Texte « En cuisine » (anglais)",
+            "multiligne": true
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "paragraphes_fr",
+          "paragraphes_en",
+          "photo_accueil",
+          "photos",
+          "cuisine_titre_fr",
+          "cuisine_titre_en",
+          "cuisine_texte_fr",
+          "cuisine_texte_en"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "equipe": {
+      "titre": "L'équipe",
+      "type": "dossier",
+      "chemin": "web/src/content/equipe",
+      "resume": [
+        "nom",
+        "role_fr"
+      ],
+      "tri": "ordre",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "nom": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Prénom ou nom"
+          },
+          "role_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Rôle"
+          },
+          "role_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Rôle (anglais)"
+          },
+          "texte_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Présentation",
+            "multiligne": true
+          },
+          "texte_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Présentation (anglais)",
+            "multiligne": true
+          },
+          "photo": {
+            "type": "object",
+            "properties": {
+              "image": {
+                "type": "string",
+                "title": "Photo"
+              },
+              "alt_fr": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Description de la photo",
+                "description": "Pour les personnes malvoyantes"
+              },
+              "alt_en": {
+                "type": "string",
+                "minLength": 1,
+                "title": "Description de la photo (anglais)"
+              }
+            },
+            "required": [
+              "image",
+              "alt_fr",
+              "alt_en"
+            ],
+            "additionalProperties": false,
+            "title": "Portrait"
+          },
+          "ordre": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "title": "Ordre d'affichage",
+            "description": "Les plus petits nombres en premier"
+          }
+        },
+        "required": [
+          "nom",
+          "role_fr",
+          "role_en",
+          "texte_fr",
+          "texte_en",
+          "photo",
+          "ordre"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "avis": {
+      "titre": "Avis mis en avant",
+      "type": "fichier",
+      "chemin": "web/src/content/avis.json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "avis": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "auteur": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Auteur"
+                },
+                "note": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5,
+                  "title": "Note (1 à 5)"
+                },
+                "texte_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Texte",
+                  "multiligne": true
+                },
+                "texte_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Texte (anglais)",
+                  "multiligne": true
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "google",
+                    "fictif"
+                  ],
+                  "title": "Source de l'avis",
+                  "libelles": [
+                    "Avis Google (copié depuis votre page Google)",
+                    "Avis fictif (site de démonstration)"
+                  ]
+                }
+              },
+              "required": [
+                "auteur",
+                "note",
+                "texte_fr",
+                "texte_en",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Avis"
+          }
+        },
+        "required": [
+          "avis"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "credits": {
+      "titre": "Crédits photos",
+      "type": "fichier",
+      "chemin": "web/src/content/credits.json",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "image": {
+                  "type": "string",
+                  "pattern": "^\\/images\\/[^/]+$",
+                  "title": "Fichier de la photo",
+                  "description": "Ex. : /images/lavoir.jpg"
+                },
+                "titre": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Titre de la photo"
+                },
+                "auteur": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Auteur"
+                },
+                "licence": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Licence",
+                  "description": "Ex. : CC BY-SA 4.0"
+                },
+                "licence_url": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": ""
+                    },
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  ],
+                  "title": "Lien vers la licence"
+                },
+                "source_url": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": ""
+                    },
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  ],
+                  "title": "Page d'origine de la photo",
+                  "description": "Vide pour une image générée"
+                }
+              },
+              "required": [
+                "image",
+                "titre",
+                "auteur",
+                "licence",
+                "licence_url",
+                "source_url"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Photos à créditer",
+            "description": "Laissez vide pour vos propres photos"
+          }
+        },
+        "required": [
+          "photos"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "legal": {
+      "titre": "Pages légales",
+      "type": "dossier",
+      "chemin": "web/src/content/legal",
+      "resume": [
+        "titre_fr",
+        "mis_a_jour"
+      ],
+      "fixe": true,
+      "schema": {
+        "type": "object",
+        "properties": {
+          "titre_fr": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre"
+          },
+          "titre_en": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Titre (anglais)"
+          },
+          "intro_fr": {
+            "type": "string",
+            "title": "Introduction",
+            "multiligne": true
+          },
+          "intro_en": {
+            "type": "string",
+            "title": "Introduction (anglais)",
+            "multiligne": true
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "titre_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Titre de la rubrique"
+                },
+                "titre_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Titre de la rubrique (anglais)"
+                },
+                "texte_fr": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Texte",
+                  "description": "Un paragraphe par ligne",
+                  "multiligne": true
+                },
+                "texte_en": {
+                  "type": "string",
+                  "minLength": 1,
+                  "title": "Texte (anglais)",
+                  "multiligne": true
+                }
+              },
+              "required": [
+                "titre_fr",
+                "titre_en",
+                "texte_fr",
+                "texte_en"
+              ],
+              "additionalProperties": false
+            },
+            "title": "Rubriques"
+          },
+          "mis_a_jour": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "title": "Dernière mise à jour"
+          }
+        },
+        "required": [
+          "titre_fr",
+          "titre_en",
+          "intro_fr",
+          "intro_en",
+          "sections",
+          "mis_a_jour"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

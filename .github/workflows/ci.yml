@@ -40,3 +40,8 @@ jobs:
         run: |
           npm ci
           npm run build
+
+      - name: Content schemas committed
+        if: hashFiles('web/package-lock.json') != ''
+        # The build writes api/content-schemas.json from the Zod schemas (ADR 0007): the committed copy must match.
+        run: git diff --exit-code -- api/content-schemas.json

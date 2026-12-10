@@ -7,8 +7,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "check": "node scripts/check-pages-config.mjs && astro check",
-    "build": "node scripts/check-pages-config.mjs && astro check && astro build && node scripts/csp-header.mjs",
+    "check": "node scripts/content-schemas.ts && astro check",
+    "build": "node scripts/content-schemas.ts && astro check && astro build && node scripts/content-schemas.ts --dist && node scripts/csp-header.mjs",
     "preview": "astro preview"
   },
   "dependencies": {
