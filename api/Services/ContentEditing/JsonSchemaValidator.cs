@@ -205,7 +205,7 @@ public static class JsonSchemaValidator
         }
         else if (s.TryGetProperty("pattern", out var pattern) && !Pattern(pattern.GetString()!).IsMatch(text))
         {
-            errors.Add(key, "Format invalide.");
+            errors.Add(key, text.Length == 0 ? "Champ obligatoire." : "Format invalide.");
         }
     }
 

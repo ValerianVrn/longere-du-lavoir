@@ -1,19 +1,34 @@
 # Guide du commerçant
 
-Une page pour modifier votre site sans développeur. Le site se met à jour tout seul 1 à 3 minutes après chaque enregistrement.
+Une page pour modifier votre site sans développeur. Le site se met à jour tout seul environ 2 minutes après chaque publication.
 
 ## Se connecter
 
 Ouvrez l'espace commerçant du site (`/admin`) et connectez-vous avec votre compte Microsoft ou GitHub. Le contenu se modifie dans l'onglet **Contenu**.
 
-## Modifier un plat
+## Modifier le site
 
-1. Menu de gauche : **La carte**.
-2. Cliquez sur le plat, changez le prix ou le texte. Les champs « (anglais) » sont la version anglaise du site : remplissez-les aussi.
-3. Cochez les allergènes présents dans le plat (liste officielle des 14).
-4. **Enregistrer**. Le plat est à jour en ligne en moins de 3 minutes.
+L'onglet **Contenu** ouvre trois raccourcis (**Horaires et fermetures**, **Annonces (bandeau de l'accueil)**, **Agenda des soirées**) et, dessous, **Tout le contenu** : la carte, les chambres, les paniers, les photos, les textes de l'accueil, les pages légales.
 
-Pour mettre un plat en avant comme menu du jour, cochez **Menu du jour**.
+1. Ouvrez la fiche, changez ce qu'il faut. Les champs « (anglais) » sont la version anglaise du site : remplissez-les aussi.
+2. **Publier** : le site vous montre la liste de vos changements (« Mardi · soir · Ouverture : 19:00 → 19:30 »). Vérifiez-la, puis **Publier** à nouveau (ou **Annuler** pour revenir à la fiche).
+3. Le message « Publication en cours (environ 2 min) » s'affiche, puis « En ligne depuis 14:07 » : le site public est à jour. Si le message dit « La publication a échoué : rien n'a changé sur le site », appelez Valérian.
+
+Bon à savoir :
+
+- Un champ mal rempli est signalé en rouge avant la publication, avec la raison (« Champ obligatoire », « Heure au format 19:30 »). Rien n'est publié tant qu'il en reste un.
+- Si vous quittez une fiche sans publier, le site vous demande d'abord si vous abandonnez vos modifications.
+- « Modifié entre-temps » : quelqu'un d'autre (ou vous, sur un autre appareil) a publié cette fiche pendant que vous la modifiiez. **Recharger** affiche la version en ligne ; refaites ensuite votre changement.
+- **Ajouter une annonce**, **Ajouter une soirée**… en bas d'une liste crée une nouvelle fiche ; **Supprimer** (en bas d'une fiche) la retire du site après confirmation.
+
+## La carte
+
+1. **Contenu** → **Tout le contenu** → **La carte**.
+2. Trouvez le plat dans sa catégorie, changez le prix (en euros, « 11,50 ») ou le texte. **Ajouter** sous la liste crée un plat ; les flèches le montent ou le descendent ; la croix le retire.
+3. Touchez les allergènes présents dans le plat (liste officielle des 14).
+4. **Publier**.
+
+Pour mettre un plat en avant comme menu du jour, choisissez **Oui** à **Menu du jour**.
 
 ## Heures d'arrivée et de départ des chambres
 
@@ -25,11 +40,15 @@ Dans **Horaires et fermetures**, chaque service (midi, soir) a un nombre de **co
 
 **Personnes au maximum par réservation de table** (12 au départ) : au-delà, le site propose une demande de devis au lieu de la réservation en ligne.
 
+## Horaires de la semaine
+
+**Contenu** → **Horaires et fermetures**. Chaque jour a trois boutons : **Midi**, **Soir**, **Fermé**. Touchez **Midi** ou **Soir** pour ouvrir ou fermer ce service ; un jour sans service est un jour de fermeture. Sous chaque service ouvert : l'heure d'ouverture, la dernière réservation possible, la fermeture, les couverts et l'écart entre deux créneaux. Puis **Publier**.
+
 ## Fermer une date
 
-1. Menu de gauche : **Horaires et fermetures**.
-2. En bas, **Fermetures exceptionnelles** → **Ajouter** : la date et le motif (« congés », « mariage privé »…).
-3. **Enregistrer**. Ce jour-là, le site affiche « Fermé aujourd'hui », la réservation de table et le retrait des paniers ne proposent plus de créneau.
+1. **Contenu** → **Horaires et fermetures**.
+2. Plus bas, **Fermetures exceptionnelles** → **Ajouter** : la date et le motif (« congés », « mariage privé »…).
+3. **Publier**. Ce jour-là, le site affiche « Fermé aujourd'hui », la réservation de table et le retrait des paniers ne proposent plus de créneau.
 
 Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), pas ici : c'est immédiat.
 
@@ -47,13 +66,15 @@ Les dates de chambre se bloquent dans l'espace commerçant du site (`/admin`), p
 - Une commande n'arrive chez vous qu'une fois payée : vous recevez l'e-mail « Panier payé à préparer » et elle apparaît dans l'espace commerçant, le jour du retrait.
 - Le paiement passe par Stripe : l'argent arrive sur votre compte Stripe. Dès que vous encaissez en ligne, des conditions générales de vente (CGV) sont obligatoires sur le site.
 
-## Annonces et soirées
+## Bandeau d'annonce et soirées
 
-- **Annonces (bandeau de l'accueil)** : un titre (en gras), un texte court, un lien facultatif (une page du site comme `/carte`, ou une adresse `https://…`) et deux dates. Le bandeau s'affiche du premier jour au dernier inclus, puis disparaît tout seul. S'il y a plusieurs annonces en même temps, seule celle qui commence le plus tôt s'affiche.
-- **Agenda des soirées** → **Affiche ou photo** : facultatif. Si vous ajoutez une image, décrivez-la en français et en anglais (pour les personnes malvoyantes). La prochaine soirée apparaît aussi sur l'accueil.
+- **Contenu** → **Annonces (bandeau de l'accueil)** → **Ajouter une annonce** : un titre (en gras), un texte court, un lien facultatif (une page du site comme `/carte`, ou une adresse `https://…`) et deux dates. Le bandeau s'affiche du premier jour au dernier inclus, puis disparaît tout seul. S'il y a plusieurs annonces en même temps, seule celle qui commence le plus tôt s'affiche.
+- **Contenu** → **Agenda des soirées** → **Ajouter une soirée** (ou touchez une soirée pour la modifier) : nom, date, heure, nombre de places, prix par personne (0 = gratuit). Une soirée passée disparaît du site toute seule ; **Supprimer** la retire tout de suite.
+- **Affiche ou photo** : facultatif. Si vous ajoutez une image, décrivez-la en français et en anglais (pour les personnes malvoyantes). La prochaine soirée apparaît aussi sur l'accueil.
 
 ## Photos et crédits
 
+- **Changer la photo** (ou **Ajouter une photo**) sous une image : choisissez une photo du téléphone ou de l'ordinateur (JPEG, PNG ou WebP). Le site la réduit avant de l'envoyer, puis l'affiche dans la fiche ; elle part en ligne avec la prochaine publication. **Retirer la photo** n'existe que là où la photo est facultative.
 - Les photos de démonstration viennent de Wikimedia Commons, sous licence libre (domaine public, CC0, CC BY ou CC BY-SA). Ces licences demandent de citer l'auteur : chaque photo est listée dans **Crédits photos**, affichés en bas des mentions légales.
 - Quand vous remplacez une photo par la vôtre, retirez sa ligne de **Crédits photos**. Une photo prise par vous ou pour vous n'a pas besoin d'y figurer. Si vous reprenez une photo d'un autre site, vérifiez sa licence et ajoutez-la avec son auteur, sa licence et l'adresse de sa page.
 - Décrivez toujours la photo en français et en anglais (pour les personnes malvoyantes).
@@ -98,4 +119,4 @@ Si la connexion a expiré, l'icône vous ramène à la page de connexion, puis �
 
 ## En cas de souci
 
-Le site refuse d'enregistrer ? Un champ obligatoire est vide ou mal rempli (heure au format 19:30, prix en chiffres). Sinon, appelez Valérian.
+Le site refuse de publier ? Le champ en rouge dit pourquoi (champ obligatoire vide, heure au format 19:30, prix en chiffres). « GitHub ne répond pas » : réessayez dans un instant, rien n'a été modifié. Sinon, appelez Valérian.

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { addDays, formatDay, parisDateTime, parisToday } from '../../lib/paris';
 import { euros, hour } from '../../lib/format';
 import AdminRooms from './AdminRooms';
+import AdminContent from './AdminContent';
 
 /** Merchant page, French only (backlog H, design/v2 AdminBureau and AdminMobile). */
 
@@ -25,7 +26,7 @@ type Item = {
 type Tiles = { date: string; couvertsMidi: number; couvertsSoir: number; arriveesChambres: number; paniersDate: string; paniersAPreparer: number };
 type Overview = { periode: Period; du: string; au: string; tuiles: Tiles; demandes: Item[] };
 type Period = 'jour' | 'demain' | '7j' | '30j';
-type Tab = 'todo' | 'all' | Kind;
+type Tab = 'todo' | 'all' | Kind | 'contenu';
 type Ask = { id: string; action: 'confirmee' | 'refusee' };
 
 interface Props {
@@ -90,6 +91,8 @@ const TABS: { k: Tab; label: string }[] = [
   { k: 'panier', label: 'Paniers' },
   { k: 'evenement', label: 'Soirées' },
   { k: 'devis', label: 'Devis' },
+  // Content editing (backlog J3, ADR 0007): next to the request tabs on desktop, in the tab grid on mobile.
+  { k: 'contenu', label: 'Contenu' },
 ];
 const PERIODS: { k: Period; label: string }[] = [
   { k: 'jour', label: "Aujourd'hui" },
@@ -166,6 +169,15 @@ export default function Admin({ demo, rooms }: Props) {
   // Requests handled from this tab stay in it (with their undo) until the tab or the period changes.
   const [recent, setRecent] = useState<string[]>([]);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Unsaved content edits: leaving the Contenu tab asks first.
+  const contentDirty = useRef(false);
+
+  function selectTab(k: Tab): boolean {
+    if (tab === 'contenu' && k !== 'contenu' && contentDirty.current && !window.confirm('Vos modifications ne sont pas publiées. Les abandonner ?')) return false;
+    if (k !== 'contenu') contentDirty.current = false;
+    setTab(k);
+    return true;
+  }
 
   // Desktop opens on "Tout", mobile on "À traiter" (design/v2 README, decision 1).
   useEffect(() => {
@@ -241,6 +253,7 @@ export default function Admin({ demo, rooms }: Props) {
 
   const items = data?.demandes ?? [];
   const todo = items.filter(isTodo).length;
+  const content = tab === 'contenu';
   const count = (k: Tab) => (k === 'todo' ? todo : k === 'all' ? items.length : items.filter((i) => i.type === k).length);
   const shown = items.filter((i) => (tab === 'all' ? true : tab === 'todo' ? isTodo(i) || recent.includes(i.id) : i.type === tab));
 
@@ -252,8 +265,7 @@ export default function Admin({ demo, rooms }: Props) {
     if (step === undefined) return;
     e.preventDefault();
     const next = (index + step + TABS.length) % TABS.length;
-    setTab(TABS[next]!.k);
-    tabRefs.current[next]?.focus();
+    if (selectTab(TABS[next]!.k)) tabRefs.current[next]?.focus();
   }
 
   function actions(i: Item) {
@@ -338,7 +350,7 @@ export default function Admin({ demo, rooms }: Props) {
     <div class="flex flex-col gap-4 px-5 pt-[18px] pb-7 lg:mx-auto lg:grid lg:w-full lg:max-w-[1200px] lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:px-10 lg:pt-10">
       <div class="contents lg:sticky lg:top-6 lg:flex lg:flex-col lg:gap-4">
         <div class="flex flex-col gap-1 lg:hidden">
-          <h1 class="m-0 text-[28px] leading-[34px]">Réservations et commandes</h1>
+          <h1 class="m-0 text-[28px] leading-[34px]">{content ? 'Contenu du site' : 'Réservations et commandes'}</h1>
         </div>
         <div role="tablist" aria-label="Type de demande" aria-orientation={wide ? 'vertical' : 'horizontal'} class="order-3 grid grid-cols-2 gap-2 lg:order-none lg:flex lg:flex-col lg:gap-1.5">
           {TABS.map((tb, index) => {
@@ -355,7 +367,7 @@ export default function Admin({ demo, rooms }: Props) {
                 aria-selected={selected}
                 aria-controls="admin-panel"
                 tabIndex={selected ? 0 : -1}
-                onClick={() => setTab(tb.k)}
+                onClick={() => selectTab(tb.k)}
                 onKeyDown={(e) => onTabKey(e, index)}
                 class={`flex min-h-[52px] cursor-pointer items-center justify-between gap-2 rounded-theme border-[1.5px] px-3.5 text-[15px] font-semibold lg:min-h-12 ${
                   selected ? 'border-accent bg-accent text-on-accent' : 'border-field-line bg-surface text-ink'
@@ -365,7 +377,13 @@ export default function Admin({ demo, rooms }: Props) {
                   {tb.k in KIND && <span aria-hidden="true" class={`size-2.5 shrink-0 rounded-full ring-2 ring-surface ${KIND[tb.k as Kind].dot}`} />}
                   {tb.label}
                 </span>
-                <span class={`min-w-7 rounded-full px-2 py-0.5 text-center text-sm ${selected ? 'bg-on-accent/20' : 'bg-soft'}`}>{data ? count(tb.k) : '·'}</span>
+                {tb.k === 'contenu' ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+                  </svg>
+                ) : (
+                  <span class={`min-w-7 rounded-full px-2 py-0.5 text-center text-sm ${selected ? 'bg-on-accent/20' : 'bg-soft'}`}>{data ? count(tb.k) : '·'}</span>
+                )}
               </button>
             );
           })}
@@ -379,7 +397,8 @@ export default function Admin({ demo, rooms }: Props) {
       </div>
 
       <div class="contents lg:flex lg:flex-col lg:gap-6">
-        <div class="order-1 flex flex-col gap-3 lg:order-none lg:flex-row lg:items-end lg:justify-between lg:gap-6">
+        {content && <h1 class="order-1 m-0 hidden text-4xl leading-[44px] lg:order-none lg:block">Contenu du site</h1>}
+        <div class={`order-1 flex-col gap-3 lg:order-none lg:flex-row lg:items-end lg:justify-between lg:gap-6 ${content ? 'hidden' : 'flex'}`}>
           <div class="flex min-w-0 flex-col gap-1">
             <h1 class="m-0 hidden text-4xl leading-[44px] lg:block">Réservations et commandes</h1>
             <p aria-live="polite" class="min-h-6 text-[15px] font-semibold text-accent lg:text-[17px]">
@@ -408,7 +427,7 @@ export default function Admin({ demo, rooms }: Props) {
           </div>
         </div>
 
-        {tiles && (
+        {tiles && !content && (
           <dl class="order-2 m-0 hidden grid-cols-4 gap-4 lg:order-none lg:grid">
             {[
               [onTomorrow ? 'Couverts demain midi' : 'Couverts ce midi', tiles.couvertsMidi],
@@ -425,15 +444,22 @@ export default function Admin({ demo, rooms }: Props) {
         )}
 
         <div id="admin-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} class="order-4 flex flex-col gap-4 lg:order-none">
-          {error && (
+          {content && (
+            <AdminContent
+              onDirty={(d) => {
+                contentDirty.current = d;
+              }}
+            />
+          )}
+          {!content && error && (
             <p role="alert" class="rounded-theme border border-line bg-surface p-3 text-sm">
               {error}
             </p>
           )}
-          {!data && !error && <p class="text-sm text-muted">Chargement…</p>}
-          {data && shown.length === 0 && <p class="text-[15px] text-muted">Rien sur cette période.</p>}
+          {!content && !data && !error && <p class="text-sm text-muted">Chargement…</p>}
+          {!content && data && shown.length === 0 && <p class="text-[15px] text-muted">Rien sur cette période.</p>}
 
-          {data && shown.length > 0 && wide && (
+          {!content && data && shown.length > 0 && wide && (
             <table class="w-full border-separate border-spacing-0 overflow-hidden rounded-theme border border-line bg-surface text-[15px]">
               <thead>
                 <tr class="text-left text-sm text-muted">
@@ -472,7 +498,7 @@ export default function Admin({ demo, rooms }: Props) {
             </table>
           )}
 
-          {data && shown.length > 0 && !wide &&
+          {!content && data && shown.length > 0 && !wide &&
             groups.map((g) => (
               <section key={g.key} class="flex flex-col gap-3" aria-labelledby={`g-${g.key}`}>
                 <h2 id={`g-${g.key}`} class="m-0 font-sans text-base font-bold first-letter:uppercase">

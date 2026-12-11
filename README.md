@@ -43,7 +43,7 @@ Pay on the Checkout page with the test card 4242 4242 4242 4242. Only the signed
 
 Security headers live in `staticwebapp.config.json` (`globalHeaders`); Astro adds a `<meta>` CSP with the hash of every inline script and style to each built page. The SWA CLI does not apply headers or `trailingSlash` when it proxies the Astro dev server: to check them, build the site and run `npx swa start web/dist --api-location api --swa-config-location .`.
 
-The admin page `/admin` needs the SWA `admin` role. Locally, the SWA CLI login page (`/.auth/login/github`) lets you type any user and add the role `admin`. Admin API routes live under `/api/gestion/*` because the Functions host reserves the `admin` prefix.
+The admin page `/admin` needs the SWA `admin` role. Locally, the SWA CLI login page (`/.auth/login/github`) lets you type any user and add the role `admin`. Admin API routes live under `/api/gestion/*` because the Functions host reserves the `admin` prefix. The **Contenu** tab edits the site's content and commits it to Git through a GitHub App; without the four `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_REPO`, `CONTENT_BRANCH` settings it only explains that editing isn't enabled (setup in [docs/deployment.md](docs/deployment.md)).
 
 Secrets go in `api/local.settings.json` (gitignored); never commit them. The API refuses to start without `TENANT_ID`.
 
