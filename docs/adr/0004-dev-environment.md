@@ -11,7 +11,7 @@ Valérian wants to try each change on Azure before it reaches production, at €
 - A separate Static Web App per environment (`swa-longere-dev` now, prod later), each with its own app settings (Stripe test keys in dev, live keys in prod). It costs one of the 10 free apps.
 - One free-tier Cosmos account in `rg-longere-shared`, with a database per environment (`longere-dev`, later `longere`), each 400 RU/s shared by its containers. The account's total throughput is capped at 1,000 RU/s so RU/s can never be billed.
 - GitHub Actions deploys prebuilt output (`dotnet publish`, `astro build`) with the app's deployment token, instead of letting SWA build with Oryx, so .NET 10 and Node versions are ours. The app is not linked to GitHub, so Azure never commits a workflow to the repo.
-- The dev copy is noindex (header and `robots.txt`), so it doesn't compete with the real site in search results.
+- The dev copy is noindex (`X-Robots-Tag` header), so it doesn't compete with the real site in search results. Amended 14 Dec 2026: `robots.txt` no longer disallows everything, because that blocked link previews (LinkedIn) and hid the header from crawlers.
 
 ## Consequences
 

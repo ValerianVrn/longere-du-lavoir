@@ -3,7 +3,6 @@
  * Rendered by Base.astro in a `<script type="application/ld+json">`.
  */
 import type { CollectionEntry } from 'astro:content';
-import { siteConfig } from '../../site.config';
 import { bi, type Lang } from '../i18n';
 
 type Site = CollectionEntry<'site'>['data'];
@@ -20,7 +19,7 @@ const dayNames: Record<string, string> = {
   dimanche: 'Sunday',
 };
 
-const abs = (p: string) => new URL(p, siteConfig.url).href;
+const abs = (p: string) => new URL(p, import.meta.env.SITE).href;
 
 function address(site: Site) {
   return {

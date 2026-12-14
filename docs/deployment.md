@@ -76,13 +76,15 @@ Rotating the key: generate a new one, update `GITHUB_APP_PRIVATE_KEY`, then dele
 - every push to `develop` deploys;
 - **Actions → Deploy dev → Run workflow** deploys any branch, tag or commit (`ref` input). The button exists once the workflow is on `develop`.
 
-The workflow builds everything itself and uploads prebuilt output (no Oryx build): `dotnet publish api -c Release -o .deploy/api`, `npm run build` in `web/` (which also writes `web/dist/staticwebapp.config.json`: the repo-root config with the inline script and style hashes in the CSP header), then `node scripts/prepare-swa-dev.mjs`, which adds an `X-Robots-Tag: noindex` header and a `robots.txt` that disallows everything.
+The workflow builds everything itself and uploads prebuilt output (no Oryx build): `dotnet publish api -c Release -o .deploy/api`, `npm run build` in `web/` (which also writes `web/dist/staticwebapp.config.json`: the repo-root config with the inline script and style hashes in the CSP header), then `node scripts/prepare-swa-dev.mjs`, which adds an `X-Robots-Tag: noindex` header. `robots.txt` stays the site's own: disallowing everything would hide that header from search engines and block link previews (LinkedIn).
+
+`SITE_URL` in the build step (from `DEV_URL`) sets the public address in canonical links, Open Graph tags, JSON-LD and the sitemap; without it, the build uses `url` in `web/site.config.ts`. LinkedIn caches previews: after a change, refresh the page in its [Post Inspector](https://www.linkedin.com/post-inspector/).
 
 Deploying from a machine (what was done for the first deploy):
 
 ```bash
 dotnet publish api -c Release -o .deploy/api
-(cd web && npm ci && npm run build) && node scripts/prepare-swa-dev.mjs
+(cd web && npm ci && SITE_URL=https://ambitious-cliff-0b114c403.4.azurestaticapps.net npm run build) && node scripts/prepare-swa-dev.mjs
 npm ci   # SWA CLI
 export SWA_CLI_DEPLOYMENT_TOKEN=$(az staticwebapp secrets list -n swa-longere-dev -g rg-longere-dev --query properties.apiKey -o tsv)
 npx swa deploy web/dist --api-location .deploy/api --api-language dotnetisolated --api-version 10.0   --swa-config-location web/dist --env production --no-use-keychain

@@ -8,7 +8,8 @@ import { siteConfig } from './site.config';
 export const noindexPaths = ['/admin', '/connexion', '/merci', '/en/thank-you', '/404'];
 
 export default defineConfig({
-  site: siteConfig.url,
+  // Read it with `import.meta.env.SITE`, not siteConfig.url: each environment has its own address.
+  site: process.env.SITE_URL || siteConfig.url,
   output: 'static',
   // URLs never end in "/" (canonical form); staticwebapp.config.json has trailingSlash "never"
   // so SWA serves /carte from carte/index.html and redirects /carte/ → /carte.
