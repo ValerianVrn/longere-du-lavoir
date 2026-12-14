@@ -44,6 +44,8 @@ jobs:
 
       - name: Build site
         working-directory: web
+        env:
+          SITE_URL: ${{ vars.DEV_URL }}
         run: |
           npm ci
           npm run build

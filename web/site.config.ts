@@ -87,7 +87,7 @@ export const themes: Record<ThemeKey, ThemeTokens> = {
 export const siteConfig = {
   /** Must match TENANT_ID of the API. */
   tenantId: 'demo',
-  /** Public URL, used for canonical links and the sitemap. */
+  /** Public URL, used for canonical links, link previews and the sitemap. The build's SITE_URL overrides it (dev). */
   url: 'https://longere-du-lavoir.example',
   /** Demo banner and theme switcher. false for a real client. */
   demo: true,

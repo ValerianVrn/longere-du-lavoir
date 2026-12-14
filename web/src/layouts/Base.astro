@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import DemoBar from '../components/DemoBar.astro';
 import AdminBar from '../components/AdminBar.astro';
@@ -7,9 +8,10 @@ import Footer from '../components/Footer.astro';
 import { siteConfig, themes } from '../../site.config';
 import { themeCss } from '../lib/theme';
 import { variantCss } from '../lib/demo';
-import { langFromUrl } from '../i18n';
+import { bi, langFromUrl } from '../i18n';
 import type { Alternates } from '../i18n/routes';
-import { getSite } from '../lib/content';
+import { getMaison, getSite } from '../lib/content';
+import { contentImage } from '../lib/images';
 import type { JsonLd } from '../lib/jsonld';
 
 interface Props {
@@ -28,7 +30,14 @@ interface Props {
 const { title, description, alternates, pageName, noindex = false, jsonLd, admin = false } = Astro.props;
 const lang = langFromUrl(Astro.url);
 const site = await getSite();
-const canonical = new URL(alternates[lang], siteConfig.url).href;
+const canonical = new URL(alternates[lang], import.meta.env.SITE).href;
+// Link preview (LinkedIn, WhatsApp, Facebook…): the home photo as a JPEG, since not every network reads AVIF or WebP.
+const { photo_accueil: cover } = await getMaison();
+const coverImage = contentImage(cover.image);
+const preview =
+  !noindex && coverImage
+    ? await getImage({ src: coverImage, width: 1200, height: 630, fit: 'cover', format: 'jpeg', quality: 80 })
+    : null;
 // `<` escaped so content can never close the script element.
 const ldJson = jsonLd ? JSON.stringify(jsonLd).replace(/</g, '\\u003c') : null;
 const themeKeys = JSON.stringify(Object.keys(themes));
@@ -46,9 +55,9 @@ const themeKeys = JSON.stringify(Object.keys(themes));
       !noindex && (
         <>
           <link rel="canonical" href={canonical} />
-          <link rel="alternate" hreflang="fr" href={new URL(alternates.fr, siteConfig.url).href} />
-          <link rel="alternate" hreflang="en" href={new URL(alternates.en, siteConfig.url).href} />
-          <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, siteConfig.url).href} />
+          <link rel="alternate" hreflang="fr" href={new URL(alternates.fr, import.meta.env.SITE).href} />
+          <link rel="alternate" hreflang="en" href={new URL(alternates.en, import.meta.env.SITE).href} />
+          <link rel="alternate" hreflang="x-default" href={new URL(alternates.fr, import.meta.env.SITE).href} />
           <meta property="og:type" content="website" />
           <meta property="og:site_name" content={site.nom} />
           <meta property="og:title" content={title} />
@@ -56,7 +65,16 @@ const themeKeys = JSON.stringify(Object.keys(themes));
           <meta property="og:url" content={canonical} />
           <meta property="og:locale" content={lang === 'fr' ? 'fr_FR' : 'en_GB'} />
           <meta property="og:locale:alternate" content={lang === 'fr' ? 'en_GB' : 'fr_FR'} />
-          <meta name="twitter:card" content="summary" />
+          {preview && (
+            <>
+              <meta property="og:image" content={new URL(preview.src, import.meta.env.SITE).href} />
+              <meta property="og:image:type" content="image/jpeg" />
+              <meta property="og:image:width" content="1200" />
+              <meta property="og:image:height" content="630" />
+              <meta property="og:image:alt" content={bi(lang, cover.alt_fr, cover.alt_en)} />
+            </>
+          )}
+          <meta name="twitter:card" content={preview ? 'summary_large_image' : 'summary'} />
         </>
       )
     }
