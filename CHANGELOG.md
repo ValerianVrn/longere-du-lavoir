@@ -64,6 +64,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Content editor: saved files always use LF line endings. On a Windows host the API wrote CRLF, so a first edit would have rewritten every line of the file in Git.
 - Agenda (`/agenda`, `/en/events`): at mobile width each event photo now fills the card. `<Photo>` added `w-full`, which overrode the card's full-bleed width class and left a 30 px gap on the right; it now leaves out `w-full` when the caller gives a width.
 
 ### Removed

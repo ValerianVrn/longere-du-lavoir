@@ -70,6 +70,7 @@ public sealed partial class ContentEditingService(ContentSchemas schemas, IConte
     private static readonly JsonSerializerOptions Write = new()
     {
         WriteIndented = true,
+        NewLine = "\n", // The default is the host's: CRLF on Windows would rewrite every line of the file in Git.
         IndentSize = 2,
         Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
     };
